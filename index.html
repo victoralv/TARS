@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AirsoftHQ TARS, minimapa táctico real para airsoft</title>
+  <meta name="description" content="AirsoftHQ TARS muestra la posición de tu escuadra en tiempo real sobre mapa satélite a color mediante señal de radio de largo alcance, sin cobertura móvil ni datos.">
+  <link rel="preconnect" href="https://api.fontshare.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=boska@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <a class="skip" href="#main">Saltar al contenido</a>
+
+  <header class="site-nav">
+    <div class="container site-nav__inner">
+      <a class="brand" href="#inicio" aria-label="AirsoftHQ TARS, volver arriba">
+        <img class="brand__mark" src="./assets/tars_logo_badge.svg" width="34" height="34" alt="">
+        <span class="brand__name">AirsoftHQ TARS</span>
+      </a>
+
+      <nav aria-label="Navegación principal">
+        <ul class="site-nav__links">
+          <li><a href="#campo">Diseño físico</a></li>
+          <li><a href="#modos">Jugadores y campos</a></li>
+          <li><a href="#especificaciones">Ficha técnica</a></li>
+        </ul>
+      </nav>
+
+      <div class="site-nav__actions">
+        <a class="btn btn--ghost btn--compact" href="#waitlist">Lista de espera</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 1. HERO (Stage posture + Live Interactive Circular TARS Radar + Ambient Radar Canvas Backdrop) -->
+    <section class="hero" id="inicio">
+      <div class="hero__backdrop" aria-hidden="true">
+        <canvas class="hero__bg-canvas" id="hero-radar-bg" aria-hidden="true"></canvas>
+        <div class="hero__scrim"></div>
+      </div>
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <h1>Un minimapa real en tu réplica.</h1>
+          <p class="lead">Más inmersión en cada partida: aliados, objetivos y contactos sin datos.</p>
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#waitlist">Acceso anticipado</a>
+            <button class="btn btn--ghost" type="button" id="focus-radar-btn">Probar el radar</button>
+          </div>
+        </div>
+
+        <div class="radar-stage" data-slot="hero-radar" data-kind="product" data-alt="Simulador interactivo del minimapa circular AirsoftHQ TARS con encoder rotatorio" data-loop>
+          <div class="radar-viewport">
+            <div class="radar-bezel">
+              <canvas class="radar-canvas" id="tars-radar" width="480" height="480" aria-label="Pantalla circular interactiva de AirsoftHQ TARS con radar, menú táctico curvo y ajustes reales del firmware"></canvas>
+            </div>
+            <div class="radar-readout" aria-live="polite">
+              <span id="readout-hdg">Rumbo 034°</span>
+              <span id="readout-zoom">Escala 100&nbsp;m</span>
+              <span id="readout-view">Radar</span>
+            </div>
+          </div>
+
+          <div class="encoder-panel">
+            <div class="encoder-unit">
+              <span class="ctrl-group__label">Dial rotatorio</span>
+              <button
+                class="encoder-knob"
+                id="encoder-knob"
+                type="button"
+                aria-label="Dial rotatorio: usa la rueda del ratón para girar, pulsa para menú o mantén pulsado para médico">
+                <span class="encoder-knob__ring" id="encoder-ring" aria-hidden="true">
+                  <span class="encoder-knob__notch"></span>
+                </span>
+                <span class="encoder-knob__cap" aria-hidden="true">OK</span>
+              </button>
+
+              <div class="encoder-buttons" role="group" aria-label="Simular giro y pulsación del encoder">
+                <button class="chip-btn" type="button" id="enc-ccw" aria-label="Girar a la izquierda">Izq</button>
+                <button class="chip-btn" type="button" id="enc-press" aria-label="Pulsar o mantener pulsado el encoder">Pulsar</button>
+                <button class="chip-btn" type="button" id="enc-cw" aria-label="Girar a la derecha">Der</button>
+              </div>
+
+              <button class="chip-btn chip-btn--wide" type="button" id="enc-hold">Mantener (médico)</button>
+            </div>
+
+            <div class="ctrl-group">
+              <label class="ctrl-group__label" for="heading-range">Rumbo de réplica</label>
+              <input class="heading-slider" id="heading-range" type="range" min="0" max="359" value="34">
+            </div>
+
+            <div class="encoder-foot">
+              <button class="chip-btn" type="button" data-loop-toggle>Pausar</button>
+              <p class="radar-status" id="radar-status" role="status">Rueda del ratón o botones para navegar el menú real.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. STATEMENT (Kiln pure typographic moment) -->
+    <section class="statement-section" data-reveal>
+      <div class="container">
+        <h2 class="statement__head">Señal de radio en monte cerrado. Sin cobertura, sin datos, sin móvil.</h2>
+        <div class="statement__foot">
+          <p class="statement__note">Desarrollado y probado en campo real. Primera edición limitada en preparación.</p>
+          <a class="btn btn--ghost statement__cta" href="#especificaciones">Ver ficha técnica</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SPLIT WITH REPLICA MOUNTED POV PHOTOGRAPH -->
+    <section class="field-section" id="campo" data-reveal>
+      <div class="container field-split">
+        <div class="field-media">
+          <figure class="field-photo" data-slot="field-photo" data-kind="product" data-alt="Visor AirsoftHQ TARS montado a 45 grados en el raíl Picatinny de una réplica en campo de airsoft">
+            <img
+              src="./assets/tars_mounted_pov.jpg"
+              width="2000"
+              height="1116"
+              loading="lazy"
+              style="object-position: 42% 50%"
+              alt="Vista en primera persona del visor circular AirsoftHQ TARS montado a 45 grados junto a una óptica principal en una réplica de airsoft">
+          </figure>
+          <p class="field-caption">Montaje a 45° en Picatinny, sin perder tu óptica principal.</p>
+        </div>
+
+        <div class="field-copy">
+          <h2>Construido para impactos y guantes.</h2>
+          <dl class="fact-list">
+            <div class="fact-list__row">
+              <dt>Escudo balístico de Lexan</dt>
+              <dd>Policarbonato de 3&nbsp;mm delante del cristal, sustituible con un tornillo.</dd>
+            </div>
+            <div class="fact-list__row">
+              <dt>Control con un dial</dt>
+              <dd>Encoder rotatorio para cambiar escala, marcar contacto o pedir médico con guantes.</dd>
+            </div>
+            <div class="fact-list__row">
+              <dt>Configuración y firmware propio</dt>
+              <dd>Configura tu visor, baja mapas, actualiza firmware y sube estadísticas en AirsoftHQ.net.</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SWITCHER (Jugadores vs. Campos de airsoft) -->
+    <section class="modes-section" id="modos" data-reveal>
+      <div class="container">
+        <div class="section-head">
+          <h2>Un dispositivo, dos formas de jugar.</h2>
+          <p class="section-head__sub">Para tu réplica personal o como sistema táctico en tu campo.</p>
+        </div>
+
+        <div data-switch>
+          <div class="switcher-tabs" role="tablist" aria-label="Perfiles de uso de TARS">
+            <button class="switcher-tab" type="button" role="tab" id="tab-players" aria-selected="true" aria-controls="panel-players">Jugadores y escuadras</button>
+            <button class="switcher-tab" type="button" role="tab" id="tab-fields" aria-selected="false" aria-controls="panel-fields" tabindex="-1">Campos y Game Masters</button>
+          </div>
+
+          <div id="panel-players" role="tabpanel" aria-labelledby="tab-players">
+            <ul class="rows-list">
+              <li class="rows-list__item">
+                <h3>Posición y roles</h3>
+                <p>Distingue Team Leader, médico y bajas en tu escuadra con su callsign de tres letras.</p>
+              </li>
+              <li class="rows-list__item">
+                <h3>Ping de contacto</h3>
+                <p>Apunta con la réplica y proyecta una zona de enemigo para los aliados cercanos.</p>
+              </li>
+              <li class="rows-list__item">
+                <h3>Objetivos por proximidad</h3>
+                <p>Las misiones aparecen al entrar dentro de su radio de activación individual.</p>
+              </li>
+              <li class="rows-list__item">
+                <h3>Estadísticas tras cada partida</h3>
+                <p>Conecta por USB o Wi-Fi en casa y sube tu recorrido y estadísticas a AirsoftHQ.net.</p>
+              </li>
+            </ul>
+          </div>
+
+          <div id="panel-fields" role="tabpanel" aria-labelledby="tab-fields" hidden>
+            <ul class="rows-list">
+              <li class="rows-list__item">
+                <h3>Aprovisionamiento en AirsoftHQ.net</h3>
+                <p>Asigna equipo, escuadra, reglas de médico y mapa del campo por USB-C en segundos.</p>
+              </li>
+              <li class="rows-list__item">
+                <h3>Consola Game Master y balizas</h3>
+                <p>Mapa en vivo de ambos bandos, objetivos dinámicos y futuras balizas tácticas en desarrollo.</p>
+              </li>
+              <li class="rows-list__item">
+                <h3>Rachas tácticas en ruta</h3>
+                <p>Barridos UAV direccionales, contramedidas electrónicas y ataques aéreos con cuenta atrás.</p>
+              </li>
+              <li class="rows-list__item">
+                <h3>Actualizaciones desde AirsoftHQ.net</h3>
+                <p>Firmware propio optimizado para airsoft con nuevas funciones descargables en minutos.</p>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. SPECIFICATION LEDGER TABLE -->
+    <section class="specs-section" id="especificaciones" data-reveal>
+      <div class="container">
+        <div class="section-head">
+          <h2>Especificaciones técnicas.</h2>
+          <p class="section-head__sub">Especificaciones de la primera edición de AirsoftHQ TARS.</p>
+        </div>
+
+        <div class="spec-table-wrap">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th scope="col">Subsistema</th>
+                <th scope="col">Implementación</th>
+                <th scope="col">Especificación</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Enlace de radio</td>
+                <td>Señal de radio propia de largo alcance, sin cobertura ni datos</td>
+                <td class="spec-val">Largo alcance</td>
+              </tr>
+              <tr>
+                <td>Pantalla principal</td>
+                <td>Panel circular IPS de alto brillo con escudo balístico Lexan de 3&nbsp;mm</td>
+                <td class="spec-val">240 × 240&nbsp;px</td>
+              </tr>
+              <tr>
+                <td>Navegación</td>
+                <td>Receptor satelital GNSS dedicado y brújula digital integrada</td>
+                <td class="spec-val">GPS + brújula 360°</td>
+              </tr>
+              <tr>
+                <td>Chasis y energía</td>
+                <td>Carcasa modular Picatinny con batería LiPo de 3000&nbsp;mAh e interruptor físico</td>
+                <td class="spec-val">48 × 56,5 × 86,5&nbsp;mm</td>
+              </tr>
+              <tr>
+                <td>Firmware y nube</td>
+                <td>Configuración directa, firmware a medida, mapas satélite y estadísticas por USB o Wi-Fi</td>
+                <td class="spec-val">AirsoftHQ.net</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CUSTOM 3D REAR PROTECTOR (Reversed split, final content section) -->
+    <section class="protector-section" id="protector" data-reveal>
+      <div class="container protector-split">
+        <div class="protector-copy">
+          <h2>Protector trasero personalizable.</h2>
+          <p class="lead">Sella el USB-C e imprímelo en 3D con tu callsign o logo.</p>
+          <div class="field-actions">
+            <a class="btn btn--ghost" href="https://openscad.ochafik.com/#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" target="_blank" rel="noopener">Personalizar protector 3D</a>
+            <a class="btn btn--ghost" href="./assets/tars_rear_cap.scad" download="tars_rear_cap.scad">Descargar .scad</a>
+          </div>
+        </div>
+
+        <figure class="protector-stage" data-slot="rear-protector" data-kind="product" data-alt="Render 3D del protector trasero personalizable de AirsoftHQ TARS">
+          <img
+            src="./assets/tars_rear_protector.png"
+            width="1189"
+            height="948"
+            loading="lazy"
+            alt="Protector trasero en relieve 3D con logotipo AirsoftHQ y nombre TARS, listo para imprimir y personalizar">
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <!-- 6. WAITLIST FORM + FOOTER -->
+  <footer class="waitlist-footer" id="waitlist">
+    <div class="container">
+      <div class="waitlist-grid">
+        <div class="waitlist-intro">
+          <h2>Acceso anticipado.</h2>
+          <p class="lead">Prioridad para reservas de la primera edición y campos colaboradores.</p>
+          <img class="waitlist-emblem" src="./assets/tars_logo_primary.svg" width="148" height="148" alt="Logotipo oficial de AirsoftHQ TARS">
+        </div>
+
+        <form class="waitlist-form" id="tars-waitlist-form" data-endpoint="" novalidate>
+          <div class="field field--full">
+            <label for="wl-email">Correo electrónico</label>
+            <input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="nombre@ejemplo.com" required>
+          </div>
+
+          <div class="field">
+            <label for="wl-role">Perfil</label>
+            <select id="wl-role" name="profile" required>
+              <option value="player">Jugador o escuadra</option>
+              <option value="field">Campo de airsoft u organizador</option>
+              <option value="shop">Tienda o distribuidor</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="wl-intent">Cómo te interesaría usarlo</label>
+            <select id="wl-intent" name="intent" required>
+              <option value="buy">Comprarlo para mi réplica</option>
+              <option value="rent">Alquilarlo en partidas o eventos</option>
+              <option value="b2b_fleet">Lote para mi campo</option>
+            </select>
+          </div>
+
+          <div class="field field--full">
+            <label for="wl-price">Rango de precio que verías razonable (opcional)</label>
+            <select id="wl-price" name="price_range">
+              <option value="">Prefiero no indicarlo</option>
+              <option value="under_100">Menos de 100&nbsp;€</option>
+              <option value="100_150">Entre 100&nbsp;€ y 150&nbsp;€</option>
+              <option value="150_220">Entre 150&nbsp;€ y 220&nbsp;€</option>
+              <option value="over_220">Más de 220&nbsp;€</option>
+            </select>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn--primary" type="submit">Solicitar acceso anticipado</button>
+          </div>
+
+          <p class="form-help" id="wl-help" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div class="footer-bar">
+        <span>AirsoftHQ TARS, Tactical Airsoft Radar System.</span>
+        <ul class="footer-links">
+          <li><a href="#inicio">Radar</a></li>
+          <li><a href="#campo">Diseño</a></li>
+          <li><a href="#modos">Campos</a></li>
+          <li><a href="#especificaciones">Especificaciones</a></li>
+          <li><a href="#protector">Protector 3D</a></li>
+        </ul>
+        <span data-credits>Cartografía: <a href="https://pnoa.ign.es/">PNOA IGN España</a> (CC BY 4.0)</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./radar.js"></script>
+  <script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <rect width="1000" height="1000" fill="#0D0F12"/>
+
+  <!-- Symmetric Radar Vision Cone (-45° to +45° pointing NORTH, crisp flat orange) -->
+  <g>
+    <path d="M 500 500 L 239.78 239.78 A 368 368 0 0 1 760.22 239.78 Z" fill="#F06914"/>
+    <!-- Subtle inner range arc cut inside the cone -->
+    <circle cx="500" cy="500" r="268" fill="none" stroke="#0D0F12" stroke-width="16"/>
+    <circle cx="628.12" cy="212.23" r="17" fill="#0D0F12"/>
+    <circle cx="628.12" cy="212.23" r="10" fill="#F4F5F7"/>
+  </g>
+
+  <!-- Thick 4-Segment Circular Bezel + North Tick -->
+  <g>
+    <path d="M 546.41 58.43 A 444 444 0 0 1 941.57 453.59 L 895.82 458.40 A 398 398 0 0 0 541.60 104.18 Z" fill="#828A94"/>
+    <path d="M 941.57 546.41 A 444 444 0 0 1 546.41 941.57 L 541.60 895.82 A 398 398 0 0 0 895.82 541.60 Z" fill="#828A94"/>
+    <path d="M 453.59 941.57 A 444 444 0 0 1 58.43 546.41 L 104.18 541.60 A 398 398 0 0 0 458.40 895.82 Z" fill="#828A94"/>
+    <path d="M 58.43 453.59 A 444 444 0 0 1 453.59 58.43 L 458.40 104.18 A 398 398 0 0 0 104.18 458.40 Z" fill="#828A94"/>
+    <rect x="490" y="34" width="20" height="78" fill="#F06914"/>
+  </g>
+
+  <!-- 3-Piece Layered TARS Monolith (Upper-center foreground) -->
+  
+  <!-- Outer dark halo separating the 3-piece TARS silhouette cleanly from the orange FOV cone -->
+  <g stroke="#0D0F12" stroke-width="24.8" stroke-linejoin="miter" fill="#0D0F12">
+    <polygon points="427.05,291.99 478.53,301.99 432.19,540.41 380.71,530.41"/>
+    <rect x="446.18" y="311.32" width="107.64" height="237.36"/>
+    <polygon points="567.81,319.59 619.29,329.59 572.95,568.01 521.47,558.01"/>
+  </g>
+  <!-- Layer 1 (Back): Left slim tilted limb -->
+  <polygon points="427.05,291.99 478.53,301.99 432.19,540.41 380.71,530.41" fill="#9BA3AD"/>
+  <!-- Layer 2 (Middle): Wide central torso with crisp dark separation seam -->
+  <rect x="446.18" y="311.32" width="107.64" height="237.36" fill="#F4F5F7" stroke="#0D0F12" stroke-width="9.7"/>
+  <rect x="446.18" y="311.32" width="107.64" height="237.36" fill="#F4F5F7"/>
+  <!-- Subtle vertical center split crease + dark visor screen band -->
+  <line x1="500" y1="405.16" x2="500" y2="543.16" stroke="#D2D7DE" stroke-width="3.0"/>
+  <rect x="454.46" y="344.44" width="91.08" height="52.44" fill="#0D0F12"/>
+  <rect x="465.50" y="358.24" width="35.88" height="8.28" fill="#F06914"/>
+  <rect x="508.28" y="358.24" width="19.32" height="8.28" fill="#F06914"/>
+  <rect x="465.50" y="374.80" width="62.10" height="8.28" fill="#8B939D"/>
+  <!-- Layer 3 (Front): Right slim tilted limb with crisp dark overlap seam -->
+  <polygon points="567.81,319.59 619.29,329.59 572.95,568.01 521.47,558.01" fill="#C7CDD4" stroke="#0D0F12" stroke-width="11.0"/>
+  <polygon points="567.81,319.59 619.29,329.59 572.95,568.01 521.47,558.01" fill="#C7CDD4"/>
+
+  <!-- Bold TARS Wordmark + AIRSOFTHQ inside lower circle -->
+  <g><polygon points="273.69,622.00 371.29,622.00 361.53,646.40 333.47,646.40 333.47,731.80 309.07,731.80 309.07,646.40 273.69,646.40" fill="#F4F5F7"/>
+    <polygon points="383.49,731.80 427.41,622.00 449.37,622.00 493.29,731.80 466.45,731.80 457.91,708.62 427.41,708.62 433.51,686.66 450.59,686.66 438.39,653.72 410.33,731.80" fill="#F4F5F7"/>
+    <polygon points="512.81,731.80 512.81,665.92 537.21,665.92 537.21,731.80" fill="#F4F5F7"/>
+    <polygon points="512.81,622.00 594.55,622.00 611.63,639.08 611.63,672.02 595.77,687.88 583.57,687.88 612.85,731.80 584.79,731.80 556.73,687.88 546.97,687.88 546.97,665.92 583.57,665.92 587.23,662.26 587.23,648.84 583.57,645.18 512.81,645.18" fill="#F4F5F7"/>
+    <polygon points="645.79,622.00 725.09,622.00 725.09,645.18 657.99,645.18 655.55,647.62 655.55,663.48 657.99,665.92 711.67,665.92 726.31,680.56 726.31,717.16 711.67,731.80 631.15,731.80 631.15,708.62 699.47,708.62 701.91,706.18 701.91,691.54 699.47,689.10 645.79,689.10 631.15,674.46 631.15,636.64" fill="#F4F5F7"/></g>
+  <text x="500" y="790" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="800" font-size="44" letter-spacing="8" fill="#F06914">AIRSOFTHQ</text>
+</svg>

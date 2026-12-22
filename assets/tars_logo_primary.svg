@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">
+  <rect width="1000" height="1000" fill="#0D0F12"/>
+
+  <!-- Symmetric Radar Vision Cone (-45° to +45° pointing NORTH, pure flat vibrant orange!) -->
+  <g>
+    <path d="M 500 385 L 347.26 232.26 A 216 216 0 0 1 652.74 232.26 Z" fill="#F06914"/>
+    <!-- Clean dark channel around the inner range ring -->
+    <circle cx="500" cy="385" r="166" fill="none" stroke="#0D0F12" stroke-width="19"/>
+    <!-- Crisp radar contact blip inside the FOV cone -->
+    <circle cx="575.02" cy="208.26" r="13" fill="#0D0F12"/>
+    <circle cx="575.02" cy="208.26" r="7.5" fill="#F4F5F7"/>
+  </g>
+
+  <!-- Inner Radar Range Ring -->
+  <circle cx="500" cy="385" r="166" fill="none" stroke="#8B939D" stroke-width="7"/>
+
+  <!-- Outer Segmented Compass Ring + 4 Cardinal Ticks -->
+  <g>
+    <path d="M 527.18 126.42 A 260 260 0 0 1 670.58 188.78 L 654.83 206.89 A 236 236 0 0 0 524.67 150.29 Z" fill="#8B939D"/>
+    <path d="M 696.22 214.42 A 260 260 0 0 1 758.58 357.82 L 734.71 360.33 A 236 236 0 0 0 678.11 230.17 Z" fill="#8B939D"/>
+    <path d="M 758.58 412.18 A 260 260 0 0 1 696.22 555.58 L 678.11 539.83 A 236 236 0 0 0 734.71 409.67 Z" fill="#8B939D"/>
+    <path d="M 670.58 581.22 A 260 260 0 0 1 527.18 643.58 L 524.67 619.71 A 236 236 0 0 0 654.83 563.11 Z" fill="#8B939D"/>
+    <path d="M 472.82 643.58 A 260 260 0 0 1 329.42 581.22 L 345.17 563.11 A 236 236 0 0 0 475.33 619.71 Z" fill="#8B939D"/>
+    <path d="M 303.78 555.58 A 260 260 0 0 1 241.42 412.18 L 265.29 409.67 A 236 236 0 0 0 321.89 539.83 Z" fill="#8B939D"/>
+    <path d="M 241.42 357.82 A 260 260 0 0 1 303.78 214.42 L 321.89 230.17 A 236 236 0 0 0 265.29 360.33 Z" fill="#8B939D"/>
+    <path d="M 329.42 188.78 A 260 260 0 0 1 472.82 126.42 L 475.33 150.29 A 236 236 0 0 0 345.17 206.89 Z" fill="#8B939D"/>
+    <rect x="492" y="91" width="16" height="66" fill="#F06914"/>
+    <rect x="492" y="613" width="16" height="66" fill="#8B939D"/>
+    <rect x="206" y="377" width="66" height="16" fill="#8B939D"/>
+    <rect x="728" y="377" width="66" height="16" fill="#8B939D"/>
+  </g>
+
+  <!-- 3-Piece Layered TARS Monolith -->
+  
+  <!-- Outer dark halo separating the 3-piece TARS silhouette cleanly from the orange FOV cone -->
+  <g stroke="#0D0F12" stroke-width="18.0" stroke-linejoin="miter" fill="#0D0F12">
+    <polygon points="447.14,300.99 484.44,308.24 450.86,481.01 413.56,473.76"/>
+    <rect x="461.00" y="315.00" width="78.00" height="172.00"/>
+    <polygon points="549.14,320.99 586.44,328.24 552.86,501.01 515.56,493.76"/>
+  </g>
+  <!-- Layer 1 (Back): Left slim tilted limb -->
+  <polygon points="447.14,300.99 484.44,308.24 450.86,481.01 413.56,473.76" fill="#9BA3AD"/>
+  <!-- Layer 2 (Middle): Wide central torso with crisp dark separation seam -->
+  <rect x="461.00" y="315.00" width="78.00" height="172.00" fill="#F4F5F7" stroke="#0D0F12" stroke-width="7.0"/>
+  <rect x="461.00" y="315.00" width="78.00" height="172.00" fill="#F4F5F7"/>
+  <!-- Subtle vertical center split crease + dark visor screen band -->
+  <line x1="500" y1="383.00" x2="500" y2="483.00" stroke="#D2D7DE" stroke-width="2.2"/>
+  <rect x="467.00" y="339.00" width="66.00" height="38.00" fill="#0D0F12"/>
+  <rect x="475.00" y="349.00" width="26.00" height="6.00" fill="#F06914"/>
+  <rect x="506.00" y="349.00" width="14.00" height="6.00" fill="#F06914"/>
+  <rect x="475.00" y="361.00" width="45.00" height="6.00" fill="#8B939D"/>
+  <!-- Layer 3 (Front): Right slim tilted limb with crisp dark overlap seam -->
+  <polygon points="549.14,320.99 586.44,328.24 552.86,501.01 515.56,493.76" fill="#C7CDD4" stroke="#0D0F12" stroke-width="8.0"/>
+  <polygon points="549.14,320.99 586.44,328.24 552.86,501.01 515.56,493.76" fill="#C7CDD4"/>
+
+  <!-- Bold Angular TARS Wordmark -->
+  <g><polygon points="251.43,725.00 358.63,725.00 347.91,751.80 317.09,751.80 317.09,845.60 290.29,845.60 290.29,751.80 251.43,751.80" fill="#F4F5F7"/>
+    <polygon points="372.03,845.60 420.27,725.00 444.39,725.00 492.63,845.60 463.15,845.60 453.77,820.14 420.27,820.14 426.97,796.02 445.73,796.02 432.33,759.84 401.51,845.60" fill="#F4F5F7"/>
+    <polygon points="514.07,845.60 514.07,773.24 540.87,773.24 540.87,845.60" fill="#F4F5F7"/>
+    <polygon points="514.07,725.00 603.85,725.00 622.61,743.76 622.61,779.94 605.19,797.36 591.79,797.36 623.95,845.60 593.13,845.60 562.31,797.36 551.59,797.36 551.59,773.24 591.79,773.24 595.81,769.22 595.81,754.48 591.79,750.46 514.07,750.46" fill="#F4F5F7"/>
+    <polygon points="660.13,725.00 747.23,725.00 747.23,750.46 673.53,750.46 670.85,753.14 670.85,770.56 673.53,773.24 732.49,773.24 748.57,789.32 748.57,829.52 732.49,845.60 644.05,845.60 644.05,820.14 719.09,820.14 721.77,817.46 721.77,801.38 719.09,798.70 660.13,798.70 644.05,782.62 644.05,741.08" fill="#F4F5F7"/></g>
+
+  <!-- Chamfered Orange Accent Bar -->
+  <polygon points="248,868 752,868 738,882 262,882" fill="#F06914"/>
+
+  <!-- Subtitle -->
+  <text x="500" y="925" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="25" letter-spacing="3.5">
+    <tspan fill="#F06914">AIRSOFTHQ</tspan><tspan fill="#6E7681">  //  </tspan><tspan fill="#A5ACB5">TACTICAL AIRSOFT RADAR SYSTEM</tspan>
+  </text>
+</svg>

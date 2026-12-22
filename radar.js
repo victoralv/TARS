@@ -1,0 +1,1625 @@
+(() => {
+  'use strict';
+
+  // -------------------------------------------------------------------------
+  // 1. Faithful AirsoftHQ TARS Firmware Simulator (240x240 circular display + rotary dial)
+  //    Replicates UIController + RadarRenderer views & curved carousel menus
+  // -------------------------------------------------------------------------
+  const canvas = document.getElementById('tars-radar');
+  const headingInput = document.getElementById('heading-range');
+  const readoutHdg = document.getElementById('readout-hdg');
+  const readoutZoom = document.getElementById('readout-zoom');
+  const readoutView = document.getElementById('readout-view');
+  const statusEl = document.getElementById('radar-status');
+  const stageEl = document.querySelector('[data-loop]');
+  const pauseBtn = document.querySelector('[data-loop-toggle]');
+  const knobBtn = document.getElementById('encoder-knob');
+  const knobRing = document.getElementById('encoder-ring');
+  const heroBgCanvas = document.getElementById('hero-radar-bg');
+
+  if (canvas && canvas.getContext) {
+    const ctx = canvas.getContext('2d');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const ZOOM_LEVELS = [50, 100, 250, 500];
+    const BRIGHTNESS_LEVELS = [20, 40, 60, 80, 100];
+    const PING_PRESETS = [
+      { label: '10m', dist: 10, unc: 5 },
+      { label: '20m', dist: 20, unc: 7 },
+      { label: '30m', dist: 30, unc: 10 },
+      { label: '40m', dist: 40, unc: 12 },
+      { label: '>50m', dist: 60, unc: 16 }
+    ];
+    const MAP_MODES = ['COLOR', 'GRIS', 'TEMA', 'OFF'];
+    const THEMES_ORDER = ['green', 'amber', 'nvg'];
+
+    const PALETTES = {
+      green: {
+        short: 'GRN', nameEs: 'TAC GREEN', nameEn: 'TAC GREEN',
+        bg: '#080e0a', surface: '#111b14', accentSoft: '#152a1b', alertBg: '#2b1210',
+        ringDark: '#1b2e21', ringOuter: '#294c34',
+        landA: '#132017', landB: '#1b2e20', trail: 'rgba(138,162,130,0.30)', contour: 'rgba(96,216,132,0.14)',
+        fov: 'rgba(92,226,134,0.10)', accent: '#4de07d', ally: '#54bed8',
+        tl: '#eab955', medic: '#5ce1ff', bomb: '#f05438', dead: '#7e8684',
+        text: '#f2f4f0', textDim: '#8a9890', north: '#f06914'
+      },
+      amber: {
+        short: 'AMB', nameEs: 'AMBER DAY', nameEn: 'AMBER DAY',
+        bg: '#100c07', surface: '#1d160d', accentSoft: '#2b200f', alertBg: '#30140e',
+        ringDark: '#2e2212', ringOuter: '#4f3a1c',
+        landA: '#1e170d', landB: '#2a1f10', trail: 'rgba(202,162,98,0.28)', contour: 'rgba(242,174,68,0.15)',
+        fov: 'rgba(242,174,68,0.11)', accent: '#f4b53f', ally: '#76c5cf',
+        tl: '#ffe082', medic: '#7ae3ff', bomb: '#f25638', dead: '#8b8378',
+        text: '#f6efe2', textDim: '#9e907b', north: '#f06914'
+      },
+      nvg: {
+        short: 'NVG', nameEs: 'NVG RED', nameEn: 'NVG RED',
+        bg: '#100707', surface: '#1d0d0d', accentSoft: '#2c1212', alertBg: '#361111',
+        ringDark: '#2e1414', ringOuter: '#522020',
+        landA: '#1d0e0e', landB: '#291212', trail: 'rgba(196,98,92,0.28)', contour: 'rgba(235,86,72,0.16)',
+        fov: 'rgba(235,86,72,0.12)', accent: '#eb574c', ally: '#d48d72',
+        tl: '#f2ae66', medic: '#f5b8ad', bomb: '#ff6e30', dead: '#7f6d6c',
+        text: '#f5e6e4', textDim: '#9b7b79', north: '#ff7a29'
+      }
+    };
+
+    const I18N = {
+      ES: {
+        menuTitle: 'MENU TACTICO',
+        cfgTitle: 'CONFIGURACION',
+        btnOk: 'PULSA: OK',
+        pingTitle: 'DIST. CONTACTO',
+        pingHint: 'GIRA / PULSA: OK',
+        pingContact: 'PING CONTACTO',
+        wounded: 'MARCAR HERIDO',
+        healed: 'CONFIRMAR CURA',
+        revive: 'VOLVER A VIVO',
+        respawn: 'IR A RESPAWN',
+        support: 'PEDIR APOYO',
+        config: 'CONFIGURACION',
+        stats: 'ESTADISTICAS',
+        charge: 'MODO CARGA',
+        exit: 'SALIR',
+        cfgBright: 'BRILLO',
+        cfgTheme: 'TEMA VISUAL',
+        cfgLang: 'IDIOMA',
+        cfgHud: 'INFO JUGADOR',
+        cfgCal: 'CALIBRAR BRUJULA',
+        cfgSys: 'INFO SISTEMA',
+        cfgMap: 'MAPA FONDO',
+        cfgBack: 'VOLVER',
+        calTitle: 'CALIBRANDO',
+        calSub: 'GIRA 360 GRADOS',
+        chargeNotice1: 'MODO CARGA',
+        chargeNotice2: 'INTERRUPTOR EN ON',
+        chargeActive: 'CARGANDO BATERIA',
+        chargeExit: 'PULSA PARA SALIR',
+        statsTitle: 'ESTADISTICAS',
+        sysTitle: 'INFO SISTEMA',
+        viewNames: {
+          RADAR: 'Radar', MENU: 'Menú táctico', PING_DIST: 'Ping contacto',
+          CONFIG: 'Configuración', BRIGHTNESS: 'Brillo', THEME: 'Tema visual',
+          LANGUAGE: 'Idioma', CALIBRATION: 'Calibración', STATS: 'Estadísticas',
+          SYS_INFO: 'Info sistema', CHARGE_NOTICE: 'Modo carga', CHARGE_ACTIVE: 'Modo carga'
+        }
+      },
+      EN: {
+        menuTitle: 'TACTICAL MENU',
+        cfgTitle: 'SETTINGS',
+        btnOk: 'CLICK: OK',
+        pingTitle: 'CONTACT DIST.',
+        pingHint: 'TURN / CLICK: OK',
+        pingContact: 'CONTACT PING',
+        wounded: 'MARK WOUNDED',
+        healed: 'CONFIRM HEAL',
+        revive: 'BACK TO ALIVE',
+        respawn: 'GO TO RESPAWN',
+        support: 'REQ. SUPPORT',
+        config: 'SETTINGS',
+        stats: 'STATISTICS',
+        charge: 'CHARGE MODE',
+        exit: 'EXIT',
+        cfgBright: 'BRIGHTNESS',
+        cfgTheme: 'VISUAL THEME',
+        cfgLang: 'LANGUAGE',
+        cfgHud: 'PLAYER HUD',
+        cfgCal: 'CALIBRATE COMPASS',
+        cfgSys: 'SYSTEM INFO',
+        cfgMap: 'BG MAP',
+        cfgBack: 'BACK',
+        calTitle: 'CALIBRATING',
+        calSub: 'ROTATE 360 DEG',
+        chargeNotice1: 'CHARGE MODE',
+        chargeNotice2: 'KEEP SWITCH ON',
+        chargeActive: 'CHARGING BATTERY',
+        chargeExit: 'CLICK TO WAKE',
+        statsTitle: 'STATISTICS',
+        sysTitle: 'SYSTEM INFO',
+        viewNames: {
+          RADAR: 'Radar', MENU: 'Tactical menu', PING_DIST: 'Contact ping',
+          CONFIG: 'Settings', BRIGHTNESS: 'Brightness', THEME: 'Visual theme',
+          LANGUAGE: 'Language', CALIBRATION: 'Calibration', STATS: 'Statistics',
+          SYS_INFO: 'System info', CHARGE_NOTICE: 'Charge mode', CHARGE_ACTIVE: 'Charge mode'
+        }
+      }
+    };
+
+    const st = {
+      view: 'RADAR',
+      heading: 34,
+      zoomIdx: 1,
+      brightIdx: 4, // 100%
+      themeIdx: 0,  // green
+      lang: 'ES',
+      showHud: true,
+      mapModeIdx: 0, // COLOR
+      status: 'ALIVE', // ALIVE | MEDIC | ELIMINATED
+      healsLeft: 2,
+      menuIdx: 0,
+      cfgIdx: 0,
+      pingDistIdx: 2, // 30m default
+      lockedHeading: 34,
+      menuActivityT: 0,
+      pingActivityT: 0,
+      calStartT: 0,
+      chargeNoticeT: 0,
+      holdPct: 0,
+      knobAngle: 0,
+      t: 0,
+      uiT: 0,
+      running: !reducedMotion,
+      inView: true,
+      pointerHover: false,
+      draggingRadar: false,
+      dragStartX: 0,
+      dragStartHdg: 0,
+      pings: [],
+      supportReq: null,
+      toast: null,
+      stats: { pingsSent: 0, medicCalls: 0, battery: 88, rssi: -74, snr: 9.5 }
+    };
+
+    // Realistic squadmates on Galicia wooded terrain (ENU metres)
+    const squad = [
+      { id: 'DOC', role: 'MED', bx: -32, by: 28,  rx: 5, ry: 7, spd: 0.28, ph: 1.4, sameSquad: true,  status: 'ALIVE' },
+      { id: 'GHO', role: 'RIF', bx: 44,  by: 36,  rx: 8, ry: 6, spd: 0.34, ph: 0.4, sameSquad: true,  status: 'ALIVE' },
+      { id: 'KAI', role: 'RIF', bx: -56, by: -38, rx: 7, ry: 5, spd: 0.24, ph: 3.1, sameSquad: false, status: 'ALIVE' },
+      { id: 'REX', role: 'RIF', bx: 24,  by: -54, rx: 2, ry: 2, spd: 0.12, ph: 2.2, sameSquad: true,  status: 'ELIMINATED' }
+    ];
+
+    const objective = { label: 'OBJ-A', x: 58, y: 108, triggerM: 180 };
+    const woods = [
+      { x: -72, y: 62, r: 58 }, { x: 88, y: 54, r: 66 },
+      { x: -108, y: -68, r: 72 }, { x: 64, y: -112, r: 62 },
+      { x: 16, y: 162, r: 70 }, { x: -162, y: 120, r: 78 }
+    ];
+    const trailPoints = [[-260,-140],[-140,-85],[-40,-25],[20,45],[85,130],[180,220]];
+
+    // Real PNOA satellite orthophoto (1024x1024 px = 1200x1200 m of Galicia woodland)
+    const SAT_MAP_SIZE_M = 1200;
+    const satImg = new Image();
+    let satImgReady = false;
+    satImg.onload = () => {
+      satImgReady = true;
+      drawHeroBg(0);
+      draw();
+    };
+    satImg.src = './assets/galicia_sat_map.jpg';
+
+    function tr() { return I18N[st.lang]; }
+    function pal() { return PALETTES[THEMES_ORDER[st.themeIdx]]; }
+    function zoomM() { return ZOOM_LEVELS[st.zoomIdx]; }
+
+    function showToast(title, detail, colorKey, dur = 2.6) {
+      st.toast = { title, detail, colorKey, untilT: st.uiT + dur };
+    }
+
+    function setHint(msg) {
+      if (statusEl) statusEl.textContent = msg;
+    }
+
+    function updateReadout() {
+      const h = ((Math.round(st.heading) % 360) + 360) % 360;
+      if (readoutHdg) readoutHdg.textContent = `Rumbo ${String(h).padStart(3, '0')}°`;
+      if (readoutZoom) readoutZoom.textContent = `Escala ${zoomM()}\u00A0m`;
+      if (readoutView) readoutView.textContent = tr().viewNames[st.view] || 'Radar';
+      if (headingInput && !st.draggingRadar) headingInput.value = String(h);
+    }
+
+    function getMenuItems() {
+      const t = tr();
+      const combatLbl =
+        st.status === 'MEDIC' ? t.healed :
+        st.status === 'ELIMINATED' ? t.revive : t.wounded;
+      const pingLbl =
+        st.status === 'MEDIC' ? t.respawn : t.pingContact;
+      const alive = st.status === 'ALIVE';
+      const items = [
+        { id: 'PING',    label: pingLbl,   icon: 'target',  accent: alive ? 'bomb' : 'tl' },
+        { id: 'COMBAT',  label: combatLbl, icon: 'med',     accent: st.status === 'ALIVE' ? 'bomb' : (st.status === 'MEDIC' ? 'medic' : 'accent') },
+        { id: 'SUPPORT', label: t.support, icon: 'support', accent: 'tl' },
+        { id: 'CONFIG',  label: t.config,  icon: 'gear',    accent: 'accent' },
+        { id: 'STATS',   label: t.stats,   icon: 'bars',    accent: 'accent' },
+        { id: 'CHARGE',  label: t.charge,  icon: 'bolt',    accent: 'accent' },
+        { id: 'EXIT',    label: t.exit,    icon: 'back',    accent: 'accent' }
+      ];
+      if (!alive) {
+        const tmp = items[0]; items[0] = items[1]; items[1] = tmp;
+      }
+      return items;
+    }
+
+    function getConfigItems() {
+      const t = tr();
+      return [
+        { id: 'BRIGHT', label: t.cfgBright, val: `${BRIGHTNESS_LEVELS[st.brightIdx]}%`, col: 'tl' },
+        { id: 'THEME',  label: t.cfgTheme,  val: pal().short,                           col: 'accent' },
+        { id: 'LANG',   label: t.cfgLang,   val: st.lang,                               col: 'medic' },
+        { id: 'HUD',    label: t.cfgHud,    val: st.showHud ? 'ON' : 'OFF',             col: st.showHud ? 'accent' : 'textDim' },
+        { id: 'CAL',    label: t.cfgCal,    val: '',                                    col: 'medic' },
+        { id: 'SYS',    label: t.cfgSys,    val: 'v1.0',                                col: 'textDim' },
+        { id: 'MAP',    label: t.cfgMap,    val: MAP_MODES[st.mapModeIdx],              col: st.mapModeIdx < 3 ? 'accent' : 'textDim' },
+        { id: 'BACK',   label: t.cfgBack,   val: '',                                    col: 'medic' }
+      ];
+    }
+
+    function dispatchInput(ev) {
+      // Animate physical encoder notch (20 detents = 18 deg per step)
+      if (ev === 'CW') {
+        st.knobAngle += 18;
+        if (knobRing) knobRing.style.transform = `rotate(${st.knobAngle}deg)`;
+      } else if (ev === 'CCW') {
+        st.knobAngle -= 18;
+        if (knobRing) knobRing.style.transform = `rotate(${st.knobAngle}deg)`;
+      }
+
+      const delta = ev === 'CW' ? 1 : (ev === 'CCW' ? -1 : 0);
+
+      if (st.view === 'RADAR') {
+        if (delta !== 0) {
+          st.zoomIdx = Math.max(0, Math.min(ZOOM_LEVELS.length - 1, st.zoomIdx + delta));
+          showToast('ZOOM', `${zoomM()} m`, 'accent', 1.4);
+          setHint(`Escala cambiada a ${zoomM()} m con el dial.`);
+        } else if (ev === 'SHORT') {
+          st.view = 'MENU';
+          st.menuIdx = 0;
+          st.menuActivityT = st.uiT;
+          st.lockedHeading = st.heading;
+          setHint('Menú táctico abierto: gira para elegir, pulsa para entrar.');
+        } else if (ev === 'LONG') {
+          if (st.status === 'ALIVE') {
+            st.status = 'MEDIC';
+            st.stats.medicCalls += 1;
+            showToast('MEDICO', 'ALERTA ENVIADA', 'medic', 3.0);
+            setHint('Alerta de médico emitida por radio.');
+          } else {
+            st.status = 'ALIVE';
+            showToast('EN PIE', 'ESTADO ACTIVO', 'accent', 2.2);
+            setHint('Vuelves a estado activo en el radar.');
+          }
+        }
+      }
+      else if (st.view === 'MENU') {
+        const items = getMenuItems();
+        st.menuActivityT = st.uiT;
+        if (delta !== 0) {
+          st.menuIdx = (st.menuIdx + delta + items.length) % items.length;
+        } else if (ev === 'SHORT') {
+          const cur = items[st.menuIdx];
+          if (cur.id === 'PING') {
+            if (st.status === 'MEDIC') {
+              st.status = 'ELIMINATED';
+              st.view = 'RADAR';
+              showToast('ELIMINADO', 'IR A RESPAWN', 'dead', 2.6);
+              setHint('Marcado para respawn.');
+            } else {
+              st.view = 'PING_DIST';
+              st.pingDistIdx = 2; // 30m default
+              st.pingActivityT = st.uiT;
+              setHint('Elige distancia del contacto y pulsa OK.');
+            }
+          } else if (cur.id === 'COMBAT') {
+            if (st.status === 'ALIVE') {
+              st.status = 'MEDIC';
+              st.stats.medicCalls += 1;
+              showToast('HERIDO', 'PIDIENDO MEDICO', 'medic', 2.8);
+            } else if (st.status === 'MEDIC') {
+              st.status = 'ALIVE';
+              if (st.healsLeft > 0) st.healsLeft -= 1;
+              showToast('CURADO', `VIDAS: ${1 + st.healsLeft}`, 'accent', 2.4);
+            } else {
+              st.status = 'ALIVE';
+              st.healsLeft = 2;
+              showToast('RESPAWN', 'VIDAS RESTAURADAS', 'accent', 2.4);
+            }
+            st.view = 'RADAR';
+            setHint('Estado de combate actualizado.');
+          } else if (cur.id === 'SUPPORT') {
+            st.supportReq = { untilT: st.uiT + 12 };
+            st.view = 'RADAR';
+            showToast('APOYO TL', 'SOLICITADO A EQUIPO', 'tl', 2.8);
+            setHint('Solicitud de apoyo de Team Leader enviada.');
+          } else if (cur.id === 'CONFIG') {
+            st.view = 'CONFIG';
+            st.cfgIdx = 0;
+            st.menuActivityT = st.uiT;
+            setHint('Menú de configuración: gira para ajustar brillo, tema o idioma.');
+          } else if (cur.id === 'STATS') {
+            st.view = 'STATS';
+            setHint('Estadísticas locales del visor. Pulsa para volver.');
+          } else if (cur.id === 'CHARGE') {
+            st.view = 'CHARGE_NOTICE';
+            st.chargeNoticeT = st.uiT;
+            setHint('Entrando en modo carga de bajo consumo.');
+          } else if (cur.id === 'EXIT') {
+            st.view = 'RADAR';
+            setHint('De vuelta al radar principal.');
+          }
+        }
+      }
+      else if (st.view === 'PING_DIST') {
+        st.pingActivityT = st.uiT;
+        if (delta !== 0) {
+          st.pingDistIdx = Math.max(0, Math.min(PING_PRESETS.length - 1, st.pingDistIdx + delta));
+        } else if (ev === 'SHORT') {
+          confirmContactPing();
+        } else if (ev === 'LONG') {
+          st.view = 'RADAR';
+          setHint('Ping cancelado.');
+        }
+      }
+      else if (st.view === 'CONFIG') {
+        const items = getConfigItems();
+        st.menuActivityT = st.uiT;
+        if (delta !== 0) {
+          st.cfgIdx = (st.cfgIdx + delta + items.length) % items.length;
+        } else if (ev === 'SHORT') {
+          const cur = items[st.cfgIdx];
+          if (cur.id === 'BRIGHT') {
+            st.view = 'BRIGHTNESS';
+            setHint('Gira el encoder para regular el brillo PWM.');
+          } else if (cur.id === 'THEME') {
+            st.view = 'THEME';
+            setHint('Gira el encoder para cambiar entre Verde, Ámbar y NVG.');
+          } else if (cur.id === 'LANG') {
+            st.view = 'LANGUAGE';
+            setHint('Gira el encoder para alternar Español / English.');
+          } else if (cur.id === 'HUD') {
+            st.showHud = !st.showHud;
+            setHint(`HUD de jugador ${st.showHud ? 'activado' : 'desactivado'}.`);
+          } else if (cur.id === 'CAL') {
+            st.view = 'CALIBRATION';
+            st.calStartT = st.uiT;
+            setHint('Calibración de brújula digital en curso.');
+          } else if (cur.id === 'SYS') {
+            st.view = 'SYS_INFO';
+            setHint('Información del sistema. Pulsa para volver.');
+          } else if (cur.id === 'MAP') {
+            st.mapModeIdx = (st.mapModeIdx + 1) % MAP_MODES.length;
+            setHint(`Mapa de fondo: ${MAP_MODES[st.mapModeIdx]}.`);
+          } else if (cur.id === 'BACK') {
+            st.view = 'MENU';
+            st.menuActivityT = st.uiT;
+          }
+        }
+      }
+      else if (st.view === 'BRIGHTNESS') {
+        if (delta !== 0) {
+          st.brightIdx = Math.max(0, Math.min(BRIGHTNESS_LEVELS.length - 1, st.brightIdx + delta));
+          setHint(`Brillo ajustado al ${BRIGHTNESS_LEVELS[st.brightIdx]} %.`);
+        } else if (ev === 'SHORT' || ev === 'LONG') {
+          st.view = 'CONFIG';
+          st.menuActivityT = st.uiT;
+        }
+      }
+      else if (st.view === 'THEME') {
+        if (delta !== 0) {
+          st.themeIdx = (st.themeIdx + delta + THEMES_ORDER.length) % THEMES_ORDER.length;
+          setHint(`Tema visual: ${pal().nameEs}.`);
+        } else if (ev === 'SHORT' || ev === 'LONG') {
+          st.view = 'CONFIG';
+          st.menuActivityT = st.uiT;
+        }
+      }
+      else if (st.view === 'LANGUAGE') {
+        if (delta !== 0) {
+          st.lang = st.lang === 'ES' ? 'EN' : 'ES';
+          setHint(`Idioma cambiado a ${st.lang}.`);
+        } else if (ev === 'SHORT' || ev === 'LONG') {
+          st.view = 'CONFIG';
+          st.menuActivityT = st.uiT;
+        }
+      }
+      else if (st.view === 'STATS' || st.view === 'SYS_INFO') {
+        if (ev === 'SHORT' || ev === 'LONG') {
+          st.view = st.view === 'STATS' ? 'MENU' : 'CONFIG';
+          st.menuActivityT = st.uiT;
+        }
+      }
+      else if (st.view === 'CHARGE_ACTIVE') {
+        if (ev === 'SHORT' || ev === 'LONG') {
+          st.view = 'RADAR';
+          setHint('Visor reactivado desde modo carga.');
+        }
+      }
+
+      draw();
+      updateReadout();
+    }
+
+    function confirmContactPing() {
+      const preset = PING_PRESETS[st.pingDistIdx];
+      const rad = (st.lockedHeading * Math.PI) / 180;
+      st.pings.push({
+        x: Math.sin(rad) * preset.dist,
+        y: Math.cos(rad) * preset.dist,
+        unc: preset.unc,
+        createdT: st.uiT,
+        untilT: st.uiT + 15
+      });
+      if (st.pings.length > 4) st.pings.shift();
+      st.stats.pingsSent += 1;
+      st.view = 'RADAR';
+      showToast('CONTACTO', `${preset.label} +- ${preset.unc}m`, 'bomb', 2.4);
+      setHint(`Contacto proyectado a ${preset.label} (+-${preset.unc} m).`);
+    }
+
+    // --- Helper drawing primitives in 240x240 logical coordinates (scaled x2 to 480x480) ---
+    function roundRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawRingArc(rMid, width, sweepDeg, color) {
+      if (sweepDeg <= 0) return;
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'butt';
+      ctx.beginPath();
+      ctx.arc(120, 120, rMid, -Math.PI / 2, -Math.PI / 2 + (sweepDeg * Math.PI) / 180);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawMenuIcon(kind, x, y, col) {
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.fillStyle = col;
+      ctx.lineWidth = 1.6;
+      if (kind === 'target') {
+        ctx.beginPath(); ctx.arc(x, y, 5.5, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill();
+      } else if (kind === 'med') {
+        ctx.fillRect(x - 1.8, y - 5.5, 3.6, 11);
+        ctx.fillRect(x - 5.5, y - 1.8, 11, 3.6);
+      } else if (kind === 'support') {
+        ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 6, y + 5); ctx.lineTo(x - 6, y + 5); ctx.closePath(); ctx.stroke();
+      } else if (kind === 'gear') {
+        ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, 1.5, 0, Math.PI * 2); ctx.fill();
+      } else if (kind === 'bars') {
+        ctx.fillRect(x - 5, y, 2.5, 5);
+        ctx.fillRect(x - 1.2, y - 4, 2.5, 9);
+        ctx.fillRect(x + 2.6, y - 2, 2.5, 7);
+      } else if (kind === 'bolt') {
+        ctx.beginPath();
+        ctx.moveTo(x + 1, y - 6); ctx.lineTo(x - 4, y + 1); ctx.lineTo(x, y + 1);
+        ctx.lineTo(x - 1, y + 6); ctx.lineTo(x + 4, y - 1); ctx.lineTo(x, y - 1);
+        ctx.closePath(); ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(x + 4, y - 4); ctx.lineTo(x - 4, y); ctx.lineTo(x + 4, y + 4);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function worldTo240(wx, wy, pxPerM, hdgRad) {
+      const c = Math.cos(hdgRad), s = Math.sin(hdgRad);
+      return [120 + (wx * c - wy * s) * pxPerM, 120 - (wx * s + wy * c) * pxPerM];
+    }
+
+    // --- Screen renderers matching RadarRenderer.cpp ---
+    function drawRadarScreen(p) {
+      const R = 114;
+      const pxPerM = R / zoomM();
+      const hdgRad = (st.heading * Math.PI) / 180;
+      const mapMode = MAP_MODES[st.mapModeIdx];
+
+      ctx.fillStyle = p.bg;
+      ctx.fillRect(0, 0, 240, 240);
+
+      // Background satellite terrain (real PNOA Galicia orthophoto respecting MAPA FONDO: COLOR / GRIS / TEMA / OFF)
+      if (mapMode !== 'OFF') {
+        if (satImgReady) {
+          const mapPxSize = SAT_MAP_SIZE_M * pxPerM;
+          ctx.save();
+          ctx.translate(120, 120);
+          ctx.rotate(-hdgRad);
+          if (mapMode === 'GRIS') {
+            ctx.filter = 'grayscale(1) brightness(0.46) contrast(1.18)';
+          } else if (mapMode === 'TEMA') {
+            ctx.filter = 'grayscale(1) brightness(0.42) contrast(1.22)';
+          } else {
+            ctx.filter = 'brightness(0.48) contrast(1.12) saturate(0.88)';
+          }
+          ctx.drawImage(satImg, -mapPxSize / 2, -mapPxSize / 2, mapPxSize, mapPxSize);
+          ctx.filter = 'none';
+          if (mapMode === 'TEMA') {
+            ctx.globalCompositeOperation = 'multiply';
+            ctx.fillStyle = p.accent;
+            ctx.fillRect(-mapPxSize / 2, -mapPxSize / 2, mapPxSize, mapPxSize);
+            ctx.globalCompositeOperation = 'source-over';
+          }
+          ctx.restore();
+        } else {
+          const landA = mapMode === 'GRIS' ? '#17191a' : (mapMode === 'TEMA' ? p.surface : p.landA);
+          const landB = mapMode === 'GRIS' ? '#212426' : (mapMode === 'TEMA' ? p.accentSoft : p.landB);
+          for (const w of woods) {
+            const [sx, sy] = worldTo240(w.x, w.y, pxPerM, hdgRad);
+            const sr = w.r * pxPerM;
+            ctx.fillStyle = landA;
+            ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = landB;
+            ctx.beginPath(); ctx.arc(sx + sr * 0.14, sy - sr * 0.1, sr * 0.6, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        // Subtle topographic contour relief lines overlaid on satellite map
+        ctx.strokeStyle = p.contour;
+        ctx.lineWidth = 0.7;
+        for (const w of woods) {
+          const [sx, sy] = worldTo240(w.x, w.y, pxPerM, hdgRad);
+          const sr = w.r * pxPerM;
+          ctx.beginPath(); ctx.arc(sx, sy, sr * 0.82, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(sx, sy, sr * 0.48, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+
+      // -45..+45 FOV cone pointing straight up
+      ctx.fillStyle = p.fov;
+      ctx.beginPath();
+      ctx.moveTo(120, 120);
+      ctx.arc(120, 120, R, -Math.PI * 0.75, -Math.PI * 0.25);
+      ctx.closePath();
+      ctx.fill();
+
+      // Concentric distance rings
+      ctx.strokeStyle = p.ringOuter;
+      ctx.lineWidth = 1;
+      [0.33, 0.66, 0.99].forEach((f) => {
+        ctx.beginPath(); ctx.arc(120, 120, R * f, 0, Math.PI * 2); ctx.stroke();
+      });
+
+      // Objective (only within trigger_distance_m)
+      if (Math.hypot(objective.x, objective.y) <= objective.triggerM) {
+        const [ox, oy] = worldTo240(objective.x, objective.y, pxPerM, hdgRad);
+        ctx.strokeStyle = p.tl;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(ox - 4, oy - 4, 8, 8);
+        ctx.fillStyle = p.tl;
+        ctx.font = '600 8px "Geist Mono", monospace';
+        ctx.fillText(objective.label, ox + 6, oy + 3);
+      }
+
+      // Active contact pings
+      for (const ping of st.pings) {
+        if (st.uiT > ping.untilT) continue;
+        const [px, py] = worldTo240(ping.x, ping.y, pxPerM, hdgRad);
+        const ur = Math.max(7, ping.unc * pxPerM);
+        const age = st.uiT - ping.createdT;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.28, 1 - age / 15);
+        ctx.strokeStyle = p.bomb;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 2]);
+        ctx.beginPath(); ctx.arc(px, py, ur, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = p.bomb;
+        ctx.beginPath(); ctx.arc(px, py, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // Squadmates
+      ctx.font = '600 8px "Geist Mono", monospace';
+      for (const m of squad) {
+        const wx = m.bx + Math.cos(st.t * m.spd + m.ph) * m.rx;
+        const wy = m.by + Math.sin(st.t * m.spd * 0.8 + m.ph) * m.ry;
+        const [sx, sy] = worldTo240(wx, wy, pxPerM, hdgRad);
+        let col = m.sameSquad ? p.accent : p.ally;
+        if (m.status === 'ELIMINATED') col = p.dead;
+        else if (m.role === 'MED') col = p.medic;
+        ctx.fillStyle = col;
+        if (m.role === 'MED') {
+          ctx.fillRect(sx - 1.3, sy - 4, 2.6, 8);
+          ctx.fillRect(sx - 4, sy - 1.3, 8, 2.6);
+        } else {
+          ctx.beginPath(); ctx.arc(sx, sy, 3.4, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = m.status === 'ELIMINATED' ? p.dead : p.text;
+        ctx.fillText(m.id, sx + 6, sy + 2.5);
+      }
+
+      // Rotating North pill
+      const nAng = -hdgRad - Math.PI / 2;
+      const nx = 120 + Math.cos(nAng) * 107;
+      const ny = 120 + Math.sin(nAng) * 107;
+      ctx.fillStyle = p.north;
+      ctx.beginPath(); ctx.arc(nx, ny, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0d0f12';
+      ctx.font = '700 8px "Geist", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('N', nx, ny + 0.5);
+
+      // Center player chevron
+      ctx.fillStyle = st.status === 'MEDIC' ? p.medic : (st.status === 'ELIMINATED' ? p.dead : p.text);
+      ctx.beginPath();
+      ctx.moveTo(120, 113); ctx.lineTo(125, 125); ctx.lineTo(120, 122); ctx.lineTo(115, 125);
+      ctx.closePath();
+      ctx.fill();
+
+      // Local MEDIC / ELIMINATED flashing border alert (from drawMedicBorderAlert)
+      if (st.status === 'MEDIC') {
+        const pulse = 0.45 + 0.55 * Math.abs(Math.sin(st.uiT * 4));
+        ctx.save();
+        ctx.globalAlpha = pulse;
+        ctx.strokeStyle = p.medic;
+        ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(120, 120, 117, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      } else if (st.supportReq && st.uiT < st.supportReq.untilT) {
+        ctx.strokeStyle = p.tl;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(120, 120, 117, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      // Optional bottom player HUD capsule (#01 VIP TL + zoom + battery)
+      if (st.showHud) {
+        roundRect(62, 198, 116, 18, 9);
+        ctx.fillStyle = 'rgba(10, 14, 12, 0.84)';
+        ctx.fill();
+        ctx.strokeStyle = p.ringOuter;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = p.text;
+        ctx.font = '600 8px "Geist Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`#01 VIP TL  ${zoomM()}m  ${st.stats.battery}%`, 120, 207.5);
+      }
+
+      // Top tactical toast (matching drawTacticalToast)
+      if (st.toast && st.uiT < st.toast.untilT) {
+        const tc = p[st.toast.colorKey] || p.accent;
+        roundRect(54, 24, 132, 30, 8);
+        ctx.fillStyle = 'rgba(10, 14, 12, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = tc;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.fillStyle = tc;
+        ctx.font = '700 9px "Geist", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(st.toast.title, 120, 34);
+        ctx.fillStyle = p.text;
+        ctx.font = '500 8px "Geist Mono", monospace';
+        ctx.fillText(st.toast.detail, 120, 46);
+      }
+    }
+
+    function drawCarouselShell(p, title, accentCol, curIdx, count, elapsedSec, timeoutSec, bottomHint) {
+      ctx.fillStyle = p.bg;
+      ctx.fillRect(0, 0, 240, 240);
+
+      // Outer 3px dark track + timeout sweep arc
+      ctx.strokeStyle = p.ringDark;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(120, 120, 118, 0, Math.PI * 2); ctx.stroke();
+
+      const rem = Math.max(0, timeoutSec - elapsedSec);
+      if (rem > 0) drawRingArc(118, 3, (rem / timeoutSec) * 360, accentCol);
+
+      // Left-arc position indicator dots (aligned with physical rotary dial)
+      if (count > 1) {
+        const startDeg = 152, endDeg = 208;
+        const step = (endDeg - startDeg) / (count - 1);
+        for (let i = 0; i < count; i++) {
+          const rad = ((startDeg + step * i) * Math.PI) / 180;
+          const dx = 120 + Math.cos(rad) * 110;
+          const dy = 120 + Math.sin(rad) * 110;
+          ctx.fillStyle = i === curIdx ? accentCol : p.textDim;
+          ctx.beginPath(); ctx.arc(dx, dy, i === curIdx ? 2.8 : 1.2, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Header
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = accentCol;
+      ctx.font = '700 10px "Geist", sans-serif';
+      ctx.fillText(title, 120, 33);
+
+      ctx.strokeStyle = p.ringOuter;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(66, 44); ctx.lineTo(174, 44); ctx.stroke();
+
+      ctx.fillStyle = p.textDim;
+      ctx.font = '500 8px "Geist Mono", monospace';
+      ctx.fillText(`${curIdx + 1}/${count}`, 120, 54);
+
+      // Bottom hint
+      ctx.fillStyle = p.textDim;
+      ctx.font = '600 9px "Geist", sans-serif';
+      ctx.fillText(bottomHint, 120, 198);
+    }
+
+    function drawMenuScreen(p) {
+      const items = getMenuItems();
+      const n = items.length;
+      const cur = st.menuIdx % n;
+      const prev = (cur + n - 1) % n;
+      const next = (cur + 1) % n;
+      const curItem = items[cur];
+      const acc = p[curItem.accent] || p.accent;
+
+      drawCarouselShell(p, tr().menuTitle, acc, cur, n, st.uiT - st.menuActivityT, 10, tr().btnOk);
+
+      const drawSideRow = (item, y) => {
+        roundRect(40, y - 13, 166, 26, 6);
+        ctx.fillStyle = p.surface; ctx.fill();
+        ctx.strokeStyle = p.ringDark; ctx.lineWidth = 1; ctx.stroke();
+        drawMenuIcon(item.icon, 55, y, p.textDim);
+        ctx.fillStyle = p.textDim;
+        ctx.font = '500 10px "Geist", sans-serif';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(item.label, 68, y + 0.5);
+      };
+
+      drawSideRow(items[prev], 78);
+
+      // Active centered bold card
+      roundRect(28, 102, 192, 40, 8);
+      ctx.fillStyle = curItem.accent === 'bomb' ? p.alertBg : p.accentSoft;
+      ctx.fill();
+      ctx.strokeStyle = acc; ctx.lineWidth = 1.5; ctx.stroke();
+      roundRect(28, 106, 5, 32, 2);
+      ctx.fillStyle = acc; ctx.fill();
+      drawMenuIcon(curItem.icon, 44, 122, acc);
+      ctx.fillStyle = p.text;
+      ctx.font = '700 12px "Geist", sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(curItem.label, 58, 122.5);
+
+      drawSideRow(items[next], 166);
+    }
+
+    function drawPingDistScreen(p) {
+      const n = PING_PRESETS.length;
+      const cur = st.pingDistIdx;
+      drawCarouselShell(p, tr().pingTitle, p.bomb, cur, n, st.uiT - st.pingActivityT, 4.5, tr().pingHint);
+
+      // Overwrite sub-header with frozen heading
+      ctx.fillStyle = p.bg;
+      ctx.fillRect(72, 47, 96, 14);
+      const hInt = ((Math.round(st.lockedHeading) % 360) + 360) % 360;
+      ctx.fillStyle = p.textDim;
+      ctx.font = '500 8px "Geist Mono", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(`HDG ${String(hInt).padStart(3, '0')} DEG`, 120, 54);
+
+      if (cur > 0) {
+        roundRect(56, 65, 132, 26, 6);
+        ctx.fillStyle = p.surface; ctx.fill();
+        ctx.strokeStyle = p.ringDark; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = p.textDim; ctx.font = '600 11px "Geist Mono", monospace';
+        ctx.fillText(PING_PRESETS[cur - 1].label, 122, 78);
+      }
+
+      // Active distance card
+      roundRect(34, 102, 176, 40, 8);
+      ctx.fillStyle = p.alertBg; ctx.fill();
+      ctx.strokeStyle = p.bomb; ctx.lineWidth = 1.5; ctx.stroke();
+      roundRect(34, 106, 5, 32, 2); ctx.fillStyle = p.bomb; ctx.fill();
+      drawMenuIcon('target', 56, 122, p.bomb);
+
+      ctx.fillStyle = p.text;
+      ctx.font = '700 18px "Geist Mono", monospace';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(PING_PRESETS[cur].label, 72, 123);
+
+      ctx.fillStyle = p.bomb;
+      ctx.font = '700 11px "Geist Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(`+-${PING_PRESETS[cur].unc}m`, 200, 122);
+
+      if (cur + 1 < n) {
+        roundRect(56, 153, 132, 26, 6);
+        ctx.fillStyle = p.surface; ctx.fill();
+        ctx.strokeStyle = p.ringDark; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = p.textDim; ctx.font = '600 11px "Geist Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(PING_PRESETS[cur + 1].label, 122, 166);
+      }
+    }
+
+    function drawConfigScreen(p) {
+      const items = getConfigItems();
+      const n = items.length;
+      const cur = st.cfgIdx % n;
+      const prev = (cur + n - 1) % n;
+      const next = (cur + 1) % n;
+
+      drawCarouselShell(p, tr().cfgTitle, p.medic, cur, n, st.uiT - st.menuActivityT, 10, tr().btnOk);
+
+      const drawCfgSide = (item, y) => {
+        roundRect(40, y - 13, 166, 26, 6);
+        ctx.fillStyle = p.surface; ctx.fill();
+        ctx.strokeStyle = p.ringDark; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = p.textDim; ctx.font = '500 9px "Geist", sans-serif';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(item.label, 52, y + 0.5);
+        if (item.val) {
+          ctx.textAlign = 'right';
+          ctx.font = '500 9px "Geist Mono", monospace';
+          ctx.fillText(item.val, 198, y + 0.5);
+        }
+      };
+
+      drawCfgSide(items[prev], 78);
+
+      // Active row with value capsule
+      const cItem = items[cur];
+      roundRect(28, 102, 192, 40, 8);
+      ctx.fillStyle = p.accentSoft; ctx.fill();
+      ctx.strokeStyle = p.medic; ctx.lineWidth = 1.5; ctx.stroke();
+      roundRect(28, 106, 5, 32, 2); ctx.fillStyle = p.medic; ctx.fill();
+
+      ctx.fillStyle = p.text;
+      ctx.font = '700 11px "Geist", sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(cItem.label, 42, 122.5);
+
+      if (cItem.val) {
+        const vc = p[cItem.col] || p.accent;
+        roundRect(166, 111, 46, 22, 5);
+        ctx.fillStyle = p.surface; ctx.fill();
+        ctx.strokeStyle = vc; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = vc;
+        ctx.font = '700 9px "Geist Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(cItem.val, 189, 122.5);
+      }
+
+      drawCfgSide(items[next], 166);
+    }
+
+    function drawBrightnessScreen(p) {
+      ctx.fillStyle = p.bg;
+      ctx.fillRect(0, 0, 240, 240);
+
+      // 270 deg 5-segment dial (exact match to drawBrightnessScreen)
+      for (let i = 0; i < BRIGHTNESS_LEVELS.length; i++) {
+        const a0 = ((135 + i * 55) * Math.PI) / 180;
+        const a1 = ((135 + i * 55 + 48) * Math.PI) / 180;
+        ctx.strokeStyle = i <= st.brightIdx ? p.tl : p.ringDark;
+        ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.arc(120, 120, 96, a0, a1); ctx.stroke();
+      }
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = p.tl;
+      ctx.font = '700 11px "Geist", sans-serif';
+      ctx.fillText(tr().cfgBright, 120, 74);
+      ctx.fillStyle = p.text;
+      ctx.font = '700 32px "Geist Mono", monospace';
+      ctx.fillText(`${BRIGHTNESS_LEVELS[st.brightIdx]}%`, 120, 122);
+      ctx.fillStyle = p.textDim;
+      ctx.font = '600 9px "Geist", sans-serif';
+      ctx.fillText(tr().btnOk, 120, 186);
+    }
+
+    function drawThemeOrLangScreen(p, isTheme) {
+      ctx.fillStyle = p.bg;
+      ctx.fillRect(0, 0, 240, 240);
+      ctx.strokeStyle = p.accent; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(120, 120, 114, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = p.accent;
+      ctx.font = '700 11px "Geist", sans-serif';
+      ctx.fillText(isTheme ? tr().cfgTheme : tr().cfgLang, 120, 56);
+
+      const opts = isTheme ? ['TAC GREEN', 'AMBER DAY', 'NVG RED'] : ['ESPAÑOL (ES)', 'ENGLISH (EN)'];
+      const activeIdx = isTheme ? st.themeIdx : (st.lang === 'ES' ? 0 : 1);
+
+      opts.forEach((lbl, i) => {
+        const y = isTheme ? (96 + i * 32) : (106 + i * 38);
+        const on = i === activeIdx;
+        roundRect(42, y - 13, 156, 26, 7);
+        ctx.fillStyle = on ? p.accentSoft : p.surface; ctx.fill();
+        ctx.strokeStyle = on ? p.accent : p.ringDark; ctx.lineWidth = on ? 1.5 : 1; ctx.stroke();
+        ctx.fillStyle = on ? p.text : p.textDim;
+        ctx.font = `${on ? '700' : '500'} 11px "Geist", sans-serif`;
+        ctx.fillText(lbl, 120, y + 0.5);
+      });
+
+      ctx.fillStyle = p.textDim;
+      ctx.font = '600 9px "Geist", sans-serif';
+      ctx.fillText(tr().btnOk, 120, 198);
+    }
+
+    function drawCalibrationScreen(p) {
+      const pct = Math.min(100, Math.round(((st.uiT - st.calStartT) / 3.0) * 100));
+      ctx.fillStyle = p.bg;
+      ctx.fillRect(0, 0, 240, 240);
+      ctx.strokeStyle = p.ringDark; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.arc(120, 120, 96, 0, Math.PI * 2); ctx.stroke();
+      drawRingArc(96, 8, (pct / 100) * 360, p.medic);
+
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = p.medic; ctx.font = '700 11px "Geist", sans-serif';
+      ctx.fillText(tr().calTitle, 120, 82);
+      ctx.fillStyle = p.text; ctx.font = '700 28px "Geist Mono", monospace';
+      ctx.fillText(`${pct}%`, 120, 120);
+      ctx.fillStyle = p.textDim; ctx.font = '500 9px "Geist", sans-serif';
+      ctx.fillText(tr().calSub, 120, 156);
+    }
+
+    function drawInfoLedgerScreen(p, title, rows) {
+      ctx.fillStyle = p.bg;
+      ctx.fillRect(0, 0, 240, 240);
+      ctx.strokeStyle = p.ringOuter; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(120, 120, 114, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = p.accent; ctx.font = '700 11px "Geist", sans-serif';
+      ctx.fillText(title, 120, 42);
+
+      rows.forEach(([k, v], i) => {
+        const y = 74 + i * 24;
+        ctx.textAlign = 'left'; ctx.fillStyle = p.textDim;
+        ctx.font = '500 9px "Geist", sans-serif';
+        ctx.fillText(k, 42, y);
+        ctx.textAlign = 'right'; ctx.fillStyle = p.text;
+        ctx.font = '700 10px "Geist Mono", monospace';
+        ctx.fillText(v, 198, y);
+      });
+
+      ctx.textAlign = 'center'; ctx.fillStyle = p.textDim;
+      ctx.font = '600 9px "Geist", sans-serif';
+      ctx.fillText(tr().btnOk, 120, 198);
+    }
+
+    function drawChargeScreen(p, notice) {
+      ctx.fillStyle = '#070908';
+      ctx.fillRect(0, 0, 240, 240);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (notice) {
+        ctx.strokeStyle = p.tl; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(120, 120, 112, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = p.tl; ctx.font = '700 13px "Geist", sans-serif';
+        ctx.fillText(tr().chargeNotice1, 120, 106);
+        ctx.fillStyle = p.text; ctx.font = '600 10px "Geist Mono", monospace';
+        ctx.fillText(tr().chargeNotice2, 120, 130);
+      } else {
+        // Low-power charge screen
+        roundRect(98, 66, 44, 62, 5);
+        ctx.strokeStyle = p.accent; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = p.accent; ctx.fillRect(111, 60, 18, 6);
+        const fillH = Math.round((54 * st.stats.battery) / 100);
+        ctx.fillRect(102, 124 - fillH, 36, fillH);
+        ctx.fillStyle = p.text; ctx.font = '700 16px "Geist Mono", monospace';
+        ctx.fillText(`${st.stats.battery}%`, 120, 148);
+        ctx.fillStyle = p.textDim; ctx.font = '500 9px "Geist", sans-serif';
+        ctx.fillText(tr().chargeActive, 120, 168);
+        ctx.fillText(tr().chargeExit, 120, 190);
+      }
+    }
+
+    function draw() {
+      const p = pal();
+      ctx.save();
+      ctx.clearRect(0, 0, 480, 480);
+      ctx.scale(2, 2);
+
+      // Circular screen clip (240x240 display)
+      ctx.beginPath();
+      ctx.arc(120, 120, 120, 0, Math.PI * 2);
+      ctx.clip();
+
+      if (st.view === 'RADAR') drawRadarScreen(p);
+      else if (st.view === 'MENU') drawMenuScreen(p);
+      else if (st.view === 'PING_DIST') drawPingDistScreen(p);
+      else if (st.view === 'CONFIG') drawConfigScreen(p);
+      else if (st.view === 'BRIGHTNESS') drawBrightnessScreen(p);
+      else if (st.view === 'THEME') drawThemeOrLangScreen(p, true);
+      else if (st.view === 'LANGUAGE') drawThemeOrLangScreen(p, false);
+      else if (st.view === 'CALIBRATION') drawCalibrationScreen(p);
+      else if (st.view === 'STATS') {
+        drawInfoLedgerScreen(p, tr().statsTitle, [
+          ['CALLSIGN', '#01 VIP (TL)'],
+          ['ESCUADRA', 'T1 / S1'],
+          ['VIDAS', `${st.status === 'ELIMINATED' ? 0 : 1 + st.healsLeft}`],
+          ['PINGS', `${st.stats.pingsSent}`],
+          ['BATERIA', `${st.stats.battery}%`]
+        ]);
+      } else if (st.view === 'SYS_INFO') {
+        drawInfoLedgerScreen(p, tr().sysTitle, [
+          ['FIRMWARE', 'TARS v1.0.0'],
+          ['RADIO', 'ENLACE OK'],
+          ['RX RSSI', `${st.stats.rssi} dBm`],
+          ['GNSS', 'FIX 3D OK'],
+          ['BRUJULA', 'CALIBRADA']
+        ]);
+      } else if (st.view === 'CHARGE_NOTICE') drawChargeScreen(p, true);
+      else if (st.view === 'CHARGE_ACTIVE') drawChargeScreen(p, false);
+
+      // Hold-progress ring around bezel during long press
+      if (st.holdPct > 0) {
+        drawRingArc(116, 5, (st.holdPct / 100) * 360, p.medic);
+      }
+
+      // Live PWM brightness simulation overlay (when brightness < 100%)
+      const bPct = BRIGHTNESS_LEVELS[st.brightIdx];
+      if (bPct < 100 && st.view !== 'CHARGE_ACTIVE') {
+        ctx.fillStyle = `rgba(0, 0, 0, ${((100 - bPct) * 0.0068).toFixed(3)})`;
+        ctx.fillRect(0, 0, 240, 240);
+      }
+
+      ctx.restore();
+    }
+
+    // --- Main update loop (pauses cleanly when user clicks Pausar or off-screen) ---
+    let lastTs = performance.now();
+    let userPaused = reducedMotion;
+
+    // --- Ambient wide-field satellite + topographic relief radar behind Hero ---
+    const bgCtx = heroBgCanvas && heroBgCanvas.getContext ? heroBgCanvas.getContext('2d') : null;
+
+    // Multi-color squadmates, allied squad & tactical objectives moving over the Galicia satellite map
+    const bgEntities = [
+      { label: 'VIP',    sub: 'TL',    kind: 'tl',      ang: 0.42, rFrac: 0.24, spdA:  0.011, spdR:  0.006, ph: 0.3, col: '#eab955', lit: 0.6 },
+      { label: 'DOC',    sub: 'MED',   kind: 'med',     ang: 1.38, rFrac: 0.36, spdA: -0.009, spdR:  0.005, ph: 1.5, col: '#5ce1ff', lit: 0.5 },
+      { label: 'GHO',    sub: 'ALFA',  kind: 'squad',   ang: 2.28, rFrac: 0.30, spdA:  0.010, spdR: -0.006, ph: 2.7, col: '#4de07d', lit: 0.5 },
+      { label: 'NAV',    sub: 'ALFA',  kind: 'squad',   ang: 5.55, rFrac: 0.42, spdA: -0.011, spdR:  0.006, ph: 4.9, col: '#4de07d', lit: 0.5 },
+      { label: 'KAI',    sub: 'BRAVO', kind: 'ally',    ang: 3.42, rFrac: 0.48, spdA: -0.008, spdR:  0.005, ph: 0.8, col: '#54bed8', lit: 0.45 },
+      { label: 'SOL',    sub: 'BRAVO', kind: 'ally',    ang: 4.35, rFrac: 0.34, spdA:  0.012, spdR: -0.005, ph: 3.9, col: '#54bed8', lit: 0.45 },
+      { label: 'REX',    sub: 'BAJA',  kind: 'dead',    ang: 2.86, rFrac: 0.54, spdA:  0.002, spdR:  0.001, ph: 1.9, col: '#8d9496', lit: 0.4 },
+      { label: 'OBJ-A',  sub: 'ZONA',  kind: 'obj',     ang: 5.98, rFrac: 0.50, spdA:  0.0,   spdR:  0.0,   ph: 0.0, col: '#eab955', lit: 0.7 },
+      { label: 'OBJ-B',  sub: 'EXTR',  kind: 'extract', ang: 1.92, rFrac: 0.56, spdA:  0.0,   spdR:  0.0,   ph: 0.0, col: '#5ce1ff', lit: 0.7 },
+      { label: 'CONTACTO', sub: '40M', kind: 'ping',    ang: 0.92, rFrac: 0.44, spdA:  0.0,   spdR:  0.0,   ph: 0.0, col: '#f06914', lit: 0.85 }
+    ];
+
+    // Procedural topographic elevation hills (Galicia ridges & contour isolines)
+    const topoHills = [
+      { fx: 0.22, fy: 0.28, rx: 0.20, ry: 0.14, rot: -0.35, levels: 5 },
+      { fx: 0.78, fy: 0.24, rx: 0.24, ry: 0.16, rot:  0.42, levels: 6 },
+      { fx: 0.56, fy: 0.78, rx: 0.28, ry: 0.17, rot: -0.18, levels: 5 },
+      { fx: 0.16, fy: 0.76, rx: 0.18, ry: 0.13, rot:  0.55, levels: 4 }
+    ];
+
+    let bgSweepAng = -Math.PI / 2;
+
+    function resizeHeroBg() {
+      if (!heroBgCanvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = heroBgCanvas.getBoundingClientRect();
+      const nw = Math.max(1, Math.round(rect.width * dpr));
+      const nh = Math.max(1, Math.round(rect.height * dpr));
+      if (heroBgCanvas.width !== nw || heroBgCanvas.height !== nh) {
+        heroBgCanvas.width = nw;
+        heroBgCanvas.height = nh;
+      }
+    }
+
+    function drawHeroBg(dt) {
+      if (!bgCtx || !heroBgCanvas) return;
+      resizeHeroBg();
+      const w = heroBgCanvas.width;
+      const h = heroBgCanvas.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cx = w * 0.64;
+      const cy = h * 0.52;
+      const maxR = Math.hypot(w, h) * 0.58;
+
+      if (dt > 0) {
+        bgSweepAng = (bgSweepAng + dt * ((Math.PI * 2) / 14)) % (Math.PI * 2);
+      }
+
+      bgCtx.clearRect(0, 0, w, h);
+
+      // 1. Real Galicia PNOA satellite map layer (clear dark tactical grade)
+      if (satImgReady) {
+        const scale = Math.max(w / satImg.width, h / satImg.height) * 1.06;
+        const dw = satImg.width * scale;
+        const dh = satImg.height * scale;
+        bgCtx.save();
+        bgCtx.globalAlpha = 0.54;
+        bgCtx.filter = 'contrast(1.14) saturate(0.84) brightness(0.74)';
+        bgCtx.drawImage(satImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
+        bgCtx.filter = 'none';
+        bgCtx.restore();
+      }
+
+      // 2. Topographic elevation relief contours (organic hillshade rings + elevation lines)
+      bgCtx.save();
+      for (const hill of topoHills) {
+        const hx = w * hill.fx;
+        const hy = h * hill.fy;
+        for (let lv = 1; lv <= hill.levels; lv++) {
+          const frac = lv / hill.levels;
+          const rx = w * hill.rx * frac;
+          const ry = h * hill.ry * frac;
+          bgCtx.save();
+          bgCtx.translate(hx, hy);
+          bgCtx.rotate(hill.rot);
+          // Subtle relief shading step
+          bgCtx.fillStyle = `rgba(240, 224, 198, ${(0.012 * (1 - frac)).toFixed(4)})`;
+          bgCtx.beginPath();
+          bgCtx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          bgCtx.fill();
+          // Crisp topographic isoline
+          bgCtx.strokeStyle = lv % 2 === 0
+            ? 'rgba(240, 232, 218, 0.14)'
+            : 'rgba(240, 232, 218, 0.075)';
+          bgCtx.lineWidth = (lv % 2 === 0 ? 1.2 : 0.8) * dpr;
+          bgCtx.stroke();
+          bgCtx.restore();
+        }
+      }
+      bgCtx.restore();
+
+      // 3. Concentric radar range rings + cardinal crosshairs + degree ticks
+      bgCtx.strokeStyle = 'rgba(240, 232, 218, 0.14)';
+      bgCtx.lineWidth = 1.1 * dpr;
+      for (let i = 1; i <= 5; i++) {
+        bgCtx.beginPath();
+        bgCtx.arc(cx, cy, (maxR * i) / 5, 0, Math.PI * 2);
+        bgCtx.stroke();
+      }
+
+      bgCtx.strokeStyle = 'rgba(240, 232, 218, 0.09)';
+      bgCtx.beginPath();
+      bgCtx.moveTo(cx - maxR, cy); bgCtx.lineTo(cx + maxR, cy);
+      bgCtx.moveTo(cx, cy - maxR); bgCtx.lineTo(cx, cy + maxR);
+      bgCtx.stroke();
+
+      const tickR = maxR * 0.6;
+      for (let a = 0; a < 360; a += 15) {
+        const rad = (a * Math.PI) / 180;
+        const len = (a % 45 === 0 ? 12 : 6) * dpr;
+        bgCtx.beginPath();
+        bgCtx.moveTo(cx + Math.cos(rad) * (tickR - len), cy + Math.sin(rad) * (tickR - len));
+        bgCtx.lineTo(cx + Math.cos(rad) * tickR, cy + Math.sin(rad) * tickR);
+        bgCtx.stroke();
+      }
+
+      // 4. Sweeping ember radar beam
+      const trailSteps = 14;
+      const trailSpan = 0.85;
+      for (let s = 0; s < trailSteps; s++) {
+        const f0 = s / trailSteps;
+        const f1 = (s + 1) / trailSteps;
+        const a0 = bgSweepAng - trailSpan * (1 - f0);
+        const a1 = bgSweepAng - trailSpan * (1 - f1);
+        bgCtx.fillStyle = `rgba(240, 105, 20, ${(0.008 + 0.072 * f1 * f1).toFixed(4)})`;
+        bgCtx.beginPath();
+        bgCtx.moveTo(cx, cy);
+        bgCtx.arc(cx, cy, maxR, a0, a1);
+        bgCtx.closePath();
+        bgCtx.fill();
+      }
+
+      bgCtx.strokeStyle = 'rgba(240, 105, 20, 0.52)';
+      bgCtx.lineWidth = 1.6 * dpr;
+      bgCtx.beginPath();
+      bgCtx.moveTo(cx, cy);
+      bgCtx.lineTo(cx + Math.cos(bgSweepAng) * maxR, cy + Math.sin(bgSweepAng) * maxR);
+      bgCtx.stroke();
+
+      // 5. Multi-color squadmates, callsigns, and objectives illuminating under the sweep
+      bgCtx.textBaseline = 'middle';
+      for (const e of bgEntities) {
+        if (dt > 0) {
+          if (e.spdA !== 0) e.ang = (e.ang + e.spdA * dt + Math.PI * 2) % (Math.PI * 2);
+          if (e.spdR !== 0) e.rFrac = Math.max(0.18, Math.min(0.68, e.rFrac + Math.sin(st.t * 0.28 + e.ph) * e.spdR * dt));
+          let diff = (bgSweepAng - e.ang) % (Math.PI * 2);
+          if (diff < 0) diff += Math.PI * 2;
+          if (diff < 0.14) e.lit = 1;
+          else e.lit = Math.max(0.45, e.lit - dt * 0.12);
+        }
+
+        const bx = cx + Math.cos(e.ang) * (e.rFrac * maxR);
+        const by = cy + Math.sin(e.ang) * (e.rFrac * maxR);
+        const alpha = 0.42 + 0.55 * e.lit;
+
+        bgCtx.save();
+        bgCtx.globalAlpha = alpha;
+
+        // Objective activation radius or contact uncertainty ring
+        if (e.kind === 'obj' || e.kind === 'extract' || e.kind === 'ping') {
+          bgCtx.strokeStyle = e.col;
+          bgCtx.lineWidth = 1.1 * dpr;
+          bgCtx.setLineDash([4 * dpr, 4 * dpr]);
+          bgCtx.beginPath();
+          bgCtx.arc(bx, by, (e.kind === 'ping' ? 22 : 28) * dpr, 0, Math.PI * 2);
+          bgCtx.stroke();
+          bgCtx.setLineDash([]);
+        }
+
+        // Expanding radar hit pulse right after sweep passes
+        if (e.lit > 0.62) {
+          const pr = (6 + (1 - e.lit) * 44) * dpr;
+          bgCtx.strokeStyle = e.col;
+          bgCtx.lineWidth = 1.2 * dpr;
+          bgCtx.globalAlpha = (e.lit - 0.62) * 1.4;
+          bgCtx.beginPath();
+          bgCtx.arc(bx, by, pr, 0, Math.PI * 2);
+          bgCtx.stroke();
+          bgCtx.globalAlpha = alpha;
+        }
+
+        // Distinct tactical symbol by role / objective type
+        bgCtx.fillStyle = e.col;
+        bgCtx.strokeStyle = e.col;
+        const sz = 4.5 * dpr;
+        if (e.kind === 'tl') {
+          bgCtx.beginPath();
+          bgCtx.moveTo(bx, by - sz * 1.3);
+          bgCtx.lineTo(bx + sz * 1.2, by + sz);
+          bgCtx.lineTo(bx - sz * 1.2, by + sz);
+          bgCtx.closePath();
+          bgCtx.fill();
+        } else if (e.kind === 'med') {
+          bgCtx.fillRect(bx - sz * 0.35, by - sz * 1.2, sz * 0.7, sz * 2.4);
+          bgCtx.fillRect(bx - sz * 1.2, by - sz * 0.35, sz * 2.4, sz * 0.7);
+        } else if (e.kind === 'obj') {
+          bgCtx.beginPath();
+          bgCtx.moveTo(bx, by - sz * 1.3);
+          bgCtx.lineTo(bx + sz * 1.3, by);
+          bgCtx.lineTo(bx, by + sz * 1.3);
+          bgCtx.lineTo(bx - sz * 1.3, by);
+          bgCtx.closePath();
+          bgCtx.fill();
+        } else if (e.kind === 'extract') {
+          bgCtx.lineWidth = 1.6 * dpr;
+          bgCtx.strokeRect(bx - sz, by - sz, sz * 2, sz * 2);
+          bgCtx.fillRect(bx - sz * 0.35, by - sz * 0.35, sz * 0.7, sz * 0.7);
+        } else {
+          bgCtx.beginPath();
+          bgCtx.arc(bx, by, sz * 0.9, 0, Math.PI * 2);
+          bgCtx.fill();
+        }
+
+        // Callsign / squad / objective label
+        bgCtx.font = `600 ${Math.round(10 * dpr)}px "Geist Mono", monospace`;
+        bgCtx.textAlign = 'left';
+        bgCtx.fillStyle = e.col;
+        bgCtx.fillText(e.label, bx + 9 * dpr, by - 3 * dpr);
+        bgCtx.font = `400 ${Math.round(8.5 * dpr)}px "Geist Mono", monospace`;
+        bgCtx.fillStyle = 'rgba(240, 232, 218, 0.65)';
+        bgCtx.fillText(e.sub, bx + 9 * dpr, by + 8 * dpr);
+
+        bgCtx.restore();
+      }
+    }
+
+    function syncLoopState() {
+      const active = !userPaused && st.inView && !st.pointerHover;
+      st.running = active;
+      if (stageEl) stageEl.classList.toggle('is-running', active);
+      if (pauseBtn) pauseBtn.textContent = userPaused ? 'Reanudar' : 'Pausar';
+    }
+
+    function tick(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+      const needsUiTick =
+        st.view !== 'RADAR' ||
+        st.status === 'MEDIC' ||
+        st.holdPct > 0 ||
+        (st.toast && st.uiT < st.toast.untilT) ||
+        st.pings.some((pg) => st.uiT <= pg.untilT);
+
+      if (st.running) st.t += dt;
+      if (st.inView && !userPaused && !reducedMotion) {
+        drawHeroBg(dt);
+      }
+      if (st.inView && (st.running || needsUiTick)) {
+        st.uiT += dt;
+
+        // Timeouts matching UIController.cpp
+        if ((st.view === 'MENU' || st.view === 'CONFIG') && (st.uiT - st.menuActivityT >= 10)) {
+          st.view = 'RADAR';
+          updateReadout();
+        }
+        if (st.view === 'PING_DIST' && (st.uiT - st.pingActivityT >= 4.5)) {
+          confirmContactPing();
+          updateReadout();
+        }
+        if (st.view === 'CALIBRATION' && (st.uiT - st.calStartT >= 3.0)) {
+          st.view = 'RADAR';
+          showToast('BRUJULA', 'CALIBRADA OK', 'accent', 2.2);
+          setHint('Brújula digital calibrada.');
+          updateReadout();
+        }
+        if (st.view === 'CHARGE_NOTICE' && (st.uiT - st.chargeNoticeT >= 1.5)) {
+          st.view = 'CHARGE_ACTIVE';
+          updateReadout();
+        }
+
+        draw();
+      }
+      requestAnimationFrame(tick);
+    }
+
+    // --- Interactive Rotary Encoder (mouse wheel + short/long press + side buttons) ---
+    let holdTimer = null;
+    let holdStartMs = 0;
+    let holdFired = false;
+    const HOLD_MS = 850;
+
+    function beginPress() {
+      if (knobBtn) knobBtn.classList.add('is-pressed');
+      holdStartMs = performance.now();
+      holdFired = false;
+      clearInterval(holdTimer);
+      holdTimer = setInterval(() => {
+        const el = performance.now() - holdStartMs;
+        st.holdPct = Math.min(100, Math.round((el / HOLD_MS) * 100));
+        draw();
+        if (el >= HOLD_MS && !holdFired) {
+          holdFired = true;
+          clearInterval(holdTimer);
+          st.holdPct = 0;
+          dispatchInput('LONG');
+        }
+      }, 30);
+    }
+
+    function endPress() {
+      if (knobBtn) knobBtn.classList.remove('is-pressed');
+      clearInterval(holdTimer);
+      st.holdPct = 0;
+      if (!holdFired && holdStartMs > 0) {
+        dispatchInput('SHORT');
+      }
+      holdStartMs = 0;
+      draw();
+    }
+
+    if (knobBtn) {
+      knobBtn.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        dispatchInput(e.deltaY > 0 ? 'CW' : 'CCW');
+      }, { passive: false });
+
+      knobBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        beginPress();
+      });
+      knobBtn.addEventListener('pointerup', endPress);
+      knobBtn.addEventListener('pointerleave', () => {
+        if (holdStartMs > 0) {
+          clearInterval(holdTimer);
+          holdStartMs = 0;
+          st.holdPct = 0;
+          knobBtn.classList.remove('is-pressed');
+          draw();
+        }
+      });
+      knobBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); dispatchInput('CW'); }
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); dispatchInput('CCW'); }
+        else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dispatchInput('SHORT'); }
+      });
+    }
+
+    // Explicit buttons under the encoder (Izq / Pulsar / Der / Mantener)
+    const btnCcw = document.getElementById('enc-ccw');
+    const btnCw = document.getElementById('enc-cw');
+    const btnPress = document.getElementById('enc-press');
+    const btnHold = document.getElementById('enc-hold');
+
+    if (btnCcw) btnCcw.addEventListener('click', () => dispatchInput('CCW'));
+    if (btnCw) btnCw.addEventListener('click', () => dispatchInput('CW'));
+    if (btnPress) btnPress.addEventListener('click', () => dispatchInput('SHORT'));
+    if (btnHold) btnHold.addEventListener('click', () => dispatchInput('LONG'));
+
+    // Also allow mouse wheel directly over the radar bezel for effortless rotation
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      dispatchInput(e.deltaY > 0 ? 'CW' : 'CCW');
+    }, { passive: false });
+
+    // Drag directly on the circular radar to rotate replica compass heading
+    canvas.addEventListener('pointerdown', (e) => {
+      st.draggingRadar = true;
+      st.dragStartX = e.clientX;
+      st.dragStartHdg = st.heading;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!st.draggingRadar) return;
+      st.heading = ((st.dragStartHdg + (e.clientX - st.dragStartX) * 0.6) % 360 + 360) % 360;
+      draw();
+      updateReadout();
+    });
+    const endRadarDrag = () => { st.draggingRadar = false; };
+    canvas.addEventListener('pointerup', endRadarDrag);
+    canvas.addEventListener('pointercancel', endRadarDrag);
+
+    if (headingInput) {
+      headingInput.addEventListener('input', () => {
+        st.heading = Number(headingInput.value);
+        draw();
+        updateReadout();
+      });
+    }
+
+    if (pauseBtn) {
+      pauseBtn.addEventListener('click', () => {
+        userPaused = !userPaused;
+        syncLoopState();
+      });
+    }
+
+    if (stageEl) {
+      stageEl.addEventListener('pointerenter', () => { st.pointerHover = true; syncLoopState(); });
+      stageEl.addEventListener('pointerleave', () => { st.pointerHover = false; syncLoopState(); });
+      new IntersectionObserver(([entry]) => {
+        st.inView = entry.isIntersecting;
+        syncLoopState();
+      }).observe(stageEl);
+    }
+
+    const focusRadarBtn = document.getElementById('focus-radar-btn');
+    if (focusRadarBtn && knobBtn) {
+      focusRadarBtn.addEventListener('click', () => {
+        knobBtn.focus();
+        dispatchInput('SHORT');
+      });
+    }
+
+    window.addEventListener('resize', () => drawHeroBg(0));
+    syncLoopState();
+    drawHeroBg(0);
+    draw();
+    updateReadout();
+    requestAnimationFrame(tick);
+  }
+
+  // -------------------------------------------------------------------------
+  // 2. Accessible Switcher Tabs (Jugadores vs. Campos)
+  // -------------------------------------------------------------------------
+  document.querySelectorAll('[data-switch]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll('[role="tab"]'));
+    const panels = Array.from(root.querySelectorAll('[role="tabpanel"]'));
+
+    function activate(tab, moveFocus) {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach((p) => {
+        p.hidden = p.id !== tab.getAttribute('aria-controls');
+      });
+      if (moveFocus) tab.focus();
+    }
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activate(tab, false));
+      tab.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const next = (idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+          activate(tabs[next], true);
+        }
+      });
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // 3. Progressive Reveal (visible by default without JS)
+  // -------------------------------------------------------------------------
+  const reveals = document.querySelectorAll('[data-reveal]');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    reveals.forEach((el) => io.observe(el));
+  } else {
+    reveals.forEach((el) => el.classList.add('is-in'));
+  }
+
+  // -------------------------------------------------------------------------
+  // 4. Waitlist Form (decoupled hook for AI Studio / AirsoftHQ.net backend)
+  // -------------------------------------------------------------------------
+  const form = document.getElementById('tars-waitlist-form');
+  const help = document.getElementById('wl-help');
+
+  if (form && help) {
+    const emailInput = form.querySelector('#wl-email');
+    const submitBtn = form.querySelector('button[type="submit"]');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      help.classList.remove('form-help--error');
+
+      const validEmail = emailInput.checkValidity();
+      emailInput.toggleAttribute('aria-invalid', !validEmail);
+      if (!validEmail) {
+        emailInput.setAttribute('aria-describedby', help.id);
+        help.classList.add('form-help--error');
+        help.textContent = 'Ese correo parece incompleto. Escríbelo como nombre@ejemplo.com.';
+        emailInput.focus();
+        return;
+      }
+
+      const payload = {
+        email: emailInput.value.trim(),
+        profile: form.querySelector('#wl-role').value,
+        intent: form.querySelector('#wl-intent').value,
+        price_range: form.querySelector('#wl-price').value,
+        source: 'tars_landing_v1'
+      };
+
+      if (typeof window.TARS_ON_WAITLIST_SUBMIT === 'function') {
+        submitBtn.disabled = true;
+        submitBtn.setAttribute('aria-busy', 'true');
+        try {
+          await window.TARS_ON_WAITLIST_SUBMIT(payload);
+          help.textContent = `Registro guardado para ${payload.email}.`;
+          form.reset();
+        } catch (_err) {
+          help.classList.add('form-help--error');
+          help.textContent = 'No se pudo completar el registro. Inténtalo de nuevo en un minuto.';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.removeAttribute('aria-busy');
+        }
+        return;
+      }
+
+      if (form.dataset.endpoint) {
+        submitBtn.disabled = true;
+        submitBtn.setAttribute('aria-busy', 'true');
+        try {
+          const res = await fetch(form.dataset.endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            help.textContent = `Registro guardado para ${payload.email}.`;
+            form.reset();
+          } else {
+            help.classList.add('form-help--error');
+            help.textContent = 'No se pudo enviar la solicitud. Inténtalo de nuevo en un minuto.';
+          }
+        } catch (_err) {
+          help.classList.add('form-help--error');
+          help.textContent = 'Error de conexión al enviar. Comprueba tu red e inténtalo otra vez.';
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.removeAttribute('aria-busy');
+        }
+        return;
+      }
+
+      help.textContent = 'No se ha enviado ningún dato todavía: conecta data-endpoint o window.TARS_ON_WAITLIST_SUBMIT en AirsoftHQ.net.';
+    });
+  }
+})();
