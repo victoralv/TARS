@@ -41,7 +41,7 @@
         ringDark: '#1b2e21', ringOuter: '#294c34',
         landA: '#132017', landB: '#1b2e20', trail: 'rgba(138,162,130,0.30)', contour: 'rgba(96,216,132,0.14)',
         fov: 'rgba(92,226,134,0.10)', accent: '#4de07d', ally: '#54bed8',
-        tl: '#eab955', medic: '#5ce1ff', bomb: '#f05438', dead: '#7e8684',
+        tl: '#eab955', medic: '#5ce1ff', bomb: '#f05438', dead: '#b4bcba',
         text: '#f2f4f0', textDim: '#8a9890', north: '#f06914'
       },
       amber: {
@@ -50,7 +50,7 @@
         ringDark: '#2e2212', ringOuter: '#4f3a1c',
         landA: '#1e170d', landB: '#2a1f10', trail: 'rgba(202,162,98,0.28)', contour: 'rgba(242,174,68,0.15)',
         fov: 'rgba(242,174,68,0.11)', accent: '#f4b53f', ally: '#76c5cf',
-        tl: '#ffe082', medic: '#7ae3ff', bomb: '#f25638', dead: '#8b8378',
+        tl: '#ffe082', medic: '#7ae3ff', bomb: '#f25638', dead: '#bdb5aa',
         text: '#f6efe2', textDim: '#9e907b', north: '#f06914'
       },
       nvg: {
@@ -59,7 +59,7 @@
         ringDark: '#2e1414', ringOuter: '#522020',
         landA: '#1d0e0e', landB: '#291212', trail: 'rgba(196,98,92,0.28)', contour: 'rgba(235,86,72,0.16)',
         fov: 'rgba(235,86,72,0.12)', accent: '#eb574c', ally: '#d48d72',
-        tl: '#f2ae66', medic: '#f5b8ad', bomb: '#ff6e30', dead: '#7f6d6c',
+        tl: '#f2ae66', medic: '#f5b8ad', bomb: '#ff6e30', dead: '#b6a5a4',
         text: '#f5e6e4', textDim: '#9b7b79', north: '#ff7a29'
       }
     };
@@ -909,7 +909,7 @@
         ctx.restore();
       }
 
-      // Squadmates
+      // Squadmates (dark text halo keeps grey eliminated callsigns crisp over bright roofs/terrain)
       ctx.font = '600 8px "Geist Mono", monospace';
       for (const m of squad) {
         const wx = m.bx + Math.cos(st.t * m.spd + m.ph) * m.rx;
@@ -926,20 +926,24 @@
         } else {
           ctx.beginPath(); ctx.arc(sx, sy, 3.4, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.fillStyle = m.status === 'ELIMINATED' ? p.dead : p.text;
         const pos = placeLabel(sx, sy, m.id, 6);
         ctx.textAlign = pos.align;
+        ctx.strokeStyle = 'rgba(6, 10, 8, 0.90)';
+        ctx.lineWidth = 2.4;
+        ctx.lineJoin = 'round';
+        ctx.strokeText(m.id, pos.x, pos.y + 0.5);
+        ctx.fillStyle = m.status === 'ELIMINATED' ? p.dead : p.text;
         ctx.fillText(m.id, pos.x, pos.y + 0.5);
       }
 
       // Rotating North pill
       const nAng = -hdgRad - Math.PI / 2;
-      const nx = 120 + Math.cos(nAng) * 107;
-      const ny = 120 + Math.sin(nAng) * 107;
+      const nx = 120 + Math.cos(nAng) * 106;
+      const ny = 120 + Math.sin(nAng) * 106;
       ctx.fillStyle = p.north;
-      ctx.beginPath(); ctx.arc(nx, ny, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(nx, ny, 8, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#0d0f12';
-      ctx.font = '700 8px "Geist", sans-serif';
+      ctx.font = '700 9.5px "Geist", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('N', nx, ny + 0.5);
@@ -1510,7 +1514,7 @@
       { label: 'NAV',      sub: 'ALFA',  kind: 'squad',   prefX: 0.56, prefY: 0.92, mobilePri: 7, drift: 7,  spd: 0.37, ph: 4.9, col: '#4de07d', lit: 0.66, rssi: -79, distM: 61 },
       { label: 'OBJ-B',    sub: 'EXTR',  kind: 'extract', prefX: 0.92, prefY: 0.10, mobilePri: 8, drift: 0,  spd: 0.0,  ph: 0.0, col: '#5ce1ff', lit: 0.74 },
       { label: 'SOL',      sub: 'BRAVO', kind: 'ally',    prefX: 0.24, prefY: 0.22, mobilePri: 9, drift: 6,  spd: 0.35, ph: 3.9, col: '#54bed8', lit: 0.62, rssi: -84, distM: 83 },
-      { label: 'REX',      sub: 'BAJA',  kind: 'dead',    prefX: 0.44, prefY: 0.82, mobilePri: 10, drift: 2, spd: 0.18, ph: 1.9, col: '#9aa2a4', lit: 0.56, rssi: -88, distM: 92 }
+      { label: 'REX',      sub: 'BAJA',  kind: 'dead',    prefX: 0.44, prefY: 0.82, mobilePri: 10, drift: 2, spd: 0.18, ph: 1.9, col: '#bcc4c6', lit: 0.68, rssi: -88, distM: 92 }
     ];
 
     let bgLayoutKey = '';
@@ -2324,15 +2328,20 @@
           bgCtx.fill();
         }
 
-        // Callsign / squad / objective label (auto-flips left near right viewport edge)
+        // Callsign / squad / objective label (auto-flips left near right viewport edge + dark halo for readability)
         const flipLeft = e.labelSide === 'left';
         const lx = bx + (flipLeft ? -9 : 9) * dpr;
         bgCtx.textAlign = flipLeft ? 'right' : 'left';
+        bgCtx.strokeStyle = 'rgba(10, 8, 7, 0.82)';
+        bgCtx.lineWidth = 3 * dpr;
+        bgCtx.lineJoin = 'round';
         bgCtx.font = `600 ${Math.round(11 * dpr)}px "Geist Mono", monospace`;
+        bgCtx.strokeText(e.label, lx, by - 4 * dpr);
         bgCtx.fillStyle = e.col;
         bgCtx.fillText(e.label, lx, by - 4 * dpr);
         bgCtx.font = `500 ${Math.round(9.5 * dpr)}px "Geist Mono", monospace`;
-        bgCtx.fillStyle = 'rgba(245, 239, 228, 0.84)';
+        bgCtx.strokeText(e.sub, lx, by + 8 * dpr);
+        bgCtx.fillStyle = 'rgba(245, 239, 228, 0.86)';
         bgCtx.fillText(e.sub, lx, by + 8 * dpr);
 
         bgCtx.restore();
@@ -2512,18 +2521,23 @@
         }
       }
 
-      // Subtle tactical grid & compass N tag
+      // Subtle tactical grid & prominent orange North compass pill
       pCtx.strokeStyle = 'rgba(240, 232, 218, 0.1)';
       pCtx.lineWidth = 1;
       pCtx.beginPath();
-      pCtx.moveTo(cx, 12); pCtx.lineTo(cx, H - 12);
+      pCtx.moveTo(cx, 28); pCtx.lineTo(cx, H - 12);
       pCtx.moveTo(12, cy); pCtx.lineTo(W - 12, cy);
       pCtx.stroke();
 
       pCtx.fillStyle = '#f06914';
-      pCtx.font = '700 11px "Geist Mono", monospace';
+      pCtx.beginPath();
+      pCtx.arc(cx, 16, 11, 0, Math.PI * 2);
+      pCtx.fill();
+      pCtx.fillStyle = '#0d0f12';
+      pCtx.font = '700 13px "Geist", sans-serif';
       pCtx.textAlign = 'center';
-      pCtx.fillText('N', cx, 14);
+      pCtx.textBaseline = 'middle';
+      pCtx.fillText('N', cx, 16.5);
 
       // Player center marker
       pCtx.fillStyle = '#f2f4f0';

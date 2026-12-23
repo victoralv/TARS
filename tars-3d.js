@@ -518,7 +518,7 @@
     const p = (snap && snap.pal) || {
       bg: '#080e0a', ringOuter: '#294c34', contour: 'rgba(96,216,132,0.14)',
       fov: 'rgba(92,226,134,0.10)', accent: '#4de07d', ally: '#54bed8',
-      tl: '#eab955', medic: '#5ce1ff', bomb: '#f05438', dead: '#7e8684',
+      tl: '#eab955', medic: '#5ce1ff', bomb: '#f05438', dead: '#b4bcba',
       text: '#f2f4f0', north: '#f06914'
     };
     const hdg = snap ? snap.heading : 34;
@@ -644,18 +644,22 @@
       } else {
         ctx.beginPath(); ctx.arc(sx, sy, 3.4, 0, Math.PI * 2); ctx.fill();
       }
+      ctx.strokeStyle = 'rgba(6, 10, 8, 0.90)';
+      ctx.lineWidth = 2.4;
+      ctx.lineJoin = 'round';
+      ctx.strokeText(m.id, sx + 6, sy + 2.5);
       ctx.fillStyle = m.status === 'ELIMINATED' ? p.dead : p.text;
       ctx.fillText(m.id, sx + 6, sy + 2.5);
     }
 
     // 6. Rotating orange North pill (exact simulator match)
     const nAng = -hdgRad - Math.PI / 2;
-    const nx = 120 + Math.cos(nAng) * 107;
-    const ny = 120 + Math.sin(nAng) * 107;
+    const nx = 120 + Math.cos(nAng) * 106;
+    const ny = 120 + Math.sin(nAng) * 106;
     ctx.fillStyle = p.north;
-    ctx.beginPath(); ctx.arc(nx, ny, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(nx, ny, 8, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#0d0f12';
-    ctx.font = '700 8px "Geist", sans-serif';
+    ctx.font = '700 9.5px "Geist", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('N', nx, ny + 0.5);
