@@ -53,6 +53,7 @@
         <canvas class="hero__bg-canvas" id="hero-radar-bg" aria-hidden="true"></canvas>
         <div class="hero__scrim"></div>
       </div>
+      <canvas class="hero__rx-canvas" id="hero-rx-overlay" aria-hidden="true"></canvas>
       <div class="container hero__grid">
         <div class="hero__copy">
           <h1>Un minimapa real en tu réplica.</h1>
@@ -95,7 +96,11 @@
                 <button class="chip-btn" type="button" id="enc-cw" aria-label="Girar a la derecha">Der</button>
               </div>
 
-              <button class="chip-btn chip-btn--wide" type="button" id="enc-hold">Mantener (médico)</button>
+              <div class="encoder-alerts" role="group" aria-label="Alertas rápidas de escuadra por radio">
+                <button class="chip-btn" type="button" id="enc-hold">Médico</button>
+                <button class="chip-btn" type="button" id="enc-support">Apoyo</button>
+              </div>
+              <button class="chip-btn chip-btn--wide" type="button" id="enc-ping">Ping contacto</button>
             </div>
 
             <div class="ctrl-group">

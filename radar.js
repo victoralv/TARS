@@ -16,6 +16,7 @@
   const knobBtn = document.getElementById('encoder-knob');
   const knobRing = document.getElementById('encoder-ring');
   const heroBgCanvas = document.getElementById('hero-radar-bg');
+  const heroRxCanvas = document.getElementById('hero-rx-overlay');
 
   if (canvas && canvas.getContext) {
     const ctx = canvas.getContext('2d');
@@ -436,18 +437,19 @@
       const combatLbl =
         st.status === 'MEDIC' ? t.healed :
         st.status === 'ELIMINATED' ? t.revive : t.wounded;
-      const pingLbl =
-        st.status === 'MEDIC' ? t.respawn : t.pingContact;
       const alive = st.status === 'ALIVE';
       const items = [
-        { id: 'PING',    label: pingLbl,   icon: 'target',  accent: alive ? 'bomb' : 'tl' },
-        { id: 'COMBAT',  label: combatLbl, icon: 'med',     accent: st.status === 'ALIVE' ? 'bomb' : (st.status === 'MEDIC' ? 'medic' : 'accent') },
-        { id: 'SUPPORT', label: t.support, icon: 'support', accent: 'tl' },
-        { id: 'CONFIG',  label: t.config,  icon: 'gear',    accent: 'accent' },
-        { id: 'STATS',   label: t.stats,   icon: 'bars',    accent: 'accent' },
-        { id: 'CHARGE',  label: t.charge,  icon: 'bolt',    accent: 'accent' },
-        { id: 'EXIT',    label: t.exit,    icon: 'back',    accent: 'accent' }
+        { id: 'PING',    label: t.pingContact, icon: 'target',  accent: 'bomb' },
+        { id: 'COMBAT',  label: combatLbl,     icon: 'med',     accent: st.status === 'ALIVE' ? 'bomb' : (st.status === 'MEDIC' ? 'medic' : 'accent') },
+        { id: 'SUPPORT', label: t.support,     icon: 'support', accent: 'tl' },
+        { id: 'CONFIG',  label: t.config,      icon: 'gear',    accent: 'accent' },
+        { id: 'STATS',   label: t.stats,       icon: 'bars',    accent: 'accent' },
+        { id: 'CHARGE',  label: t.charge,      icon: 'bolt',    accent: 'accent' },
+        { id: 'EXIT',    label: t.exit,        icon: 'back',    accent: 'accent' }
       ];
+      if (st.status === 'MEDIC') {
+        items.splice(2, 0, { id: 'RESPAWN', label: t.respawn, icon: 'target', accent: 'tl' });
+      }
       if (!alive) {
         const tmp = items[0]; items[0] = items[1]; items[1] = tmp;
       }
@@ -498,11 +500,13 @@
             st.stats.medicCalls += 1;
             showToast('MEDICO', `DESANGRE ${formatMMSS(st.bleedoutRemaining)}`, 'medic', 3.0);
             setHint(`Alerta de médico emitida (${formatMMSS(st.bleedoutRemaining)} de desangre).`);
+            triggerSquadBroadcast('MEDIC', 'MEDICO', `${st.match.callsign} · ${formatMMSS(st.bleedoutRemaining)}`, '#5ce1ff');
           } else {
             st.status = 'ALIVE';
             st.bleedoutRemaining = st.match.bleedoutSec;
             showToast('EN PIE', 'ESTADO ACTIVO', 'accent', 2.2);
             setHint('Vuelves a estado activo en el radar.');
+            triggerSquadBroadcast('ALIVE', 'EN PIE', `${st.match.callsign} ACTIVO`, '#4de07d');
           }
         }
       }
@@ -514,27 +518,27 @@
         } else if (ev === 'SHORT') {
           const cur = items[st.menuIdx];
           if (cur.id === 'PING') {
-            if (st.status === 'MEDIC') {
-              st.status = 'ELIMINATED';
-              st.view = 'RADAR';
-              showToast('ELIMINADO', 'IR A RESPAWN', 'dead', 2.6);
-              setHint('Marcado para respawn.');
-            } else {
-              st.view = 'PING_DIST';
-              st.pingDistIdx = 2; // 30m default
-              st.pingActivityT = st.uiT;
-              setHint('Elige distancia del contacto y pulsa OK.');
-            }
+            st.view = 'PING_DIST';
+            st.pingDistIdx = 2; // 30m default
+            st.pingActivityT = st.uiT;
+            setHint('Elige distancia del contacto y pulsa OK.');
+          } else if (cur.id === 'RESPAWN') {
+            st.status = 'ELIMINATED';
+            st.view = 'RADAR';
+            showToast('ELIMINADO', 'IR A RESPAWN', 'dead', 2.6);
+            setHint('Marcado para respawn.');
           } else if (cur.id === 'COMBAT') {
             if (st.status === 'ALIVE') {
               st.status = 'MEDIC';
               st.bleedoutRemaining = st.match.bleedoutSec;
               st.stats.medicCalls += 1;
               showToast('HERIDO', `DESANGRE ${formatMMSS(st.bleedoutRemaining)}`, 'medic', 2.8);
+              triggerSquadBroadcast('MEDIC', 'MEDICO', `${st.match.callsign} · ${formatMMSS(st.bleedoutRemaining)}`, '#5ce1ff');
             } else if (st.status === 'MEDIC') {
               st.status = 'ALIVE';
               if (st.healsLeft > 0) st.healsLeft -= 1;
               showToast('CURADO', `VIDAS: ${1 + st.healsLeft}`, 'accent', 2.4);
+              triggerSquadBroadcast('ALIVE', 'CURADO', `${st.match.callsign} EN PIE`, '#4de07d');
             } else {
               st.status = 'ALIVE';
               st.healsLeft = st.match.healsMax;
@@ -548,6 +552,7 @@
             st.view = 'RADAR';
             showToast('APOYO TL', 'SOLICITADO A EQUIPO', 'tl', 2.8);
             setHint('Solicitud de apoyo de Team Leader enviada.');
+            triggerSquadBroadcast('SUPPORT', 'APOYO TL', `${st.match.callsign} PIDE APOYO`, '#eab955');
           } else if (cur.id === 'CONFIG') {
             st.view = 'CONFIG';
             st.cfgIdx = 0;
@@ -671,6 +676,7 @@
       st.view = 'RADAR';
       showToast('CONTACTO', `${preset.label} +- ${preset.unc}m`, 'bomb', 2.4);
       setHint(`Contacto proyectado a ${preset.label} (+-${preset.unc} m).`);
+      triggerSquadBroadcast('PING', 'CONTACTO', `${preset.label} +- ${preset.unc}m`, '#f05438');
     }
 
     // --- Helper drawing primitives in 240x240 logical coordinates (scaled x2 to 480x480) ---
@@ -1452,17 +1458,455 @@
 
     // Multi-color squadmates, allied squad & tactical objectives moving over the Galicia satellite map
     const bgEntities = [
-      { label: 'VIP',    sub: 'TL',    kind: 'tl',      ang: 0.42, rFrac: 0.24, spdA:  0.011, spdR:  0.006, ph: 0.3, col: '#eab955', lit: 0.6 },
-      { label: 'DOC',    sub: 'MED',   kind: 'med',     ang: 1.38, rFrac: 0.36, spdA: -0.009, spdR:  0.005, ph: 1.5, col: '#5ce1ff', lit: 0.5 },
-      { label: 'GHO',    sub: 'ALFA',  kind: 'squad',   ang: 2.28, rFrac: 0.30, spdA:  0.010, spdR: -0.006, ph: 2.7, col: '#4de07d', lit: 0.5 },
-      { label: 'NAV',    sub: 'ALFA',  kind: 'squad',   ang: 5.55, rFrac: 0.42, spdA: -0.011, spdR:  0.006, ph: 4.9, col: '#4de07d', lit: 0.5 },
-      { label: 'KAI',    sub: 'BRAVO', kind: 'ally',    ang: 3.42, rFrac: 0.48, spdA: -0.008, spdR:  0.005, ph: 0.8, col: '#54bed8', lit: 0.45 },
-      { label: 'SOL',    sub: 'BRAVO', kind: 'ally',    ang: 4.35, rFrac: 0.34, spdA:  0.012, spdR: -0.005, ph: 3.9, col: '#54bed8', lit: 0.45 },
-      { label: 'REX',    sub: 'BAJA',  kind: 'dead',    ang: 2.86, rFrac: 0.54, spdA:  0.002, spdR:  0.001, ph: 1.9, col: '#8d9496', lit: 0.4 },
+      { label: 'VIP',    sub: 'TL',    kind: 'tl',      ang: 0.42, rFrac: 0.24, spdA:  0.011, spdR:  0.006, ph: 0.3, col: '#eab955', lit: 0.6, rssi: -71, distM: 28 },
+      { label: 'DOC',    sub: 'MED',   kind: 'med',     ang: 2.38, rFrac: 0.42, spdA: -0.009, spdR:  0.005, ph: 1.5, col: '#5ce1ff', lit: 0.5, rssi: -73, distM: 42 },
+      { label: 'GHO',    sub: 'ALFA',  kind: 'squad',   ang: 3.62, rFrac: 0.46, spdA:  0.010, spdR: -0.006, ph: 2.7, col: '#4de07d', lit: 0.5, rssi: -76, distM: 54 },
+      { label: 'NAV',    sub: 'ALFA',  kind: 'squad',   ang: 5.38, rFrac: 0.40, spdA: -0.011, spdR:  0.006, ph: 4.9, col: '#4de07d', lit: 0.5, rssi: -79, distM: 61 },
+      { label: 'KAI',    sub: 'BRAVO', kind: 'ally',    ang: 4.18, rFrac: 0.42, spdA: -0.008, spdR:  0.005, ph: 0.8, col: '#54bed8', lit: 0.45, rssi: -82, distM: 76 },
+      { label: 'SOL',    sub: 'BRAVO', kind: 'ally',    ang: 1.52, rFrac: 0.40, spdA:  0.012, spdR: -0.005, ph: 3.9, col: '#54bed8', lit: 0.45, rssi: -84, distM: 83 },
+      { label: 'REX',    sub: 'BAJA',  kind: 'dead',    ang: 2.86, rFrac: 0.54, spdA:  0.002, spdR:  0.001, ph: 1.9, col: '#8d9496', lit: 0.4, rssi: -88, distM: 92 },
       { label: 'OBJ-A',  sub: 'ZONA',  kind: 'obj',     ang: 5.98, rFrac: 0.50, spdA:  0.0,   spdR:  0.0,   ph: 0.0, col: '#eab955', lit: 0.7 },
       { label: 'OBJ-B',  sub: 'EXTR',  kind: 'extract', ang: 1.92, rFrac: 0.56, spdA:  0.0,   spdR:  0.0,   ph: 0.0, col: '#5ce1ff', lit: 0.7 },
       { label: 'CONTACTO', sub: '40M', kind: 'ping',    ang: 0.92, rFrac: 0.44, spdA:  0.0,   spdR:  0.0,   ph: 0.0, col: '#f06914', lit: 0.85 }
     ];
+
+    // --- Hero Squad RX Overlay (RF wave + emerging teammate mini-visors with firmware toasts) ---
+    const rxCtx = heroRxCanvas && heroRxCanvas.getContext ? heroRxCanvas.getContext('2d') : null;
+    let activeBroadcast = null; // { kind, title, detail, color, startMs, durationMs, originX, originY, receivers: [...] }
+    let rxCanvasDirty = false;
+
+    function resizeHeroRx() {
+      if (!heroRxCanvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = heroRxCanvas.getBoundingClientRect();
+      const nw = Math.max(1, Math.round(rect.width * dpr));
+      const nh = Math.max(1, Math.round(rect.height * dpr));
+      if (heroRxCanvas.width !== nw || heroRxCanvas.height !== nh) {
+        heroRxCanvas.width = nw;
+        heroRxCanvas.height = nh;
+      }
+    }
+
+    function getHeroAvoidRects(heroRect) {
+      const rects = [];
+      const pad = 16;
+      const copyEl = document.querySelector('.hero__copy');
+      if (copyEl) {
+        const r = copyEl.getBoundingClientRect();
+        rects.push({
+          x0: r.left - heroRect.left - pad,
+          y0: r.top - heroRect.top - pad,
+          x1: r.right - heroRect.left + pad,
+          y1: r.bottom - heroRect.top + pad
+        });
+      }
+      if (stageEl) {
+        const r = stageEl.getBoundingClientRect();
+        rects.push({
+          x0: r.left - heroRect.left - pad,
+          y0: r.top - heroRect.top - pad,
+          x1: r.right - heroRect.left + pad,
+          y1: r.bottom - heroRect.top + pad
+        });
+      }
+      return rects;
+    }
+
+    function circleHitsRect(cx, cy, r, rect) {
+      const nx = Math.max(rect.x0, Math.min(cx, rect.x1));
+      const ny = Math.max(rect.y0, Math.min(cy, rect.y1));
+      return Math.hypot(cx - nx, cy - ny) < r;
+    }
+
+    function computeSafeVisorSpot(dotX, dotY, w, h, avoidRects, usedSpots, vr) {
+      const marginX = vr + 18;
+      const marginTop = vr + 34;
+      const marginBot = vr + 18;
+
+      const clampX = (x) => Math.max(marginX, Math.min(w - marginX, x));
+      const clampY = (y) => Math.max(marginTop, Math.min(h - marginBot, y));
+
+      // Generate local ring candidates around the teammate dot + clean perimeter slots
+      const candidates = [];
+      const radii = [vr + 26, vr + 64, vr + 108];
+      for (const rad of radii) {
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          candidates.push([clampX(dotX + Math.cos(a) * rad), clampY(dotY + Math.sin(a) * rad)]);
+        }
+      }
+      // Open perimeter anchors around Hero copy & radar stage
+      const perim = [
+        [w * 0.14, h * 0.16], [w * 0.34, h * 0.15], [w * 0.52, h * 0.14],
+        [w * 0.88, h * 0.14], [w * 0.14, h * 0.84], [w * 0.36, h * 0.85],
+        [w * 0.52, h * 0.86], [w * 0.88, h * 0.86], [w * 0.08, h * 0.50],
+        [w * 0.93, h * 0.50]
+      ];
+      for (const [px, py] of perim) candidates.push([clampX(px), clampY(py)]);
+
+      let best = null;
+      let bestScore = Infinity;
+
+      for (const [cx, cy] of candidates) {
+        let penalty = 0;
+        for (const rect of avoidRects) {
+          if (circleHitsRect(cx, cy, vr + 8, rect)) penalty += 10000;
+        }
+        for (const u of usedSpots) {
+          const d = Math.hypot(cx - u.vx, cy - u.vy);
+          if (d < vr * 2.45) penalty += 6000;
+        }
+        const score = penalty + Math.hypot(cx - dotX, cy - dotY);
+        if (score < bestScore) {
+          bestScore = score;
+          best = { vx: cx, vy: cy };
+        }
+      }
+      return best || { vx: clampX(dotX), vy: clampY(dotY) };
+    }
+
+    function triggerSquadBroadcast(kind, title, detail, color) {
+      if (!heroRxCanvas || !heroBgCanvas) return;
+      drawHeroBg(0);
+      resizeHeroRx();
+
+      const heroEl = heroRxCanvas.parentElement;
+      if (!heroEl) return;
+      const heroRect = heroEl.getBoundingClientRect();
+      const w = heroRect.width;
+      const h = heroRect.height;
+      if (w < 420 || h < 280) return;
+
+      // Origin = center of the user's main circular TARS bezel
+      const bezelEl = document.querySelector('.radar-bezel');
+      let originX = w * 0.65;
+      let originY = h * 0.5;
+      if (bezelEl) {
+        const br = bezelEl.getBoundingClientRect();
+        originX = br.left - heroRect.left + br.width / 2;
+        originY = br.top - heroRect.top + br.height / 2;
+      }
+
+      // Pick alive teammate receivers (prioritize DOC for MEDIC, GHO/NAV/KAI for SUPPORT/PING)
+      const priority =
+        kind === 'MEDIC' ? ['DOC', 'GHO', 'NAV', 'KAI', 'SOL'] :
+        kind === 'SUPPORT' ? ['GHO', 'NAV', 'KAI', 'DOC', 'SOL'] :
+        kind === 'PING' ? ['DOC', 'GHO', 'KAI', 'NAV', 'SOL'] :
+        ['DOC', 'GHO', 'NAV'];
+
+      const maxCount = w >= 1120 ? 3 : (w >= 760 ? 2 : 1);
+      const avoidRects = getHeroAvoidRects(heroRect);
+      const vr = w >= 1120 ? 48 : 42;
+      const usedSpots = [];
+      const receivers = [];
+
+      for (const lbl of priority) {
+        if (receivers.length >= maxCount) break;
+        const ent = bgEntities.find((e) => e.label === lbl);
+        if (!ent || typeof ent.px !== 'number') continue;
+
+        const spot = computeSafeVisorSpot(ent.px, ent.py, w, h, avoidRects, usedSpots, vr);
+        usedSpots.push(spot);
+
+        const distFromOrigin = Math.hypot(ent.px - originX, ent.py - originY);
+        const delayMs = reducedMotion ? 0 : Math.round(130 + (distFromOrigin / Math.max(w, h)) * 420);
+
+        // Customize detail per teammate (e.g. DOC sees distance + medic priority)
+        let rxTitle = title;
+        let rxDetail = detail;
+        if (kind === 'MEDIC') {
+          rxTitle = ent.kind === 'med' ? 'MEDICO !' : 'HERIDO';
+          rxDetail = `${st.match.callsign} · ${ent.distM || 45}m`;
+        } else if (kind === 'SUPPORT') {
+          rxTitle = 'APOYO TL';
+          rxDetail = `${st.match.callsign} · ${ent.distM || 52}m`;
+        }
+
+        receivers.push({
+          ent,
+          vx: spot.vx,
+          vy: spot.vy,
+          vr,
+          delayMs,
+          rxTitle,
+          rxDetail
+        });
+      }
+
+      activeBroadcast = {
+        kind,
+        title,
+        detail,
+        color,
+        startMs: performance.now(),
+        durationMs: kind === 'ALIVE' ? 3600 : 5600,
+        originX,
+        originY,
+        receivers
+      };
+    }
+
+    function drawMiniVisorCard(ctx2, rec, bc, scale, alpha, pulseT) {
+      const { ent, vx, vy, vr, rxTitle, rxDetail } = rec;
+      const dotX = ent.px;
+      const dotY = ent.py;
+
+      // Interpolate center slightly from teammate dot -> target visor position during emergence
+      const cx = dotX + (vx - dotX) * Math.min(1, scale);
+      const cy = dotY + (vy - dotY) * Math.min(1, scale);
+      const r = vr * Math.max(0.05, scale);
+
+      ctx2.save();
+      ctx2.globalAlpha = alpha;
+
+      // 1. Live glowing tether line from teammate's dot on the map to the emerged mini-visor
+      const angToVisor = Math.atan2(cy - dotY, cx - dotX);
+      const edgeX = cx - Math.cos(angToVisor) * (r + 4);
+      const edgeY = cy - Math.sin(angToVisor) * (r + 4);
+      const dist = Math.hypot(cx - dotX, cy - dotY);
+
+      if (dist > r + 10) {
+        ctx2.strokeStyle = bc.color;
+        ctx2.globalAlpha = alpha * 0.72;
+        ctx2.lineWidth = 1.4;
+        ctx2.setLineDash([4, 3]);
+        ctx2.beginPath();
+        ctx2.moveTo(dotX, dotY);
+        ctx2.lineTo(edgeX, edgeY);
+        ctx2.stroke();
+        ctx2.setLineDash([]);
+
+        // Glowing RX anchor ring directly on the teammate's dot
+        ctx2.globalAlpha = alpha;
+        ctx2.fillStyle = bc.color;
+        ctx2.beginPath();
+        ctx2.arc(dotX, dotY, 4.2, 0, Math.PI * 2);
+        ctx2.fill();
+
+        const pingR = 7 + ((pulseT * 18) % 14);
+        ctx2.strokeStyle = bc.color;
+        ctx2.globalAlpha = alpha * (1 - (pingR - 7) / 14) * 0.85;
+        ctx2.lineWidth = 1.5;
+        ctx2.beginPath();
+        ctx2.arc(dotX, dotY, pingR, 0, Math.PI * 2);
+        ctx2.stroke();
+        ctx2.globalAlpha = alpha;
+      }
+
+      // 2. Outer matte tactical hardware bezel with soft shadow
+      ctx2.save();
+      ctx2.shadowColor = 'rgba(0, 0, 0, 0.72)';
+      ctx2.shadowBlur = 18;
+      ctx2.shadowOffsetY = 6;
+      ctx2.fillStyle = '#14171a';
+      ctx2.beginPath();
+      ctx2.arc(cx, cy, r + 4.5, 0, Math.PI * 2);
+      ctx2.fill();
+      ctx2.restore();
+
+      ctx2.strokeStyle = 'rgba(240, 232, 218, 0.22)';
+      ctx2.lineWidth = 1.1;
+      ctx2.beginPath();
+      ctx2.arc(cx, cy, r + 4.5, 0, Math.PI * 2);
+      ctx2.stroke();
+
+      // 3. Clipped circular mini-screen
+      ctx2.save();
+      ctx2.beginPath();
+      ctx2.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx2.clip();
+
+      // Dark radar background
+      ctx2.fillStyle = '#080e0a';
+      ctx2.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+      // Mini concentric radar rings + crosshair
+      ctx2.strokeStyle = 'rgba(77, 224, 125, 0.22)';
+      ctx2.lineWidth = 0.85;
+      ctx2.beginPath(); ctx2.arc(cx, cy, r * 0.45, 0, Math.PI * 2); ctx2.stroke();
+      ctx2.beginPath(); ctx2.arc(cx, cy, r * 0.82, 0, Math.PI * 2); ctx2.stroke();
+      ctx2.beginPath();
+      ctx2.moveTo(cx - r, cy); ctx2.lineTo(cx + r, cy);
+      ctx2.moveTo(cx, cy - r); ctx2.lineTo(cx, cy + r);
+      ctx2.stroke();
+
+      // Blinking sender blip in actual direction of player's visor
+      const angSender = Math.atan2(bc.originY - dotY, bc.originX - dotX);
+      const sx = cx + Math.cos(angSender) * (r * 0.62);
+      const sy = cy + Math.sin(angSender) * (r * 0.62);
+      const blink = 0.5 + 0.5 * Math.sin(pulseT * 10);
+      ctx2.fillStyle = bc.color;
+      ctx2.globalAlpha = alpha * (0.45 + 0.55 * blink);
+      ctx2.beginPath(); ctx2.arc(sx, sy, 3.6 * scale, 0, Math.PI * 2); ctx2.fill();
+      ctx2.globalAlpha = alpha;
+
+      // Teammate center chevron
+      ctx2.fillStyle = '#f2f4f0';
+      ctx2.beginPath();
+      ctx2.moveTo(cx, cy - 4 * scale);
+      ctx2.lineTo(cx + 3 * scale, cy + 3.5 * scale);
+      ctx2.lineTo(cx, cy + 1.5 * scale);
+      ctx2.lineTo(cx - 3 * scale, cy + 3.5 * scale);
+      ctx2.closePath();
+      ctx2.fill();
+
+      // Pulsing alert border ring inside the mini-visor
+      const ringPulse = 0.45 + 0.55 * Math.abs(Math.sin(pulseT * 5.2));
+      ctx2.strokeStyle = bc.color;
+      ctx2.globalAlpha = alpha * ringPulse;
+      ctx2.lineWidth = 3.2;
+      ctx2.beginPath();
+      ctx2.arc(cx, cy, r - 1.6, 0, Math.PI * 2);
+      ctx2.stroke();
+      ctx2.globalAlpha = alpha;
+
+      // Firmware Toast Pill centered inside mini-visor (scaled cleanly)
+      if (scale > 0.35) {
+        const tw = r * 1.68;
+        const th = r * 0.72;
+        const tx = cx - tw / 2;
+        const ty = cy - th / 2;
+        const trRad = 6 * scale;
+
+        ctx2.beginPath();
+        ctx2.moveTo(tx + trRad, ty);
+        ctx2.arcTo(tx + tw, ty, tx + tw, ty + th, trRad);
+        ctx2.arcTo(tx + tw, ty + th, tx, ty + th, trRad);
+        ctx2.arcTo(tx, ty + th, tx, ty, trRad);
+        ctx2.arcTo(tx, ty, tx + tw, ty, trRad);
+        ctx2.closePath();
+        ctx2.fillStyle = 'rgba(8, 12, 11, 0.94)';
+        ctx2.fill();
+        ctx2.strokeStyle = bc.color;
+        ctx2.lineWidth = 1.4;
+        ctx2.stroke();
+
+        ctx2.textAlign = 'center';
+        ctx2.textBaseline = 'middle';
+        ctx2.fillStyle = bc.color;
+        ctx2.font = `700 ${Math.max(8, Math.round(10.5 * scale))}px "Geist", sans-serif`;
+        ctx2.fillText(rxTitle, cx, cy - th * 0.17);
+
+        ctx2.fillStyle = '#f2f4f0';
+        ctx2.font = `600 ${Math.max(7, Math.round(8.8 * scale))}px "Geist Mono", monospace`;
+        ctx2.fillText(rxDetail, cx, cy + th * 0.21);
+      }
+
+      ctx2.restore(); // end circular clip
+
+      // 4. Crisp teammate badge perched above the mini-visor bezel (e.g. DOC · MED · -73dBm)
+      if (scale > 0.55) {
+        const badgeText = `${ent.label} · ${ent.sub} · ${ent.rssi || -76}dBm`;
+        ctx2.font = '600 9.5px "Geist Mono", monospace';
+        const bw = ctx2.measureText(badgeText).width + 18;
+        const bh = 18;
+        const bx0 = cx - bw / 2;
+        const by0 = cy - r - bh - 8;
+
+        ctx2.beginPath();
+        ctx2.moveTo(bx0 + 9, by0);
+        ctx2.arcTo(bx0 + bw, by0, bx0 + bw, by0 + bh, 9);
+        ctx2.arcTo(bx0 + bw, by0 + bh, bx0, by0 + bh, 9);
+        ctx2.arcTo(bx0, by0 + bh, bx0, by0, 9);
+        ctx2.arcTo(bx0, by0, bx0 + bw, by0, 9);
+        ctx2.closePath();
+        ctx2.fillStyle = 'rgba(13, 15, 16, 0.92)';
+        ctx2.fill();
+        ctx2.strokeStyle = bc.color;
+        ctx2.lineWidth = 1;
+        ctx2.stroke();
+
+        // Tiny status LED dot
+        ctx2.fillStyle = bc.color;
+        ctx2.beginPath();
+        ctx2.arc(bx0 + 8, by0 + bh / 2, 2.5, 0, Math.PI * 2);
+        ctx2.fill();
+
+        ctx2.textAlign = 'left';
+        ctx2.textBaseline = 'middle';
+        ctx2.fillStyle = '#f2f4f0';
+        ctx2.fillText(badgeText, bx0 + 14, by0 + bh / 2 + 0.5);
+      }
+
+      ctx2.restore();
+    }
+
+    function drawHeroRxOverlay(nowMs) {
+      if (!rxCtx || !heroRxCanvas) return;
+      resizeHeroRx();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = heroRxCanvas.width / dpr;
+      const h = heroRxCanvas.height / dpr;
+
+      rxCtx.save();
+      rxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      rxCtx.clearRect(0, 0, w, h);
+
+      if (!activeBroadcast) {
+        rxCtx.restore();
+        return;
+      }
+
+      const bc = activeBroadcast;
+      const elapsed = Math.max(0, nowMs - bc.startMs);
+      if (elapsed >= bc.durationMs) {
+        activeBroadcast = null;
+        rxCanvasDirty = false;
+        rxCtx.restore();
+        return;
+      }
+      rxCanvasDirty = true;
+
+      // 1. Expanding 868 MHz RF transmission wave radiating from the user's radar bezel
+      const waveDur = 950;
+      if (elapsed < waveDur && !reducedMotion) {
+        const wf = elapsed / waveDur;
+        const maxWaveR = Math.hypot(w, h) * 0.78;
+        const wr = 40 + maxWaveR * (1 - Math.pow(1 - wf, 2.2));
+        rxCtx.save();
+        rxCtx.strokeStyle = bc.color;
+        rxCtx.globalAlpha = (1 - wf) * 0.65;
+        rxCtx.lineWidth = 2.4;
+        rxCtx.beginPath();
+        rxCtx.arc(bc.originX, bc.originY, wr, 0, Math.PI * 2);
+        rxCtx.stroke();
+
+        rxCtx.globalAlpha = (1 - wf) * 0.25;
+        rxCtx.lineWidth = 1.2;
+        rxCtx.beginPath();
+        rxCtx.arc(bc.originX, bc.originY, Math.max(10, wr - 24), 0, Math.PI * 2);
+        rxCtx.stroke();
+        rxCtx.restore();
+      }
+
+      // 2. Emerging teammate mini-visors tethered to their live dots
+      const pulseT = elapsed / 1000;
+      for (const rec of bc.receivers) {
+        const localMs = elapsed - rec.delayMs;
+        if (localMs <= 0) continue;
+
+        const remainMs = bc.durationMs - elapsed;
+        let scale = 1;
+        let alpha = 1;
+
+        if (!reducedMotion && localMs < 360) {
+          // Elastic easeOutBack pop-in from teammate dot
+          const t = localMs / 360;
+          const c1 = 1.70158;
+          const c3 = c1 + 1;
+          scale = Math.max(0.05, 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2));
+          alpha = Math.min(1, t * 2.4);
+        } else if (!reducedMotion && remainMs < 460) {
+          const t = Math.max(0, remainMs / 460);
+          scale = 0.25 + 0.75 * t;
+          alpha = t;
+        }
+
+        drawMiniVisorCard(rxCtx, rec, bc, scale, alpha, pulseT);
+      }
+
+      rxCtx.restore();
+    }
 
     // Procedural topographic elevation hills (Galicia ridges & contour isolines)
     const topoHills = [
@@ -1605,6 +2049,8 @@
 
         const bx = cx + Math.cos(e.ang) * (e.rFrac * maxR);
         const by = cy + Math.sin(e.ang) * (e.rFrac * maxR);
+        e.px = bx / dpr;
+        e.py = by / dpr;
         const alpha = 0.42 + 0.55 * e.lit;
 
         bgCtx.save();
@@ -1707,6 +2153,9 @@
       if (st.running) st.t += dt;
       if (st.inView && !userPaused && !reducedMotion) {
         drawHeroBg(dt);
+      }
+      if (st.inView && (activeBroadcast || rxCanvasDirty)) {
+        drawHeroRxOverlay(ts);
       }
       if (anyVisible && (st.running || needsUiTick)) {
         st.uiT += dt;
@@ -2029,16 +2478,38 @@
       });
     }
 
-    // Explicit buttons under the encoder (Izq / Pulsar / Der / Mantener)
+    // Explicit buttons under the encoder (Izq / Pulsar / Der / Médico / Apoyo / Ping contacto)
     const btnCcw = document.getElementById('enc-ccw');
     const btnCw = document.getElementById('enc-cw');
     const btnPress = document.getElementById('enc-press');
     const btnHold = document.getElementById('enc-hold');
+    const btnSupport = document.getElementById('enc-support');
+    const btnPing = document.getElementById('enc-ping');
 
     if (btnCcw) btnCcw.addEventListener('click', () => dispatchInput('CCW'));
     if (btnCw) btnCw.addEventListener('click', () => dispatchInput('CW'));
     if (btnPress) btnPress.addEventListener('click', () => dispatchInput('SHORT'));
     if (btnHold) btnHold.addEventListener('click', () => dispatchInput('LONG'));
+    if (btnSupport) {
+      btnSupport.addEventListener('click', () => {
+        st.supportReq = { untilT: st.uiT + 12 };
+        st.view = 'RADAR';
+        showToast('APOYO TL', 'SOLICITADO A EQUIPO', 'tl', 2.8);
+        setHint('Solicitud de apoyo enviada por radio a tu escuadra.');
+        triggerSquadBroadcast('SUPPORT', 'APOYO TL', `${st.match.callsign} PIDE APOYO`, '#eab955');
+        draw();
+        updateReadout();
+      });
+    }
+    if (btnPing) {
+      btnPing.addEventListener('click', () => {
+        st.lockedHeading = st.heading;
+        st.pingDistIdx = 2; // 30m default
+        confirmContactPing();
+        draw();
+        updateReadout();
+      });
+    }
 
     // Also allow mouse wheel directly over the radar bezel for effortless rotation
     canvas.addEventListener('wheel', (e) => {
@@ -2095,7 +2566,10 @@
       });
     }
 
-    window.addEventListener('resize', () => drawHeroBg(0));
+    window.addEventListener('resize', () => {
+      drawHeroBg(0);
+      drawHeroRxOverlay(performance.now());
+    });
     syncLoopState();
     drawHeroBg(0);
     draw();
