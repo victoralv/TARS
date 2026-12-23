@@ -11,6 +11,14 @@
   <link href="https://api.fontshare.com/v2/css?f[]=boska@500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -26,7 +34,8 @@
       <nav aria-label="Navegación principal">
         <ul class="site-nav__links">
           <li><a href="#campo">Diseño físico</a></li>
-          <li><a href="#modos">Jugadores y campos</a></li>
+          <li><a href="#visor-3d">Vista 3D</a></li>
+          <li><a href="#provision">Cargar partida</a></li>
           <li><a href="#especificaciones">Ficha técnica</a></li>
         </ul>
       </nav>
@@ -146,6 +155,149 @@
               <dd>Configura tu visor, baja mapas, actualiza firmware y sube estadísticas en AirsoftHQ.net.</dd>
             </div>
           </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3B. INTERACTIVE 3D CLOSED-EXTERIOR VISOR STUDIO (Three.js PBR) -->
+    <section class="visor3d-section" id="visor-3d" data-reveal>
+      <div class="container">
+        <div class="section-head">
+          <h2>Explora el visor en 3D.</h2>
+          <p class="section-head__sub">Chasis sellado en polímero táctico mate, visera solar integrada y pantalla circular tras Lexan de 3&nbsp;mm.</p>
+        </div>
+
+        <div class="visor3d-stage">
+          <div class="visor3d-viewport" id="tars-3d-canvas-wrap">
+            <div class="visor3d-loading" aria-live="polite">Cargando visor 3D interactivo…</div>
+          </div>
+
+          <div class="visor3d-bar">
+            <div class="visor3d-group" role="group" aria-label="Color de polímero mate">
+              <span class="visor3d-label" id="tars-3d-status">Polímero mate · Negro táctico</span>
+              <div class="polymer-swatches">
+                <button class="polymer-swatch polymer-swatch--black" type="button" data-polymer-color="black" aria-pressed="true" aria-label="Negro táctico" title="Negro táctico"></button>
+                <button class="polymer-swatch polymer-swatch--coyote" type="button" data-polymer-color="coyote" aria-pressed="false" aria-label="Coyote Tan" title="Coyote Tan"></button>
+                <button class="polymer-swatch polymer-swatch--ranger" type="button" data-polymer-color="ranger" aria-pressed="false" aria-label="Ranger Green" title="Ranger Green"></button>
+                <button class="polymer-swatch polymer-swatch--grey" type="button" data-polymer-color="grey" aria-pressed="false" aria-label="Wolf Grey" title="Wolf Grey"></button>
+                <button class="polymer-swatch polymer-swatch--sand" type="button" data-polymer-color="sand" aria-pressed="false" aria-label="Desert Sand" title="Desert Sand"></button>
+              </div>
+            </div>
+
+            <div class="visor3d-controls">
+              <div class="visor3d-views" role="group" aria-label="Ángulos de cámara">
+                <button class="chip-btn" type="button" data-camera-view="hero" aria-pressed="true">3/4</button>
+                <button class="chip-btn" type="button" data-camera-view="front" aria-pressed="false">Pantalla</button>
+                <button class="chip-btn" type="button" data-camera-view="dial" aria-pressed="false">Dial</button>
+                <button class="chip-btn" type="button" data-camera-view="rear" aria-pressed="false">Trasera</button>
+              </div>
+              <div class="visor3d-toggles">
+                <button class="chip-btn" type="button" id="tars-3d-toggle-mount" aria-pressed="true">Montura 45°: Sí</button>
+                <button class="chip-btn" type="button" id="tars-3d-toggle-spin" aria-pressed="true">Pausar giro</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="visor3d-hint">Arrastra para rotar 360° · Rueda o pellizco para acercar · Pantalla sincronizada con el simulador superior.</p>
+      </div>
+    </section>
+
+    <!-- 3C. AIRSOFTHQ.NET MATCH PROVISIONING SIMULATOR (OUTDOOR vs CQB + LIVE TRANSFER) -->
+    <section class="provision-section" id="provision" data-reveal>
+      <div class="container">
+        <div class="section-head">
+          <h2>Prepara la partida en AirsoftHQ.net.</h2>
+          <p class="section-head__sub">Elige mapa exterior o CQB cenital, ajusta tu nick, tiempo de desangre y objetivos, y envíalo al visor en segundos.</p>
+        </div>
+
+        <div class="prov-workbench">
+          <!-- Left: AirsoftHQ.net Web Configurator -->
+          <div class="prov-console">
+            <div class="prov-console__head">
+              <span class="prov-url">airsofthq.net / provision</span>
+              <span class="prov-badge" id="prov-conn-badge">USB-C · Listo</span>
+            </div>
+
+            <div class="prov-presets" role="group" aria-label="Configuraciones de partida">
+              <button class="prov-preset" type="button" data-prov-preset="outdoor" aria-pressed="true">
+                <span class="prov-preset__title">Bosque Exterior · MilSim</span>
+                <span class="prov-preset__meta">Satélite PNOA · 100&nbsp;m · Desangre 3:00</span>
+              </button>
+              <button class="prov-preset" type="button" data-prov-preset="cqb" aria-pressed="false">
+                <span class="prov-preset__title">Nave Industrial · CQB</span>
+                <span class="prov-preset__meta">Plano cenital · 50&nbsp;m · Desangre 1:00</span>
+              </button>
+            </div>
+
+            <div class="prov-fields">
+              <div class="prov-field">
+                <label class="ctrl-group__label" for="prov-nick">Nick del jugador</label>
+                <div class="prov-nick-wrap">
+                  <input id="prov-nick" class="prov-input" type="text" maxlength="14" value="Viper" autocomplete="off" spellcheck="false">
+                  <span class="prov-callsign-pill" id="prov-callsign-preview">#01 VIP</span>
+                </div>
+              </div>
+
+              <div class="prov-field">
+                <div class="prov-field__top">
+                  <label class="ctrl-group__label" for="prov-bleedout">Tiempo de desangre</label>
+                  <span class="prov-val-mono" id="prov-bleedout-val">03:00 (180 s)</span>
+                </div>
+                <input id="prov-bleedout" class="heading-slider" type="range" min="30" max="300" step="15" value="180">
+              </div>
+            </div>
+
+            <div class="prov-picker-block">
+              <div class="prov-picker-head">
+                <span class="ctrl-group__label">Posición de objetivos (clic en el mapa para mover)</span>
+                <div class="prov-obj-tabs" role="group" aria-label="Seleccionar objetivo a mover">
+                  <button class="chip-btn chip-btn--compact" type="button" data-prov-obj="0" aria-pressed="true" id="prov-obj-btn-0">Mover OBJ-A</button>
+                  <button class="chip-btn chip-btn--compact" type="button" data-prov-obj="1" aria-pressed="false" id="prov-obj-btn-1">Mover EXTR</button>
+                </div>
+              </div>
+              <div class="prov-picker-wrap">
+                <canvas class="prov-picker-canvas" id="prov-map-picker" width="560" height="270" aria-label="Mapa táctico superior para colocar objetivos"></canvas>
+              </div>
+            </div>
+
+            <div class="prov-telemetry" id="prov-json-line" aria-live="polite">
+              PROVISION_MATCH · nick:"Viper" (VIP) · bleedout:180s · map:"BOSQUE PNOA"
+            </div>
+
+            <div class="prov-actions">
+              <button class="btn btn--primary" type="button" id="prov-send-btn">Enviar al dispositivo</button>
+              <div class="prov-transfer-state">
+                <div class="prov-progress-track" aria-hidden="true">
+                  <div class="prov-progress-fill" id="prov-progress-fill"></div>
+                </div>
+                <span class="prov-log" id="prov-log" role="status">Modifica cualquier parámetro o cambia de escenario y pulsa Enviar.</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Live Connected Circular TARS Device Screen -->
+          <div class="prov-device">
+            <div class="prov-device__top">
+              <span class="prov-device__name">Visor TARS V4</span>
+              <span class="prov-device__map" id="prov-device-map">BOSQUE PNOA</span>
+            </div>
+
+            <div class="radar-bezel prov-device__bezel">
+              <canvas class="radar-canvas" id="prov-radar" width="480" height="480" aria-label="Vista en directo de la pantalla circular del visor recibiendo la configuración y mapa de AirsoftHQ.net"></canvas>
+            </div>
+
+            <div class="prov-device__readout" aria-live="polite">
+              <span id="prov-dev-callsign">VIP · TL</span>
+              <span id="prov-dev-bleed">Desangre 03:00</span>
+              <span id="prov-dev-objs">2 objetivos</span>
+            </div>
+
+            <div class="prov-device__actions">
+              <button class="chip-btn" type="button" id="prov-test-medic">Probar desangre</button>
+              <span class="prov-device__hint">Arrastra la pantalla para girar rumbo</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -340,6 +492,8 @@
         <ul class="footer-links">
           <li><a href="#inicio">Radar</a></li>
           <li><a href="#campo">Diseño</a></li>
+          <li><a href="#visor-3d">Vista 3D</a></li>
+          <li><a href="#provision">Cargar partida</a></li>
           <li><a href="#modos">Campos</a></li>
           <li><a href="#especificaciones">Especificaciones</a></li>
           <li><a href="#protector">Protector 3D</a></li>
@@ -350,6 +504,7 @@
   </footer>
 
   <script src="./radar.js"></script>
+  <script src="./tars-3d.js"></script>
   <script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
 document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
 </body>

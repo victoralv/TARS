@@ -100,7 +100,8 @@
           RADAR: 'Radar', MENU: 'Menú táctico', PING_DIST: 'Ping contacto',
           CONFIG: 'Configuración', BRIGHTNESS: 'Brillo', THEME: 'Tema visual',
           LANGUAGE: 'Idioma', CALIBRATION: 'Calibración', STATS: 'Estadísticas',
-          SYS_INFO: 'Info sistema', CHARGE_NOTICE: 'Modo carga', CHARGE_ACTIVE: 'Modo carga'
+          SYS_INFO: 'Info sistema', CHARGE_NOTICE: 'Modo carga', CHARGE_ACTIVE: 'Modo carga',
+          PROVISIONING: 'Cargando partida'
         }
       },
       EN: {
@@ -139,8 +140,76 @@
           RADAR: 'Radar', MENU: 'Tactical menu', PING_DIST: 'Contact ping',
           CONFIG: 'Settings', BRIGHTNESS: 'Brightness', THEME: 'Visual theme',
           LANGUAGE: 'Language', CALIBRATION: 'Calibration', STATS: 'Statistics',
-          SYS_INFO: 'System info', CHARGE_NOTICE: 'Charge mode', CHARGE_ACTIVE: 'Charge mode'
+          SYS_INFO: 'System info', CHARGE_NOTICE: 'Charge mode', CHARGE_ACTIVE: 'Charge mode',
+          PROVISIONING: 'Loading match'
         }
+      }
+    };
+
+    function deriveCallsign(nick) {
+      const clean = String(nick || 'VIP')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, '');
+      return (clean.slice(0, 3) || 'VIP').padEnd(3, 'X');
+    }
+
+    function formatMMSS(totalSec) {
+      const s = Math.max(0, Math.ceil(totalSec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    const MATCH_PRESETS = {
+      outdoor: {
+        id: 'outdoor',
+        name: 'Bosque Exterior · MilSim',
+        shortMap: 'BOSQUE PNOA',
+        mapType: 'OUTDOOR',
+        pickerSpanM: 120,
+        defaultZoomIdx: 1, // 100 m
+        nick: 'Viper',
+        role: 'TL',
+        squadLabel: 'T1 / ALFA',
+        bleedoutSec: 180,
+        healsMax: 2,
+        mapKb: 412,
+        objectives: [
+          { id: 'OBJ-A', label: 'OBJ-A', kind: 'flag',    x: 42,  y: 66,  triggerM: 180 },
+          { id: 'OBJ-B', label: 'EXTR',  kind: 'extract', x: -54, y: -48, triggerM: 180 }
+        ],
+        squad: [
+          { id: 'DOC', role: 'MED', bx: -32, by: 28,  rx: 5, ry: 7, spd: 0.28, ph: 1.4, sameSquad: true,  status: 'ALIVE' },
+          { id: 'GHO', role: 'RIF', bx: 44,  by: 36,  rx: 8, ry: 6, spd: 0.34, ph: 0.4, sameSquad: true,  status: 'ALIVE' },
+          { id: 'KAI', role: 'RIF', bx: -56, by: -38, rx: 7, ry: 5, spd: 0.24, ph: 3.1, sameSquad: false, status: 'ALIVE' },
+          { id: 'REX', role: 'RIF', bx: 24,  by: -54, rx: 2, ry: 2, spd: 0.12, ph: 2.2, sameSquad: true,  status: 'ELIMINATED' }
+        ]
+      },
+      cqb: {
+        id: 'cqb',
+        name: 'Nave Industrial CQB · 5v5',
+        shortMap: 'NAVE CQB',
+        mapType: 'CQB',
+        pickerSpanM: 42,
+        defaultZoomIdx: 0, // 50 m
+        nick: 'Spectre',
+        role: 'RIF',
+        squadLabel: 'T1 / CQB-1',
+        bleedoutSec: 60,
+        healsMax: 1,
+        mapKb: 268,
+        objectives: [
+          { id: 'OBJ-A', label: 'BOMB-A', kind: 'bomb',    x: -22, y: 12,  triggerM: 90 },
+          { id: 'OBJ-B', label: 'OBJ-B',  kind: 'extract', x: 22,  y: 18,  triggerM: 90 }
+        ],
+        squad: [
+          { id: 'DOC', role: 'MED', bx: -9,  by: -18, rx: 2.5, ry: 2.0, spd: 0.42, ph: 1.1, sameSquad: true,  status: 'ALIVE' },
+          { id: 'BRK', role: 'RIF', bx: -19, by: -4,  rx: 2.2, ry: 3.2, spd: 0.50, ph: 0.5, sameSquad: true,  status: 'ALIVE' },
+          { id: 'KAI', role: 'RIF', bx: 18,  by: -12, rx: 3.0, ry: 2.2, spd: 0.46, ph: 2.6, sameSquad: true,  status: 'ALIVE' },
+          { id: 'VEX', role: 'RIF', bx: 8,   by: 16,  rx: 2.4, ry: 1.8, spd: 0.36, ph: 3.9, sameSquad: false, status: 'ALIVE' }
+        ]
       }
     };
 
@@ -155,6 +224,22 @@
       mapModeIdx: 0, // COLOR
       status: 'ALIVE', // ALIVE | MEDIC | ELIMINATED
       healsLeft: 2,
+      bleedoutRemaining: 180,
+      match: {
+        presetId: 'outdoor',
+        name: MATCH_PRESETS.outdoor.name,
+        shortMap: MATCH_PRESETS.outdoor.shortMap,
+        mapType: 'OUTDOOR',
+        nick: MATCH_PRESETS.outdoor.nick,
+        callsign: deriveCallsign(MATCH_PRESETS.outdoor.nick),
+        role: MATCH_PRESETS.outdoor.role,
+        squadLabel: MATCH_PRESETS.outdoor.squadLabel,
+        bleedoutSec: MATCH_PRESETS.outdoor.bleedoutSec,
+        healsMax: MATCH_PRESETS.outdoor.healsMax,
+        mapKb: MATCH_PRESETS.outdoor.mapKb,
+        objectives: MATCH_PRESETS.outdoor.objectives.map((o) => ({ ...o }))
+      },
+      provision: null,
       menuIdx: 0,
       cfgIdx: 0,
       pingDistIdx: 2, // 30m default
@@ -169,6 +254,7 @@
       uiT: 0,
       running: !reducedMotion,
       inView: true,
+      provInView: false,
       pointerHover: false,
       draggingRadar: false,
       dragStartX: 0,
@@ -179,21 +265,139 @@
       stats: { pingsSent: 0, medicCalls: 0, battery: 88, rssi: -74, snr: 9.5 }
     };
 
-    // Realistic squadmates on Galicia wooded terrain (ENU metres)
-    const squad = [
-      { id: 'DOC', role: 'MED', bx: -32, by: 28,  rx: 5, ry: 7, spd: 0.28, ph: 1.4, sameSquad: true,  status: 'ALIVE' },
-      { id: 'GHO', role: 'RIF', bx: 44,  by: 36,  rx: 8, ry: 6, spd: 0.34, ph: 0.4, sameSquad: true,  status: 'ALIVE' },
-      { id: 'KAI', role: 'RIF', bx: -56, by: -38, rx: 7, ry: 5, spd: 0.24, ph: 3.1, sameSquad: false, status: 'ALIVE' },
-      { id: 'REX', role: 'RIF', bx: 24,  by: -54, rx: 2, ry: 2, spd: 0.12, ph: 2.2, sameSquad: true,  status: 'ELIMINATED' }
-    ];
-
-    const objective = { label: 'OBJ-A', x: 58, y: 108, triggerM: 180 };
+    let squad = MATCH_PRESETS.outdoor.squad.map((m) => ({ ...m }));
     const woods = [
       { x: -72, y: 62, r: 58 }, { x: 88, y: 54, r: 66 },
       { x: -108, y: -68, r: 72 }, { x: 64, y: -112, r: 62 },
       { x: 16, y: 162, r: 70 }, { x: -162, y: 120, r: 78 }
     ];
     const trailPoints = [[-260,-140],[-140,-85],[-40,-25],[20,45],[85,130],[180,220]];
+
+    // Top-down CQB Killhouse architectural blueprint (metres around center [0,0], 68x60 m)
+    const CQB_WALLS = [
+      // Outer shell with 4 tactical breach doorways (North, South, West, East)
+      [-34,  30,  -5,  30], [  5,  30,  34,  30], // North exterior + gate
+      [-34, -30,  -6, -30], [  6, -30,  34, -30], // South exterior + lobby entry
+      [-34, -30, -34,  -6], [-34,   2, -34,  30], // West exterior + loading bay
+      [ 34, -30,  34,  -8], [ 34,   0,  34,  30], // East exterior + fire exit
+      // West wing (ALMACEN) partition with 2 doorways into central patio
+      [-14, -30, -14, -18], [-14, -11, -14,   4], [-14,  11, -14,  21],
+      // North corridor spine (PASILLO N)
+      [-14,  21,  -4,  21], [  3,  21,  12,  21],
+      // North-east office block (OFICINA)
+      [ 12,  30,  12,  16], [ 12,   9,  12,   6], [ 12,   6,  23,   6], [ 29,   6,  34,   6],
+      // South lobby wall (LOBBY)
+      [-14, -14,  -4, -14], [  4, -14,  14, -14],
+      // South-east cargo bay divider (CARGA)
+      [ 14, -30,  14, -18], [ 14, -11,  14,  -2], [ 14,  -2,  22,  -2], [ 28,  -2,  34,  -2]
+    ];
+
+    const CQB_COVER = [
+      // Warehouse shelving racks (West wing)
+      { x: -29, y:  14, w: 9, h: 3.2, ang: 0 },
+      { x: -29, y:   4, w: 9, h: 3.2, ang: 0 },
+      { x: -29, y:  -6, w: 9, h: 3.2, ang: 0 },
+      { x: -26, y: -22, w: 7, h: 4.0, ang: 0 },
+      // Central killhouse arena barricades & center pillar (PATIO)
+      { x:  -2, y:  -2, w: 4, h: 4.0, ang: 0 },
+      { x:  -9, y:   7, w: 5.5, h: 1.6, ang: 0.45 },
+      { x:   4, y:   8, w: 5.5, h: 1.6, ang: -0.45 },
+      { x:  -9, y:  -8, w: 5.5, h: 1.6, ang: -0.35 },
+      { x:   4, y:  -8, w: 5.5, h: 1.6, ang: 0.35 },
+      // Office desks & server rack (NE)
+      { x:  20, y:  22, w: 8, h: 2.6, ang: 0 },
+      { x:  17, y:  12, w: 4.5, h: 2.6, ang: 0 },
+      // Shipping container & cover crates (SE CARGA)
+      { x:  19, y: -21, w: 10, h: 4.2, ang: 0.12 },
+      { x:  21, y:  -9, w: 4.5, h: 3.4, ang: 0 },
+      // Lobby reception desk (S)
+      { x:  -4, y: -23, w: 8, h: 2.4, ang: 0 }
+    ];
+
+    const CQB_ROOMS = [
+      { label: 'ALMACEN', x: -24, y:  24 },
+      { label: 'OFICINA', x:  23, y:  18 },
+      { label: 'PATIO',   x:  -1, y:   2 },
+      { label: 'CARGA',   x:  24, y: -15 },
+      { label: 'LOBBY',   x:   0, y: -21 }
+    ];
+
+    function drawCqbFloorplan(tCtx, cx, cy, pxPerM, hdgRad, p, mapMode, showLabels = true) {
+      const c = Math.cos(hdgRad), s = Math.sin(hdgRad);
+      const toPt = (wx, wy) => [cx + (wx * c - wy * s) * pxPerM, cy - (wx * s + wy * c) * pxPerM];
+
+      tCtx.save();
+      tCtx.translate(cx, cy);
+      tCtx.rotate(-hdgRad);
+
+      const bw = 68 * pxPerM;
+      const bh = 60 * pxPerM;
+
+      // Exterior asphalt apron & interior concrete slab
+      tCtx.fillStyle = mapMode === 'GRIS' ? '#131618' : (mapMode === 'TEMA' ? p.surface : '#141c19');
+      tCtx.fillRect(-bw / 2, -bh / 2, bw, bh);
+
+      // Subtle architectural concrete grid (5 m)
+      tCtx.strokeStyle = mapMode === 'GRIS'
+        ? 'rgba(210, 220, 226, 0.08)'
+        : 'rgba(130, 215, 170, 0.085)';
+      tCtx.lineWidth = 0.65;
+      for (let gx = -30; gx <= 30; gx += 5) {
+        tCtx.beginPath();
+        tCtx.moveTo(gx * pxPerM, -30 * pxPerM);
+        tCtx.lineTo(gx * pxPerM, 30 * pxPerM);
+        tCtx.stroke();
+      }
+      for (let gy = -25; gy <= 25; gy += 5) {
+        tCtx.beginPath();
+        tCtx.moveTo(-34 * pxPerM, -gy * pxPerM);
+        tCtx.lineTo(34 * pxPerM, -gy * pxPerM);
+        tCtx.stroke();
+      }
+
+      // Cover blocks (containers, shelving, angled barricades)
+      for (const blk of CQB_COVER) {
+        tCtx.save();
+        tCtx.translate((blk.x + blk.w / 2) * pxPerM, -(blk.y + blk.h / 2) * pxPerM);
+        tCtx.rotate(-blk.ang);
+        const rw = blk.w * pxPerM;
+        const rh = blk.h * pxPerM;
+        tCtx.fillStyle = mapMode === 'GRIS' ? 'rgba(160,170,178,0.22)' : 'rgba(92, 185, 145, 0.17)';
+        tCtx.strokeStyle = mapMode === 'GRIS' ? 'rgba(205,212,218,0.42)' : p.ringOuter;
+        tCtx.lineWidth = 0.85;
+        tCtx.fillRect(-rw / 2, -rh / 2, rw, rh);
+        tCtx.strokeRect(-rw / 2, -rh / 2, rw, rh);
+        tCtx.restore();
+      }
+
+      // Structural & partition walls (crisp architectural double-stroke)
+      tCtx.lineCap = 'square';
+      tCtx.strokeStyle = mapMode === 'GRIS' ? 'rgba(220, 226, 232, 0.68)' : p.accent;
+      tCtx.globalAlpha = 0.72;
+      tCtx.lineWidth = Math.max(1.6, 0.9 * pxPerM);
+      for (const [x1, y1, x2, y2] of CQB_WALLS) {
+        tCtx.beginPath();
+        tCtx.moveTo(x1 * pxPerM, -y1 * pxPerM);
+        tCtx.lineTo(x2 * pxPerM, -y2 * pxPerM);
+        tCtx.stroke();
+      }
+      tCtx.globalAlpha = 1;
+      tCtx.restore();
+
+      // Upright architectural room callouts
+      if (showLabels && pxPerM >= 1.45) {
+        tCtx.save();
+        tCtx.font = '600 6.5px "Geist Mono", monospace';
+        tCtx.fillStyle = 'rgba(226, 236, 230, 0.42)';
+        tCtx.textAlign = 'center';
+        tCtx.textBaseline = 'middle';
+        for (const rm of CQB_ROOMS) {
+          const [rx, ry] = toPt(rm.x, rm.y);
+          tCtx.fillText(rm.label, rx, ry);
+        }
+        tCtx.restore();
+      }
+    }
 
     // Real PNOA satellite orthophoto (1024x1024 px = 1200x1200 m of Galicia woodland)
     const SAT_MAP_SIZE_M = 1200;
@@ -203,6 +407,7 @@
       satImgReady = true;
       drawHeroBg(0);
       draw();
+      if (typeof notifyListeners === 'function') notifyListeners();
     };
     satImg.src = './assets/galicia_sat_map.jpg';
 
@@ -289,11 +494,13 @@
         } else if (ev === 'LONG') {
           if (st.status === 'ALIVE') {
             st.status = 'MEDIC';
+            st.bleedoutRemaining = st.match.bleedoutSec;
             st.stats.medicCalls += 1;
-            showToast('MEDICO', 'ALERTA ENVIADA', 'medic', 3.0);
-            setHint('Alerta de médico emitida por radio.');
+            showToast('MEDICO', `DESANGRE ${formatMMSS(st.bleedoutRemaining)}`, 'medic', 3.0);
+            setHint(`Alerta de médico emitida (${formatMMSS(st.bleedoutRemaining)} de desangre).`);
           } else {
             st.status = 'ALIVE';
+            st.bleedoutRemaining = st.match.bleedoutSec;
             showToast('EN PIE', 'ESTADO ACTIVO', 'accent', 2.2);
             setHint('Vuelves a estado activo en el radar.');
           }
@@ -321,15 +528,17 @@
           } else if (cur.id === 'COMBAT') {
             if (st.status === 'ALIVE') {
               st.status = 'MEDIC';
+              st.bleedoutRemaining = st.match.bleedoutSec;
               st.stats.medicCalls += 1;
-              showToast('HERIDO', 'PIDIENDO MEDICO', 'medic', 2.8);
+              showToast('HERIDO', `DESANGRE ${formatMMSS(st.bleedoutRemaining)}`, 'medic', 2.8);
             } else if (st.status === 'MEDIC') {
               st.status = 'ALIVE';
               if (st.healsLeft > 0) st.healsLeft -= 1;
               showToast('CURADO', `VIDAS: ${1 + st.healsLeft}`, 'accent', 2.4);
             } else {
               st.status = 'ALIVE';
-              st.healsLeft = 2;
+              st.healsLeft = st.match.healsMax;
+              st.bleedoutRemaining = st.match.bleedoutSec;
               showToast('RESPAWN', 'VIDAS RESTAURADAS', 'accent', 2.4);
             }
             st.view = 'RADAR';
@@ -535,49 +744,53 @@
       ctx.fillStyle = p.bg;
       ctx.fillRect(0, 0, 240, 240);
 
-      // Background satellite terrain (real PNOA Galicia orthophoto respecting MAPA FONDO: COLOR / GRIS / TEMA / OFF)
+      // Background map (OUTDOOR PNOA Galicia satellite OR top-down CQB architectural blueprint)
       if (mapMode !== 'OFF') {
-        if (satImgReady) {
-          const mapPxSize = SAT_MAP_SIZE_M * pxPerM;
-          ctx.save();
-          ctx.translate(120, 120);
-          ctx.rotate(-hdgRad);
-          if (mapMode === 'GRIS') {
-            ctx.filter = 'grayscale(1) brightness(0.46) contrast(1.18)';
-          } else if (mapMode === 'TEMA') {
-            ctx.filter = 'grayscale(1) brightness(0.42) contrast(1.22)';
-          } else {
-            ctx.filter = 'brightness(0.48) contrast(1.12) saturate(0.88)';
-          }
-          ctx.drawImage(satImg, -mapPxSize / 2, -mapPxSize / 2, mapPxSize, mapPxSize);
-          ctx.filter = 'none';
-          if (mapMode === 'TEMA') {
-            ctx.globalCompositeOperation = 'multiply';
-            ctx.fillStyle = p.accent;
-            ctx.fillRect(-mapPxSize / 2, -mapPxSize / 2, mapPxSize, mapPxSize);
-            ctx.globalCompositeOperation = 'source-over';
-          }
-          ctx.restore();
+        if (st.match.mapType === 'CQB') {
+          drawCqbFloorplan(ctx, 120, 120, pxPerM, hdgRad, p, mapMode, true);
         } else {
-          const landA = mapMode === 'GRIS' ? '#17191a' : (mapMode === 'TEMA' ? p.surface : p.landA);
-          const landB = mapMode === 'GRIS' ? '#212426' : (mapMode === 'TEMA' ? p.accentSoft : p.landB);
+          if (satImgReady) {
+            const mapPxSize = SAT_MAP_SIZE_M * pxPerM;
+            ctx.save();
+            ctx.translate(120, 120);
+            ctx.rotate(-hdgRad);
+            if (mapMode === 'GRIS') {
+              ctx.filter = 'grayscale(1) brightness(0.46) contrast(1.18)';
+            } else if (mapMode === 'TEMA') {
+              ctx.filter = 'grayscale(1) brightness(0.42) contrast(1.22)';
+            } else {
+              ctx.filter = 'brightness(0.48) contrast(1.12) saturate(0.88)';
+            }
+            ctx.drawImage(satImg, -mapPxSize / 2, -mapPxSize / 2, mapPxSize, mapPxSize);
+            ctx.filter = 'none';
+            if (mapMode === 'TEMA') {
+              ctx.globalCompositeOperation = 'multiply';
+              ctx.fillStyle = p.accent;
+              ctx.fillRect(-mapPxSize / 2, -mapPxSize / 2, mapPxSize, mapPxSize);
+              ctx.globalCompositeOperation = 'source-over';
+            }
+            ctx.restore();
+          } else {
+            const landA = mapMode === 'GRIS' ? '#17191a' : (mapMode === 'TEMA' ? p.surface : p.landA);
+            const landB = mapMode === 'GRIS' ? '#212426' : (mapMode === 'TEMA' ? p.accentSoft : p.landB);
+            for (const w of woods) {
+              const [sx, sy] = worldTo240(w.x, w.y, pxPerM, hdgRad);
+              const sr = w.r * pxPerM;
+              ctx.fillStyle = landA;
+              ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = landB;
+              ctx.beginPath(); ctx.arc(sx + sr * 0.14, sy - sr * 0.1, sr * 0.6, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+          // Subtle topographic contour relief lines overlaid on satellite map
+          ctx.strokeStyle = p.contour;
+          ctx.lineWidth = 0.7;
           for (const w of woods) {
             const [sx, sy] = worldTo240(w.x, w.y, pxPerM, hdgRad);
             const sr = w.r * pxPerM;
-            ctx.fillStyle = landA;
-            ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = landB;
-            ctx.beginPath(); ctx.arc(sx + sr * 0.14, sy - sr * 0.1, sr * 0.6, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(sx, sy, sr * 0.82, 0, Math.PI * 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(sx, sy, sr * 0.48, 0, Math.PI * 2); ctx.stroke();
           }
-        }
-        // Subtle topographic contour relief lines overlaid on satellite map
-        ctx.strokeStyle = p.contour;
-        ctx.lineWidth = 0.7;
-        for (const w of woods) {
-          const [sx, sy] = worldTo240(w.x, w.y, pxPerM, hdgRad);
-          const sr = w.r * pxPerM;
-          ctx.beginPath(); ctx.arc(sx, sy, sr * 0.82, 0, Math.PI * 2); ctx.stroke();
-          ctx.beginPath(); ctx.arc(sx, sy, sr * 0.48, 0, Math.PI * 2); ctx.stroke();
         }
       }
 
@@ -596,15 +809,41 @@
         ctx.beginPath(); ctx.arc(120, 120, R * f, 0, Math.PI * 2); ctx.stroke();
       });
 
-      // Objective (only within trigger_distance_m)
-      if (Math.hypot(objective.x, objective.y) <= objective.triggerM) {
-        const [ox, oy] = worldTo240(objective.x, objective.y, pxPerM, hdgRad);
-        ctx.strokeStyle = p.tl;
+      // Objectives (only within each objective's trigger_distance_m)
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      for (const obj of st.match.objectives) {
+        if (Math.hypot(obj.x, obj.y) > obj.triggerM) continue;
+        let [ox, oy] = worldTo240(obj.x, obj.y, pxPerM, hdgRad);
+        const dx = ox - 120;
+        const dy = oy - 120;
+        const distPx = Math.hypot(dx, dy);
+        if (distPx > R - 10) {
+          ox = 120 + (dx / distPx) * (R - 10);
+          oy = 120 + (dy / distPx) * (R - 10);
+        }
+        const oCol = obj.kind === 'bomb' ? p.bomb : (obj.kind === 'extract' ? p.medic : p.tl);
+        ctx.strokeStyle = oCol;
+        ctx.fillStyle = oCol;
         ctx.lineWidth = 1.5;
-        ctx.strokeRect(ox - 4, oy - 4, 8, 8);
-        ctx.fillStyle = p.tl;
-        ctx.font = '600 8px "Geist Mono", monospace';
-        ctx.fillText(objective.label, ox + 6, oy + 3);
+        if (obj.kind === 'flag' || obj.kind === 'bomb') {
+          ctx.beginPath();
+          ctx.moveTo(ox, oy - 5.2);
+          ctx.lineTo(ox + 5.2, oy);
+          ctx.lineTo(ox, oy + 5.2);
+          ctx.lineTo(ox - 5.2, oy);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(ox, oy, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.strokeRect(ox - 4.2, oy - 4.2, 8.4, 8.4);
+          ctx.fillRect(ox - 1.4, oy - 1.4, 2.8, 2.8);
+        }
+        ctx.font = '700 8px "Geist Mono", monospace';
+        const labelX = ox > 165 ? ox - 38 : ox + 7;
+        ctx.fillText(obj.label, labelX, oy + 0.5);
       }
 
       // Active contact pings
@@ -664,7 +903,7 @@
       ctx.closePath();
       ctx.fill();
 
-      // Local MEDIC / ELIMINATED flashing border alert (from drawMedicBorderAlert)
+      // Local MEDIC / ELIMINATED flashing border alert + live bleedout countdown
       if (st.status === 'MEDIC') {
         const pulse = 0.45 + 0.55 * Math.abs(Math.sin(st.uiT * 4));
         ctx.save();
@@ -673,16 +912,39 @@
         ctx.lineWidth = 5;
         ctx.beginPath(); ctx.arc(120, 120, 117, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
+
+        // Bleedout countdown capsule at top (unless toast is covering it)
+        if (!st.toast || st.uiT >= st.toast.untilT) {
+          const frac = Math.max(0, Math.min(1, st.bleedoutRemaining / Math.max(1, st.match.bleedoutSec)));
+          roundRect(56, 22, 128, 28, 8);
+          ctx.fillStyle = 'rgba(10, 14, 16, 0.92)';
+          ctx.fill();
+          ctx.strokeStyle = p.medic;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          ctx.fillStyle = p.medic;
+          ctx.font = '700 8px "Geist", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`DESANGRE  ${formatMMSS(st.bleedoutRemaining)}`, 120, 32.5);
+
+          // Depleting progress bar
+          ctx.fillStyle = p.ringDark;
+          ctx.fillRect(68, 41, 104, 3.5);
+          ctx.fillStyle = frac < 0.25 ? p.bomb : p.medic;
+          ctx.fillRect(68, 41, 104 * frac, 3.5);
+        }
       } else if (st.supportReq && st.uiT < st.supportReq.untilT) {
         ctx.strokeStyle = p.tl;
         ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(120, 120, 117, 0, Math.PI * 2); ctx.stroke();
       }
 
-      // Optional bottom player HUD capsule (#01 VIP TL + zoom + battery)
+      // Optional bottom player HUD capsule (#01 CALLSIGN ROLE + zoom + battery)
       if (st.showHud) {
-        roundRect(62, 198, 116, 18, 9);
-        ctx.fillStyle = 'rgba(10, 14, 12, 0.84)';
+        roundRect(54, 198, 132, 18, 9);
+        ctx.fillStyle = 'rgba(10, 14, 12, 0.86)';
         ctx.fill();
         ctx.strokeStyle = p.ringOuter;
         ctx.lineWidth = 1;
@@ -691,7 +953,7 @@
         ctx.font = '600 8px "Geist Mono", monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(`#01 VIP TL  ${zoomM()}m  ${st.stats.battery}%`, 120, 207.5);
+        ctx.fillText(`#01 ${st.match.callsign} ${st.match.role}  ${zoomM()}m  ${st.stats.battery}%`, 120, 207.5);
       }
 
       // Top tactical toast (matching drawTacticalToast)
@@ -996,6 +1258,103 @@
       ctx.fillText(tr().btnOk, 120, 198);
     }
 
+    function drawProvisioningScreen(p) {
+      const pr = st.provision;
+      if (!pr) return;
+      const pct = Math.max(0, Math.min(100, Math.round(pr.progress * 100)));
+      const done = pr.phase === 'DONE';
+      const acc = done ? p.accent : (pct >= 55 ? p.medic : p.north);
+
+      ctx.fillStyle = '#070a09';
+      ctx.fillRect(0, 0, 240, 240);
+
+      // Subtle animated tile-grid scan during map download phase (55..94%)
+      if (pct >= 50 && !done) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(92, 225, 255, 0.14)';
+        ctx.lineWidth = 0.7;
+        for (let g = 36; g <= 204; g += 18) {
+          ctx.beginPath(); ctx.moveTo(g, 36); ctx.lineTo(g, 204); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(36, g); ctx.lineTo(204, g); ctx.stroke();
+        }
+        const scanY = 44 + ((pr.progress * 3.4) % 1) * 152;
+        const grad = ctx.createLinearGradient(0, scanY - 18, 0, scanY + 6);
+        grad.addColorStop(0, 'rgba(92, 225, 255, 0)');
+        grad.addColorStop(1, 'rgba(92, 225, 255, 0.28)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(28, scanY - 18, 184, 24);
+        ctx.restore();
+      }
+
+      // Outer progress ring track + live transfer arc
+      ctx.strokeStyle = p.ringDark;
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.arc(120, 120, 108, 0, Math.PI * 2); ctx.stroke();
+      drawRingArc(108, 6, (pct / 100) * 360, acc);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Top source label
+      ctx.fillStyle = acc;
+      ctx.font = '700 9px "Geist Mono", monospace';
+      ctx.fillText('AIRSOFTHQ.NET · USB-C', 120, 56);
+
+      if (done) {
+        // Green confirmation checkmark circle
+        ctx.strokeStyle = p.accent;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(120, 104, 22, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(110, 104);
+        ctx.lineTo(117, 112);
+        ctx.lineTo(131, 96);
+        ctx.stroke();
+
+        ctx.fillStyle = p.text;
+        ctx.font = '700 12px "Geist", sans-serif';
+        ctx.fillText('PARTIDA CARGADA', 120, 145);
+        ctx.fillStyle = p.accent;
+        ctx.font = '600 9px "Geist Mono", monospace';
+        ctx.fillText(`${pr.cfg.callsign} · ${pr.cfg.shortMap}`, 120, 164);
+        ctx.fillStyle = p.textDim;
+        ctx.font = '500 8px "Geist Mono", monospace';
+        ctx.fillText(`DESANGRE ${formatMMSS(pr.cfg.bleedoutSec)}`, 120, 180);
+      } else {
+        // Stage title + large percentage + live telemetry bytes
+        let stageTitle = 'CONECTANDO VISOR';
+        let detail = 'PROVISION_MATCH JSON';
+        if (pct >= 22 && pct < 55) {
+          stageTitle = 'GUARDANDO NVS';
+          detail = `${pr.cfg.callsign} · DESANGRE ${formatMMSS(pr.cfg.bleedoutSec)}`;
+        } else if (pct >= 55) {
+          stageTitle = 'CARGANDO MAPA';
+          const mapFrac = Math.min(1, (pct - 55) / 42);
+          const kbNow = Math.round(pr.cfg.mapKb * mapFrac);
+          detail = `${pr.cfg.shortMap} · ${kbNow}/${pr.cfg.mapKb} KB`;
+        }
+
+        ctx.fillStyle = p.text;
+        ctx.font = '700 11px "Geist", sans-serif';
+        ctx.fillText(stageTitle, 120, 86);
+
+        ctx.fillStyle = acc;
+        ctx.font = '700 32px "Geist Mono", monospace';
+        ctx.fillText(`${pct}%`, 120, 124);
+
+        roundRect(42, 152, 156, 22, 6);
+        ctx.fillStyle = 'rgba(12, 18, 16, 0.9)';
+        ctx.fill();
+        ctx.strokeStyle = p.ringOuter;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = p.text;
+        ctx.font = '600 8px "Geist Mono", monospace';
+        ctx.fillText(detail, 120, 163.5);
+      }
+    }
+
     function drawChargeScreen(p, notice) {
       ctx.fillStyle = '#070908';
       ctx.fillRect(0, 0, 240, 240);
@@ -1041,20 +1400,21 @@
       else if (st.view === 'THEME') drawThemeOrLangScreen(p, true);
       else if (st.view === 'LANGUAGE') drawThemeOrLangScreen(p, false);
       else if (st.view === 'CALIBRATION') drawCalibrationScreen(p);
+      else if (st.view === 'PROVISIONING') drawProvisioningScreen(p);
       else if (st.view === 'STATS') {
         drawInfoLedgerScreen(p, tr().statsTitle, [
-          ['CALLSIGN', '#01 VIP (TL)'],
-          ['ESCUADRA', 'T1 / S1'],
+          ['CALLSIGN', `#01 ${st.match.callsign} (${st.match.role})`],
+          ['ESCUADRA', st.match.squadLabel],
+          ['DESANGRE', formatMMSS(st.match.bleedoutSec)],
           ['VIDAS', `${st.status === 'ELIMINATED' ? 0 : 1 + st.healsLeft}`],
-          ['PINGS', `${st.stats.pingsSent}`],
           ['BATERIA', `${st.stats.battery}%`]
         ]);
       } else if (st.view === 'SYS_INFO') {
         drawInfoLedgerScreen(p, tr().sysTitle, [
           ['FIRMWARE', 'TARS v1.0.0'],
-          ['RADIO', 'ENLACE OK'],
+          ['MAPA', st.match.shortMap],
           ['RX RSSI', `${st.stats.rssi} dBm`],
-          ['GNSS', 'FIX 3D OK'],
+          ['GNSS', st.match.mapType === 'CQB' ? 'INDOOR MAP' : 'FIX 3D OK'],
           ['BRUJULA', 'CALIBRADA']
         ]);
       } else if (st.view === 'CHARGE_NOTICE') drawChargeScreen(p, true);
@@ -1073,6 +1433,14 @@
       }
 
       ctx.restore();
+
+      // Mirror live screen to the AirsoftHQ.net Provisioning console preview canvas if present
+      const provCanvas = document.getElementById('prov-radar');
+      if (provCanvas && provCanvas.getContext) {
+        const pCtx = provCanvas.getContext('2d');
+        pCtx.clearRect(0, 0, provCanvas.width, provCanvas.height);
+        pCtx.drawImage(canvas, 0, 0, provCanvas.width, provCanvas.height);
+      }
     }
 
     // --- Main update loop (pauses cleanly when user clicks Pausar or off-screen) ---
@@ -1310,8 +1678,16 @@
       }
     }
 
+    const changeListeners = [];
+    function notifyListeners() {
+      for (const fn of changeListeners) {
+        try { fn(st); } catch (_e) { /* ignore */ }
+      }
+    }
+
     function syncLoopState() {
-      const active = !userPaused && st.inView && !st.pointerHover;
+      const anyVisible = st.inView || st.provInView;
+      const active = !userPaused && anyVisible && !st.pointerHover;
       st.running = active;
       if (stageEl) stageEl.classList.toggle('is-running', active);
       if (pauseBtn) pauseBtn.textContent = userPaused ? 'Reanudar' : 'Pausar';
@@ -1320,6 +1696,7 @@
     function tick(ts) {
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
+      const anyVisible = st.inView || st.provInView;
       const needsUiTick =
         st.view !== 'RADAR' ||
         st.status === 'MEDIC' ||
@@ -1331,8 +1708,49 @@
       if (st.inView && !userPaused && !reducedMotion) {
         drawHeroBg(dt);
       }
-      if (st.inView && (st.running || needsUiTick)) {
+      if (anyVisible && (st.running || needsUiTick)) {
         st.uiT += dt;
+
+        // Live bleedout countdown when wounded (MEDIC)
+        if (st.status === 'MEDIC' && st.view !== 'PROVISIONING') {
+          st.bleedoutRemaining = Math.max(0, st.bleedoutRemaining - dt);
+          if (st.bleedoutRemaining <= 0) {
+            st.status = 'ELIMINATED';
+            showToast('DESANGRADO', 'IR A RESPAWN', 'dead', 3.0);
+            setHint('Tiempo de desangre agotado: marcado como eliminado.');
+            notifyListeners();
+          }
+        }
+
+        // Provisioning transfer sequence (AirsoftHQ.net -> TARS)
+        if (st.view === 'PROVISIONING' && st.provision) {
+          const pr = st.provision;
+          const elapsed = st.uiT - pr.startT;
+          const loadDur = reducedMotion ? 0.6 : 2.5;
+          const doneHold = reducedMotion ? 0.45 : 0.9;
+
+          if (elapsed < loadDur) {
+            pr.progress = Math.min(0.99, elapsed / loadDur);
+            pr.phase = 'LOADING';
+            if (pr.onProgress) pr.onProgress(pr.progress, pr.phase);
+          } else if (elapsed < loadDur + doneHold) {
+            if (pr.phase !== 'DONE') {
+              pr.progress = 1;
+              pr.phase = 'DONE';
+              applyProvisionedConfig(pr.cfg);
+              if (pr.onProgress) pr.onProgress(1, 'DONE');
+            }
+          } else {
+            const onDone = pr.onDone;
+            st.provision = null;
+            st.view = 'RADAR';
+            showToast('PARTIDA OK', `${st.match.callsign} · ${st.match.shortMap}`, 'accent', 2.6);
+            setHint(`Partida cargada desde AirsoftHQ.net (${st.match.name}).`);
+            updateReadout();
+            notifyListeners();
+            if (onDone) onDone(st.match);
+          }
+        }
 
         // Timeouts matching UIController.cpp
         if ((st.view === 'MENU' || st.view === 'CONFIG') && (st.uiT - st.menuActivityT >= 10)) {
@@ -1358,6 +1776,196 @@
       }
       requestAnimationFrame(tick);
     }
+
+    function applyProvisionedConfig(cfg) {
+      const preset = MATCH_PRESETS[cfg.presetId] || MATCH_PRESETS.outdoor;
+      st.match = {
+        presetId: preset.id,
+        name: preset.name,
+        shortMap: preset.shortMap,
+        mapType: preset.mapType,
+        nick: cfg.nick || preset.nick,
+        callsign: deriveCallsign(cfg.nick || preset.nick),
+        role: cfg.role || preset.role,
+        squadLabel: preset.squadLabel,
+        bleedoutSec: Math.max(15, Math.min(600, Number(cfg.bleedoutSec) || preset.bleedoutSec)),
+        healsMax: preset.healsMax,
+        mapKb: preset.mapKb,
+        objectives: (cfg.objectives || preset.objectives).map((o) => ({ ...o }))
+      };
+      squad = preset.squad.map((m) => ({ ...m }));
+      st.zoomIdx = preset.defaultZoomIdx;
+      st.status = 'ALIVE';
+      st.healsLeft = st.match.healsMax;
+      st.bleedoutRemaining = st.match.bleedoutSec;
+      st.pings = [];
+      updateReadout();
+      notifyListeners();
+    }
+
+    // Draw top-down interactive tactical field picker for AirsoftHQ.net panel
+    function drawFieldPicker(pickerCanvas, draftCfg, activeObjIdx) {
+      if (!pickerCanvas || !pickerCanvas.getContext) return;
+      const pCtx = pickerCanvas.getContext('2d');
+      const W = pickerCanvas.width;
+      const H = pickerCanvas.height;
+      const cx = W / 2;
+      const cy = H / 2;
+      const preset = MATCH_PRESETS[draftCfg.presetId] || MATCH_PRESETS.outdoor;
+      const spanM = preset.pickerSpanM;
+      const pxPerM = (Math.min(W, H) * 0.45) / spanM;
+      const p = pal();
+
+      pCtx.clearRect(0, 0, W, H);
+      pCtx.fillStyle = '#0a0f0c';
+      pCtx.fillRect(0, 0, W, H);
+
+      if (preset.mapType === 'CQB') {
+        drawCqbFloorplan(pCtx, cx, cy, pxPerM, 0, p, 'COLOR', true);
+      } else {
+        if (satImgReady) {
+          const mapPxSize = SAT_MAP_SIZE_M * pxPerM;
+          pCtx.save();
+          pCtx.filter = 'brightness(0.55) contrast(1.12) saturate(0.88)';
+          pCtx.drawImage(satImg, cx - mapPxSize / 2, cy - mapPxSize / 2, mapPxSize, mapPxSize);
+          pCtx.filter = 'none';
+          pCtx.restore();
+        } else {
+          for (const w of woods) {
+            const sx = cx + w.x * pxPerM;
+            const sy = cy - w.y * pxPerM;
+            pCtx.fillStyle = '#182b1d';
+            pCtx.beginPath(); pCtx.arc(sx, sy, w.r * pxPerM, 0, Math.PI * 2); pCtx.fill();
+          }
+        }
+        // Subtle contour rings
+        pCtx.strokeStyle = 'rgba(96, 216, 132, 0.16)';
+        pCtx.lineWidth = 1;
+        for (const w of woods) {
+          const sx = cx + w.x * pxPerM;
+          const sy = cy - w.y * pxPerM;
+          pCtx.beginPath(); pCtx.arc(sx, sy, w.r * pxPerM * 0.8, 0, Math.PI * 2); pCtx.stroke();
+        }
+      }
+
+      // Subtle tactical grid & compass N tag
+      pCtx.strokeStyle = 'rgba(240, 232, 218, 0.1)';
+      pCtx.lineWidth = 1;
+      pCtx.beginPath();
+      pCtx.moveTo(cx, 12); pCtx.lineTo(cx, H - 12);
+      pCtx.moveTo(12, cy); pCtx.lineTo(W - 12, cy);
+      pCtx.stroke();
+
+      pCtx.fillStyle = '#f06914';
+      pCtx.font = '700 11px "Geist Mono", monospace';
+      pCtx.textAlign = 'center';
+      pCtx.fillText('N', cx, 14);
+
+      // Player center marker
+      pCtx.fillStyle = '#f2f4f0';
+      pCtx.beginPath();
+      pCtx.moveTo(cx, cy - 8);
+      pCtx.lineTo(cx + 6, cy + 6);
+      pCtx.lineTo(cx, cy + 3);
+      pCtx.lineTo(cx - 6, cy + 6);
+      pCtx.closePath();
+      pCtx.fill();
+
+      // Draw objectives with selection halo
+      draftCfg.objectives.forEach((obj, idx) => {
+        const ox = cx + obj.x * pxPerM;
+        const oy = cy - obj.y * pxPerM;
+        const isSel = idx === activeObjIdx;
+        const oCol = obj.kind === 'bomb' ? '#f05438' : (obj.kind === 'extract' ? '#5ce1ff' : '#eab955');
+
+        pCtx.save();
+        if (isSel) {
+          pCtx.strokeStyle = oCol;
+          pCtx.lineWidth = 1.6;
+          pCtx.setLineDash([4, 3]);
+          pCtx.beginPath(); pCtx.arc(ox, oy, 16, 0, Math.PI * 2); pCtx.stroke();
+          pCtx.setLineDash([]);
+        }
+        pCtx.fillStyle = 'rgba(10, 14, 12, 0.85)';
+        pCtx.strokeStyle = oCol;
+        pCtx.lineWidth = 2;
+        pCtx.beginPath(); pCtx.arc(ox, oy, 7, 0, Math.PI * 2); pCtx.fill(); pCtx.stroke();
+
+        pCtx.fillStyle = oCol;
+        pCtx.beginPath(); pCtx.arc(ox, oy, 2.5, 0, Math.PI * 2); pCtx.fill();
+
+        pCtx.font = '700 11px "Geist Mono", monospace';
+        pCtx.textAlign = 'left';
+        pCtx.textBaseline = 'middle';
+        pCtx.fillStyle = '#f2f4f0';
+        const lx = ox > W - 76 ? ox - 56 : ox + 12;
+        pCtx.fillText(obj.label, lx, oy);
+        pCtx.restore();
+      });
+    }
+
+    // Public bridge for the AirsoftHQ.net Provisioning Console UI
+    window.TARS_SIM = {
+      getPresets: () => MATCH_PRESETS,
+      getMatch: () => ({ ...st.match, status: st.status, bleedoutRemaining: st.bleedoutRemaining }),
+      deriveCallsign,
+      formatMMSS,
+      onChange: (fn) => { changeListeners.push(fn); },
+      setProvInView: (visible) => {
+        st.provInView = Boolean(visible);
+        syncLoopState();
+        if (visible) draw();
+      },
+      setHeading: (deg) => {
+        st.heading = ((Number(deg) % 360) + 360) % 360;
+        draw();
+        updateReadout();
+      },
+      getHeading: () => st.heading,
+      toggleWounded: () => {
+        if (st.view === 'PROVISIONING') return;
+        st.view = 'RADAR';
+        if (st.status === 'ALIVE') {
+          st.status = 'MEDIC';
+          st.bleedoutRemaining = st.match.bleedoutSec;
+          showToast('HERIDO', `DESANGRE ${formatMMSS(st.bleedoutRemaining)}`, 'medic', 2.4);
+        } else {
+          st.status = 'ALIVE';
+          st.bleedoutRemaining = st.match.bleedoutSec;
+          showToast('CURADO', 'ESTADO ACTIVO', 'accent', 2.0);
+        }
+        draw();
+        notifyListeners();
+      },
+      startProvisioning: (cfg, callbacks = {}) => {
+        const preset = MATCH_PRESETS[cfg.presetId] || MATCH_PRESETS.outdoor;
+        const prepared = {
+          presetId: preset.id,
+          shortMap: preset.shortMap,
+          mapKb: preset.mapKb,
+          nick: cfg.nick || preset.nick,
+          callsign: deriveCallsign(cfg.nick || preset.nick),
+          role: cfg.role || preset.role,
+          bleedoutSec: Math.max(15, Math.min(600, Number(cfg.bleedoutSec) || preset.bleedoutSec)),
+          objectives: (cfg.objectives || preset.objectives).map((o) => ({ ...o }))
+        };
+        st.view = 'PROVISIONING';
+        st.status = 'ALIVE';
+        st.toast = null;
+        st.provision = {
+          startT: st.uiT,
+          progress: 0,
+          phase: 'LOADING',
+          cfg: prepared,
+          onProgress: callbacks.onProgress || null,
+          onDone: callbacks.onDone || null
+        };
+        updateReadout();
+        draw();
+        notifyListeners();
+      },
+      drawFieldPicker
+    };
 
     // --- Interactive Rotary Encoder (mouse wheel + short/long press + side buttons) ---
     let holdTimer = null;
@@ -1493,6 +2101,271 @@
     draw();
     updateReadout();
     requestAnimationFrame(tick);
+  }
+
+  // -------------------------------------------------------------------------
+  // 1B. AirsoftHQ.net Match Provisioning Console (Outdoor vs. CQB + Live Upload)
+  // -------------------------------------------------------------------------
+  const provSection = document.getElementById('provision');
+  const sim = window.TARS_SIM;
+
+  if (provSection && sim) {
+    const presets = sim.getPresets();
+    const presetBtns = Array.from(provSection.querySelectorAll('[data-prov-preset]'));
+    const objBtns = Array.from(provSection.querySelectorAll('[data-prov-obj]'));
+    const nickInput = document.getElementById('prov-nick');
+    const callsignPreview = document.getElementById('prov-callsign-preview');
+    const bleedInput = document.getElementById('prov-bleedout');
+    const bleedVal = document.getElementById('prov-bleedout-val');
+    const pickerCanvas = document.getElementById('prov-map-picker');
+    const jsonLine = document.getElementById('prov-json-line');
+    const sendBtn = document.getElementById('prov-send-btn');
+    const progressFill = document.getElementById('prov-progress-fill');
+    const logEl = document.getElementById('prov-log');
+    const connBadge = document.getElementById('prov-conn-badge');
+    const devMapEl = document.getElementById('prov-device-map');
+    const devCallsignEl = document.getElementById('prov-dev-callsign');
+    const devBleedEl = document.getElementById('prov-dev-bleed');
+    const devObjsEl = document.getElementById('prov-dev-objs');
+    const testMedicBtn = document.getElementById('prov-test-medic');
+    const provRadarCanvas = document.getElementById('prov-radar');
+
+    let activeObjIdx = 0;
+    let isSending = false;
+    let draft = clonePreset('outdoor');
+
+    function clonePreset(id) {
+      const p = presets[id] || presets.outdoor;
+      return {
+        presetId: p.id,
+        nick: p.nick,
+        role: p.role,
+        bleedoutSec: p.bleedoutSec,
+        objectives: p.objectives.map((o) => ({ ...o }))
+      };
+    }
+
+    function setBadge(text, stateClass = '') {
+      if (!connBadge) return;
+      connBadge.textContent = text;
+      connBadge.classList.remove('is-pending', 'is-sending');
+      if (stateClass) connBadge.classList.add(stateClass);
+    }
+
+    function updateDraftUI(markPending = false) {
+      const p = presets[draft.presetId] || presets.outdoor;
+      const cs = sim.deriveCallsign(draft.nick);
+
+      presetBtns.forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.provPreset === draft.presetId));
+      });
+      if (callsignPreview) callsignPreview.textContent = `#01 ${cs}`;
+      if (bleedVal) bleedVal.textContent = `${sim.formatMMSS(draft.bleedoutSec)} (${draft.bleedoutSec} s)`;
+
+      objBtns.forEach((btn, idx) => {
+        const obj = draft.objectives[idx];
+        if (obj) btn.textContent = `Mover ${obj.label}`;
+        btn.setAttribute('aria-pressed', String(idx === activeObjIdx));
+      });
+
+      if (jsonLine) {
+        const o0 = draft.objectives[0];
+        const o1 = draft.objectives[1];
+        jsonLine.textContent =
+          `PROVISION_MATCH · nick:"${draft.nick || p.nick}" (${cs}) · bleedout:${draft.bleedoutSec}s · map:"${p.shortMap}" · ${o0.label}:(${Math.round(o0.x)},${Math.round(o0.y)}) ${o1.label}:(${Math.round(o1.x)},${Math.round(o1.y)})`;
+      }
+
+      sim.drawFieldPicker(pickerCanvas, draft, activeObjIdx);
+
+      if (markPending && !isSending) {
+        setBadge('Cambios sin enviar', 'is-pending');
+        if (progressFill) progressFill.style.width = '0%';
+        if (logEl) logEl.textContent = 'Pulsa "Enviar al dispositivo" para grabar en NVS y cargar el mapa.';
+      }
+    }
+
+    function syncDeviceMeta() {
+      const m = sim.getMatch();
+      if (devMapEl) devMapEl.textContent = m.shortMap;
+      if (devCallsignEl) devCallsignEl.textContent = `${m.callsign} · ${m.role}`;
+      if (devBleedEl) devBleedEl.textContent = `Desangre ${sim.formatMMSS(m.bleedoutSec)}`;
+      if (devObjsEl) devObjsEl.textContent = `${m.objectives.length} objetivos`;
+      if (testMedicBtn) {
+        const isMed = m.status === 'MEDIC';
+        testMedicBtn.setAttribute('aria-pressed', String(isMed));
+        testMedicBtn.textContent = isMed ? 'Confirmar cura' : 'Probar desangre';
+      }
+      sim.drawFieldPicker(pickerCanvas, draft, activeObjIdx);
+    }
+
+    // Preset selection (Bosque Exterior vs. Nave CQB)
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (isSending) return;
+        const id = btn.dataset.provPreset;
+        draft = clonePreset(id);
+        activeObjIdx = 0;
+        if (nickInput) nickInput.value = draft.nick;
+        if (bleedInput) bleedInput.value = String(draft.bleedoutSec);
+        updateDraftUI(true);
+      });
+    });
+
+    // Objective pin tab selection
+    objBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeObjIdx = Number(btn.dataset.provObj) || 0;
+        updateDraftUI(false);
+      });
+    });
+
+    // Nick & bleedout edits
+    if (nickInput) {
+      nickInput.addEventListener('input', () => {
+        draft.nick = nickInput.value.trim().slice(0, 14) || presets[draft.presetId].nick;
+        updateDraftUI(true);
+      });
+    }
+
+    if (bleedInput) {
+      bleedInput.addEventListener('input', () => {
+        draft.bleedoutSec = Number(bleedInput.value);
+        updateDraftUI(true);
+      });
+    }
+
+    // Click / drag directly on the top-down field picker to move objectives
+    if (pickerCanvas) {
+      let draggingObj = false;
+
+      function placeObjectiveFromPointer(e, allowSmartSwitch) {
+        if (isSending) return;
+        const rect = pickerCanvas.getBoundingClientRect();
+        const scaleX = pickerCanvas.width / rect.width;
+        const scaleY = pickerCanvas.height / rect.height;
+        const px = (e.clientX - rect.left) * scaleX;
+        const py = (e.clientY - rect.top) * scaleY;
+
+        const cx = pickerCanvas.width / 2;
+        const cy = pickerCanvas.height / 2;
+        const p = presets[draft.presetId] || presets.outdoor;
+        const pxPerM = (Math.min(pickerCanvas.width, pickerCanvas.height) * 0.45) / p.pickerSpanM;
+
+        // If user clicks directly on the other objective pin, switch active objective to it
+        if (allowSmartSwitch) {
+          for (let i = 0; i < draft.objectives.length; i++) {
+            const ox = cx + draft.objectives[i].x * pxPerM;
+            const oy = cy - draft.objectives[i].y * pxPerM;
+            if (Math.hypot(px - ox, py - oy) <= 18) {
+              activeObjIdx = i;
+              break;
+            }
+          }
+        }
+
+        const maxX = p.mapType === 'CQB' ? 30 : p.pickerSpanM * 0.85;
+        const maxY = p.mapType === 'CQB' ? 26 : p.pickerSpanM * 0.85;
+        const wx = Math.max(-maxX, Math.min(maxX, (px - cx) / pxPerM));
+        const wy = Math.max(-maxY, Math.min(maxY, (cy - py) / pxPerM));
+
+        draft.objectives[activeObjIdx].x = Math.round(wx);
+        draft.objectives[activeObjIdx].y = Math.round(wy);
+        updateDraftUI(true);
+      }
+
+      pickerCanvas.addEventListener('pointerdown', (e) => {
+        draggingObj = true;
+        pickerCanvas.setPointerCapture(e.pointerId);
+        placeObjectiveFromPointer(e, true);
+      });
+      pickerCanvas.addEventListener('pointermove', (e) => {
+        if (!draggingObj) return;
+        placeObjectiveFromPointer(e, false);
+      });
+      const endObjDrag = () => { draggingObj = false; };
+      pickerCanvas.addEventListener('pointerup', endObjDrag);
+      pickerCanvas.addEventListener('pointercancel', endObjDrag);
+    }
+
+    // Send to device -> triggers realistic USB-C / NVS / Map upload animation on TARS radar
+    if (sendBtn) {
+      sendBtn.addEventListener('click', () => {
+        if (isSending) return;
+        isSending = true;
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Transfiriendo…';
+        setBadge('USB-C · Transfiriendo', 'is-sending');
+
+        const p = presets[draft.presetId] || presets.outdoor;
+        sim.startProvisioning(draft, {
+          onProgress: (prog, phase) => {
+            const pct = Math.round(prog * 100);
+            if (progressFill) progressFill.style.width = `${pct}%`;
+            if (logEl) {
+              if (phase === 'DONE') {
+                logEl.textContent = `Partida "${p.shortMap}" grabada en NVS y activa en el visor.`;
+              } else if (pct < 22) {
+                logEl.textContent = 'Abriendo puerto USB-C CDC (115200 baudios)…';
+              } else if (pct < 55) {
+                logEl.textContent = `Escribiendo NVS: ${sim.deriveCallsign(draft.nick)}, desangre ${sim.formatMMSS(draft.bleedoutSec)} y objetivos…`;
+              } else {
+                const kb = Math.round(p.mapKb * Math.min(1, (pct - 55) / 42));
+                logEl.textContent = `Cargando teselas de ${p.shortMap} (${kb}/${p.mapKb} KB)…`;
+              }
+            }
+          },
+          onDone: () => {
+            isSending = false;
+            sendBtn.disabled = false;
+            sendBtn.textContent = 'Enviar al dispositivo';
+            setBadge('USB-C · Sincronizado');
+            syncDeviceMeta();
+          }
+        });
+      });
+    }
+
+    // Test bleedout button directly on the connected visor preview
+    if (testMedicBtn) {
+      testMedicBtn.addEventListener('click', () => {
+        sim.toggleWounded();
+        syncDeviceMeta();
+      });
+    }
+
+    // Drag directly on the connected circular visor preview to rotate compass heading
+    if (provRadarCanvas) {
+      let dragHdg = false;
+      let startX = 0;
+      let startHdg = 0;
+      provRadarCanvas.addEventListener('pointerdown', (e) => {
+        dragHdg = true;
+        startX = e.clientX;
+        startHdg = sim.getHeading();
+        provRadarCanvas.setPointerCapture(e.pointerId);
+      });
+      provRadarCanvas.addEventListener('pointermove', (e) => {
+        if (!dragHdg) return;
+        sim.setHeading(startHdg + (e.clientX - startX) * 0.6);
+      });
+      const endHdg = () => { dragHdg = false; };
+      provRadarCanvas.addEventListener('pointerup', endHdg);
+      provRadarCanvas.addEventListener('pointercancel', endHdg);
+    }
+
+    // Pause/resume mirroring based on viewport visibility
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(
+        ([entry]) => { sim.setProvInView(entry.isIntersecting); },
+        { rootMargin: '120px' }
+      ).observe(provSection);
+    } else {
+      sim.setProvInView(true);
+    }
+
+    sim.onChange(syncDeviceMeta);
+    updateDraftUI(false);
+    syncDeviceMeta();
   }
 
   // -------------------------------------------------------------------------
