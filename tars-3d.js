@@ -39,15 +39,15 @@
   const POLYMER_FINISHES = {
     black: {
       name: 'Negro táctico',
-      body: 0x202225,
-      bezel: 0x1a1c1f,
-      knob: 0x1e2023,
-      mount: 0x1b1d20,
+      body: 0x0b0c0e,
+      bezel: 0x08090b,
+      knob: 0x0d0e10,
+      mount: 0x090a0c,
       accent: 0xe66a1c,
-      rearBase: '#222428',
+      rearBase: '#101215',
       rearRim: '#e06d1b',
       rearText: '#e6e8ea',
-      rearSub: '#9aa0a6'
+      rearSub: '#adb4bc'
     },
     coyote: {
       name: 'Coyote Tan',
@@ -118,7 +118,7 @@
   renderer.setSize(container.clientWidth || 640, container.clientHeight || 480);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 0.96;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.className = 'tars-3d__canvas';
@@ -129,10 +129,11 @@
 
   const scene = new THREE.Scene();
 
-  // Subtle studio environment reflection (softbox highlights on matte polymer & Lexan)
+  // Subtle studio environment reflection (controlled intensity so matte black stays deep black)
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.045).texture;
   scene.environment = envTex;
+  scene.environmentIntensity = 0.52;
   pmrem.dispose();
 
   // Camera
@@ -143,11 +144,11 @@
     30
   );
 
-  // Studio Lights (calibrated to match the warm dark Kiln aesthetic)
-  const hemiLight = new THREE.HemisphereLight(0xf6efe6, 0x1e1a18, 0.72);
+  // Studio Lights (calibrated to preserve deep matte black polymer while keeping bevel highlights)
+  const hemiLight = new THREE.HemisphereLight(0xf2e8dc, 0x100d0b, 0.36);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfff4e4, 2.35);
+  const keyLight = new THREE.DirectionalLight(0xfff2e0, 2.05);
   keyLight.position.set(-1.7, 2.4, 2.5);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
@@ -161,11 +162,11 @@
   keyLight.shadow.normalBias = 0.015;
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xdbe8ff, 1.25);
+  const rimLight = new THREE.DirectionalLight(0xdbe8ff, 1.15);
   rimLight.position.set(2.2, 1.4, -2.1);
   scene.add(rimLight);
 
-  const warmAccentRim = new THREE.DirectionalLight(0xffb473, 0.65);
+  const warmAccentRim = new THREE.DirectionalLight(0xffb473, 0.55);
   warmAccentRim.position.set(-2.4, -0.4, -1.6);
   scene.add(warmAccentRim);
 
@@ -299,51 +300,51 @@
     roughnessMapUnit: polymerRoughUnit
   } = createMattePolymerTextures();
 
-  // Primary matte polymer materials (color-swappable)
+  // Primary matte polymer materials (color-swappable; low clearcoat & envMap so black stays truly dark)
   const matPolymerBody = new THREE.MeshPhysicalMaterial({
     color: POLYMER_FINISHES.black.body,
-    roughness: 0.96,
+    roughness: 0.95,
     roughnessMap: polymerRough,
-    metalness: 0.04,
+    metalness: 0.03,
     bumpMap: polymerBump,
     bumpScale: 0.0022,
-    clearcoat: 0.06,
-    clearcoatRoughness: 0.72,
-    envMapIntensity: 0.78
+    clearcoat: 0.02,
+    clearcoatRoughness: 0.88,
+    envMapIntensity: 0.45
   });
 
   const matPolymerBezel = new THREE.MeshPhysicalMaterial({
     color: POLYMER_FINISHES.black.bezel,
     roughness: 0.94,
     roughnessMap: polymerRough,
-    metalness: 0.05,
+    metalness: 0.04,
     bumpMap: polymerBump,
     bumpScale: 0.002,
-    clearcoat: 0.08,
-    clearcoatRoughness: 0.68,
-    envMapIntensity: 0.82
+    clearcoat: 0.03,
+    clearcoatRoughness: 0.85,
+    envMapIntensity: 0.48
   });
 
   const matPolymerKnob = new THREE.MeshPhysicalMaterial({
     color: POLYMER_FINISHES.black.knob,
     roughness: 0.88,
     roughnessMap: polymerRoughUnit,
-    metalness: 0.08,
+    metalness: 0.06,
     bumpMap: polymerBumpUnit,
     bumpScale: 0.0024,
-    clearcoat: 0.08,
-    clearcoatRoughness: 0.6,
-    envMapIntensity: 0.85
+    clearcoat: 0.04,
+    clearcoatRoughness: 0.78,
+    envMapIntensity: 0.52
   });
 
   const matPolymerMount = new THREE.MeshPhysicalMaterial({
     color: POLYMER_FINISHES.black.mount,
     roughness: 0.95,
     roughnessMap: polymerRough,
-    metalness: 0.05,
+    metalness: 0.04,
     bumpMap: polymerBump,
     bumpScale: 0.0022,
-    envMapIntensity: 0.75
+    envMapIntensity: 0.45
   });
 
   const matAccent = new THREE.MeshStandardMaterial({
@@ -394,23 +395,23 @@
     metalness: 0.04
   });
 
-  // Ballistic 3 mm Lexan polycarbonate optical glass (crystal-clear specular reflection)
+  // Ballistic 3 mm Lexan polycarbonate optical glass (subtle realistic reflection without washing out screen)
   const matLexan = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     transparent: true,
-    opacity: 0.13,
+    opacity: 0.08,
     roughness: 0.04,
     metalness: 0.0,
     ior: 1.58,
-    reflectivity: 0.96,
+    reflectivity: 0.92,
     clearcoat: 1.0,
-    clearcoatRoughness: 0.03,
-    envMapIntensity: 1.85,
+    clearcoatRoughness: 0.04,
+    envMapIntensity: 1.15,
     depthWrite: false
   });
 
   // -------------------------------------------------------------------------
-  // 3. Live Screen Texture (#tars-radar) + Clean Animated Fallback + Top OLED
+  // 3. Live Screen Texture (#tars-radar) + Harmonized Fallback + Top OLED
   // -------------------------------------------------------------------------
   const heroRadarCanvas = document.getElementById('tars-radar');
   let screenTexture = null;
@@ -424,150 +425,269 @@
     c.height = 512;
     const ctx = c.getContext('2d');
 
-    // Deep woodland tactical satellite base (untainted procedural terrain for file://)
-    const base = ctx.createRadialGradient(256, 256, 24, 256, 256, 260);
-    base.addColorStop(0, '#182b1d');
-    base.addColorStop(0.55, '#112016');
-    base.addColorStop(1, '#08100b');
-    ctx.fillStyle = base;
+    // Deep muted woodland satellite palette matching galicia_sat_map.jpg graded at brightness(0.48)
+    ctx.fillStyle = '#0c130d';
     ctx.fillRect(0, 0, 512, 512);
 
-    // Organic woodland canopy patches
-    const patches = [
-      [150, 140, 88, '#1f3624'],
-      [340, 170, 96, '#1b3120'],
-      [210, 340, 108, '#1a2f1f'],
-      [370, 350, 82, '#223a27'],
-      [120, 290, 68, '#15271a'],
-      [280, 95, 64, '#243e29']
+    // Deterministic PRNG for realistic aerial forest canopy & clearings
+    let seed = 0x47414c31;
+    const rand = () => {
+      seed |= 0;
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+
+    // Broad terrain zones (dark pine groves + earthy dry clearings)
+    const zones = [
+      [115, 130, 125, 'rgba(30, 42, 27, 0.78)'],
+      [355, 145, 138, 'rgba(26, 38, 25, 0.76)'],
+      [190, 355, 145, 'rgba(24, 35, 22, 0.78)'],
+      [390, 360, 120, 'rgba(33, 44, 29, 0.72)'],
+      [255, 235, 92,  'rgba(46, 48, 34, 0.50)'],
+      [120, 320, 74,  'rgba(44, 42, 30, 0.45)'],
+      [340, 265, 68,  'rgba(38, 43, 30, 0.52)']
     ];
-    for (const [px, py, pr, col] of patches) {
-      const g = ctx.createRadialGradient(px, py, 6, px, py, pr);
+    for (const [zx, zy, zr, col] of zones) {
+      const g = ctx.createRadialGradient(zx, zy, 8, zx, zy, zr);
       g.addColorStop(0, col);
-      g.addColorStop(1, 'rgba(15, 28, 19, 0)');
+      g.addColorStop(1, 'rgba(12, 19, 13, 0)');
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(px, py, pr, 0, Math.PI * 2);
+      ctx.arc(zx, zy, zr, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Dirt forest trails
-    ctx.strokeStyle = 'rgba(148, 166, 128, 0.24)';
-    ctx.lineWidth = 8;
+    // Fine satellite tree-crown canopy texture (hundreds of varied olive/dark-moss crowns)
+    for (let i = 0; i < 680; i++) {
+      const tx = rand() * 512;
+      const ty = rand() * 512;
+      const tr = 2.5 + rand() * 8.5;
+      const lum = rand();
+      ctx.fillStyle =
+        lum < 0.38 ? 'rgba(12, 18, 12, 0.55)' :
+        lum < 0.74 ? 'rgba(28, 39, 25, 0.44)' :
+        lum < 0.92 ? 'rgba(42, 51, 33, 0.36)' :
+                     'rgba(58, 56, 40, 0.30)';
+      ctx.beginPath();
+      ctx.arc(tx, ty, tr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Natural forest dirt track & narrow path (muted ochre-grey matching Galicia orthophoto)
+    ctx.strokeStyle = 'rgba(84, 78, 60, 0.42)';
+    ctx.lineWidth = 7;
     ctx.lineCap = 'round';
     ctx.beginPath();
-    ctx.moveTo(40, 370);
-    ctx.bezierCurveTo(160, 310, 240, 210, 440, 120);
+    ctx.moveTo(28, 392);
+    ctx.bezierCurveTo(148, 322, 238, 226, 462, 112);
     ctx.stroke();
 
-    ctx.lineWidth = 5;
+    ctx.strokeStyle = 'rgba(104, 96, 74, 0.24)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(78, 74, 58, 0.34)';
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(215, 258);
-    ctx.quadraticCurveTo(295, 315, 390, 450);
+    ctx.moveTo(212, 260);
+    ctx.quadraticCurveTo(298, 318, 396, 466);
     ctx.stroke();
 
-    // Topographic contour lines
-    ctx.strokeStyle = 'rgba(92, 224, 134, 0.13)';
-    ctx.lineWidth = 1.5;
-    for (const r of [74, 126, 182, 238]) {
-      ctx.beginPath();
-      ctx.ellipse(278, 228, r * 1.08, r * 0.84, -0.35, 0, Math.PI * 2);
-      ctx.stroke();
-    }
+    // Subtle stone parcel walls
+    ctx.strokeStyle = 'rgba(110, 112, 98, 0.16)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(64, 188); ctx.lineTo(194, 152); ctx.lineTo(234, 240);
+    ctx.moveTo(318, 92); ctx.lineTo(366, 206);
+    ctx.stroke();
+
+    // Subtle dark vignette at rim
+    const vig = ctx.createRadialGradient(256, 256, 150, 256, 256, 260);
+    vig.addColorStop(0, 'rgba(8, 14, 10, 0)');
+    vig.addColorStop(1, 'rgba(6, 10, 8, 0.42)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, 512, 512);
     return c;
   }
 
   function drawFallbackRadarFrame(ctx, elapsed = 0) {
-    const cx = 256;
-    const cy = 256;
-    ctx.clearRect(0, 0, 512, 512);
-    ctx.drawImage(fallbackTerrainCanvas, 0, 0);
+    const sim = window.TARS_SIM;
+    const snap = sim && typeof sim.getRenderSnapshot === 'function' ? sim.getRenderSnapshot() : null;
+    const p = (snap && snap.pal) || {
+      bg: '#080e0a', ringOuter: '#294c34', contour: 'rgba(96,216,132,0.14)',
+      fov: 'rgba(92,226,134,0.10)', accent: '#4de07d', ally: '#54bed8',
+      tl: '#eab955', medic: '#5ce1ff', bomb: '#f05438', dead: '#7e8684',
+      text: '#f2f4f0', north: '#f06914'
+    };
+    const hdg = snap ? snap.heading : 34;
+    const hdgRad = (hdg * Math.PI) / 180;
+    const zoom = snap ? snap.zoomM : 100;
+    const R = 114;
+    const pxPerM = R / zoom;
+    const callsign = snap ? snap.callsign : 'VIP';
+    const role = snap ? snap.role : 'TL';
+    const battery = snap ? snap.battery : 88;
+    const mapType = snap ? snap.mapType : 'OUTDOOR';
+
+    const worldTo240 = (wx, wy) => {
+      const c = Math.cos(hdgRad), s = Math.sin(hdgRad);
+      return [120 + (wx * c - wy * s) * pxPerM, 120 - (wx * s + wy * c) * pxPerM];
+    };
 
     ctx.save();
-    // Range rings
-    ctx.strokeStyle = 'rgba(77, 224, 125, 0.34)';
-    ctx.lineWidth = 2;
-    for (const r of [64, 128, 192, 240]) {
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    // Crosshair
-    ctx.strokeStyle = 'rgba(77, 224, 125, 0.2)';
-    ctx.beginPath();
-    ctx.moveTo(cx, 16);
-    ctx.lineTo(cx, 496);
-    ctx.moveTo(16, cy);
-    ctx.lineTo(496, cy);
-    ctx.stroke();
+    ctx.clearRect(0, 0, 512, 512);
+    // Render in exact 240x240 logical space scaled cleanly into 512x512
+    const k = 512 / 240;
+    ctx.scale(k, k);
 
-    // FOV wedge
-    const fovGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 236);
-    fovGrad.addColorStop(0, 'rgba(77, 224, 125, 0.26)');
-    fovGrad.addColorStop(1, 'rgba(77, 224, 125, 0.02)');
-    ctx.fillStyle = fovGrad;
     ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, 236, -Math.PI / 2 - 0.44, -Math.PI / 2 + 0.44);
+    ctx.arc(120, 120, 120, 0, Math.PI * 2);
+    ctx.clip();
+
+    ctx.fillStyle = p.bg;
+    ctx.fillRect(0, 0, 240, 240);
+
+    // 1. Harmonized background map (rotated by live heading, matching simulator darkness)
+    if (mapType === 'CQB' && sim && typeof sim.drawCqbOnContext === 'function') {
+      sim.drawCqbOnContext(ctx, 120, 120, pxPerM, hdgRad, p, 'COLOR', true);
+    } else {
+      ctx.save();
+      ctx.translate(120, 120);
+      ctx.rotate(-hdgRad);
+      const mapSpan = Math.max(240, 320 * (100 / zoom));
+      ctx.drawImage(fallbackTerrainCanvas, -mapSpan / 2, -mapSpan / 2, mapSpan, mapSpan);
+      ctx.restore();
+
+      // Subtle topographic contour relief lines matching simulator
+      ctx.strokeStyle = p.contour;
+      ctx.lineWidth = 0.7;
+      const woods = [
+        { x: -72, y: 62, r: 58 }, { x: 88, y: 54, r: 66 },
+        { x: -108, y: -68, r: 72 }, { x: 64, y: -112, r: 62 }
+      ];
+      for (const w of woods) {
+        const [sx, sy] = worldTo240(w.x, w.y);
+        const sr = w.r * pxPerM;
+        ctx.beginPath(); ctx.arc(sx, sy, sr * 0.82, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(sx, sy, sr * 0.48, 0, Math.PI * 2); ctx.stroke();
+      }
+    }
+
+    // 2. Subtle -45..+45 FOV cone (identical to simulator)
+    ctx.fillStyle = p.fov;
+    ctx.beginPath();
+    ctx.moveTo(120, 120);
+    ctx.arc(120, 120, R, -Math.PI * 0.75, -Math.PI * 0.25);
     ctx.closePath();
     ctx.fill();
 
-    // Subtle UAV sweep line
-    const sweepA = ((elapsed * 0.55) % (Math.PI * 2)) - Math.PI / 2;
-    ctx.strokeStyle = 'rgba(77, 224, 125, 0.48)';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + Math.cos(sweepA) * 238, cy + Math.sin(sweepA) * 238);
-    ctx.stroke();
+    // 3. Three concentric distance rings (exact simulator color & thickness)
+    ctx.strokeStyle = p.ringOuter;
+    ctx.lineWidth = 1;
+    [0.33, 0.66, 0.99].forEach((f) => {
+      ctx.beginPath(); ctx.arc(120, 120, R * f, 0, Math.PI * 2); ctx.stroke();
+    });
 
-    // Pulsing contact ping zone
-    const pingPulse = 1 + 0.18 * Math.sin(elapsed * 3.8);
-    ctx.strokeStyle = 'rgba(240, 84, 56, 0.72)';
-    ctx.fillStyle = 'rgba(240, 84, 56, 0.16)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(cx + 82, cy - 92, 22 * pingPulse, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // North marker
-    ctx.fillStyle = '#f06914';
-    ctx.font = '700 22px "Geist Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('N', cx - 64, 56);
-
-    // Squad blips
-    const blips = [
-      { x: cx - 58, y: cy - 86, color: '#eab955', label: 'VIP' },
-      { x: cx + 74, y: cy - 34, color: '#4de07d', label: 'KAI' },
-      { x: cx + 44, y: cy + 88, color: '#5ce1ff', label: 'DOC' },
-      { x: cx - 96, y: cy + 32, color: '#54bed8', label: 'REX' }
+    // 4. Objectives (synchronized with simulator)
+    const objectives = (snap && snap.objectives) || [
+      { label: 'OBJ-A', kind: 'flag', x: 52, y: 42, triggerM: 180 },
+      { label: 'EXTR', kind: 'extract', x: -58, y: -28, triggerM: 180 }
     ];
-    for (const b of blips) {
-      ctx.fillStyle = b.color;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, 9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#f2f4f0';
-      ctx.font = '600 17px "Geist Mono", monospace';
-      ctx.fillText(b.label, b.x, b.y - 15);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    for (const obj of objectives) {
+      if (Math.hypot(obj.x, obj.y) > obj.triggerM) continue;
+      let [ox, oy] = worldTo240(obj.x, obj.y);
+      const dx = ox - 120, dy = oy - 120, dp = Math.hypot(dx, dy);
+      if (dp > R - 10) {
+        ox = 120 + (dx / dp) * (R - 10);
+        oy = 120 + (dy / dp) * (R - 10);
+      }
+      const oCol = obj.kind === 'bomb' ? p.bomb : (obj.kind === 'extract' ? p.medic : p.tl);
+      ctx.strokeStyle = oCol;
+      ctx.fillStyle = oCol;
+      ctx.lineWidth = 1.5;
+      if (obj.kind === 'flag' || obj.kind === 'bomb') {
+        ctx.beginPath();
+        ctx.moveTo(ox, oy - 5.2); ctx.lineTo(ox + 5.2, oy);
+        ctx.lineTo(ox, oy + 5.2); ctx.lineTo(ox - 5.2, oy);
+        ctx.closePath(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(ox, oy, 1.8, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.strokeRect(ox - 4.2, oy - 4.2, 8.4, 8.4);
+        ctx.fillRect(ox - 1.4, oy - 1.4, 2.8, 2.8);
+      }
+      ctx.font = '700 8px "Geist Mono", monospace';
+      const labelX = ox > 165 ? ox - 38 : ox + 7;
+      ctx.fillText(obj.label, labelX, oy + 0.5);
     }
 
-    // Center player chevron
-    ctx.fillStyle = '#f2f4f0';
+    // 5. Squadmates (exact simulator icons & colors)
+    const squadList = (snap && snap.squadPositions) || [
+      { id: 'DOC', role: 'MED', wx: -28 + Math.cos(elapsed * 0.28 + 1.4) * 5, wy: 36 + Math.sin(elapsed * 0.22 + 1.4) * 6, sameSquad: true, status: 'ALIVE' },
+      { id: 'GHO', role: 'RIF', wx: 48 + Math.cos(elapsed * 0.34 + 0.4) * 6, wy: -14 + Math.sin(elapsed * 0.27 + 0.4) * 5, sameSquad: true, status: 'ALIVE' },
+      { id: 'KAI', role: 'RIF', wx: -54 + Math.cos(elapsed * 0.24 + 3.1) * 5, wy: 12 + Math.sin(elapsed * 0.19 + 3.1) * 4, sameSquad: false, status: 'ALIVE' },
+      { id: 'REX', role: 'RIF', wx: 20, wy: -56, sameSquad: true, status: 'ELIMINATED' }
+    ];
+    ctx.font = '600 8px "Geist Mono", monospace';
+    for (const m of squadList) {
+      const [sx, sy] = worldTo240(m.wx, m.wy);
+      let col = m.sameSquad ? p.accent : p.ally;
+      if (m.status === 'ELIMINATED') col = p.dead;
+      else if (m.role === 'MED') col = p.medic;
+      ctx.fillStyle = col;
+      if (m.role === 'MED') {
+        ctx.fillRect(sx - 1.3, sy - 4, 2.6, 8);
+        ctx.fillRect(sx - 4, sy - 1.3, 8, 2.6);
+      } else {
+        ctx.beginPath(); ctx.arc(sx, sy, 3.4, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = m.status === 'ELIMINATED' ? p.dead : p.text;
+      ctx.fillText(m.id, sx + 6, sy + 2.5);
+    }
+
+    // 6. Rotating orange North pill (exact simulator match)
+    const nAng = -hdgRad - Math.PI / 2;
+    const nx = 120 + Math.cos(nAng) * 107;
+    const ny = 120 + Math.sin(nAng) * 107;
+    ctx.fillStyle = p.north;
+    ctx.beginPath(); ctx.arc(nx, ny, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0d0f12';
+    ctx.font = '700 8px "Geist", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('N', nx, ny + 0.5);
+
+    // 7. Center player chevron
+    ctx.fillStyle = p.text;
     ctx.beginPath();
-    ctx.moveTo(cx, cy - 14);
-    ctx.lineTo(cx + 10, cy + 10);
-    ctx.lineTo(cx, cy + 4);
-    ctx.lineTo(cx - 10, cy + 10);
+    ctx.moveTo(120, 113); ctx.lineTo(125, 125); ctx.lineTo(120, 122); ctx.lineTo(115, 125);
     ctx.closePath();
     ctx.fill();
 
-    // HUD footer
-    ctx.fillStyle = '#4de07d';
-    ctx.font = '600 18px "Geist Mono", monospace';
-    ctx.fillText('HDG 034°   100m', cx, 464);
+    // 8. Bottom player HUD capsule (exact simulator match)
+    if (!snap || snap.showHud) {
+      ctx.beginPath();
+      ctx.moveTo(63, 198);
+      ctx.arcTo(186, 198, 186, 216, 9);
+      ctx.arcTo(186, 216, 54, 216, 9);
+      ctx.arcTo(54, 216, 54, 198, 9);
+      ctx.arcTo(54, 198, 186, 198, 9);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(10, 14, 12, 0.86)';
+      ctx.fill();
+      ctx.strokeStyle = p.ringOuter;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = p.text;
+      ctx.font = '600 8px "Geist Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`#01 ${callsign} ${role}  ${zoom}m  ${battery}%`, 120, 207.5);
+    }
+
     ctx.restore();
   }
 
@@ -600,13 +720,15 @@
     screenTexture = createFallbackScreenTexture();
   }
 
+  // Emissive-driven IPS panel with dark off-state black level (prevents studio light from washing out blacks)
   const matScreen = new THREE.MeshStandardMaterial({
-    map: screenTexture,
+    color: 0x050706,
     emissive: 0xffffff,
     emissiveMap: screenTexture,
-    emissiveIntensity: 0.92,
-    roughness: 0.16,
-    metalness: 0.05
+    emissiveIntensity: 0.85,
+    roughness: 0.22,
+    metalness: 0.04,
+    envMapIntensity: 0.22
   });
 
   // Top OLED mini-display texture (13 x 22 mm portrait monochrome OLED)
@@ -847,12 +969,12 @@
     map: rearDiffTex,
     bumpMap: rearBumpTex,
     bumpScale: 0.012,
-    roughness: 0.88,
+    roughness: 0.9,
     roughnessMap: polymerRoughUnit,
-    metalness: 0.05,
-    clearcoat: 0.05,
-    clearcoatRoughness: 0.72,
-    envMapIntensity: 0.8
+    metalness: 0.04,
+    clearcoat: 0.02,
+    clearcoatRoughness: 0.85,
+    envMapIntensity: 0.48
   });
 
   // -------------------------------------------------------------------------
@@ -1228,8 +1350,8 @@
     addM3Screw(CX, 3.0, -floorT - 2.55, 'z', -1);
   }
 
-  // Subtle ambient screen spill light inside the solar hood
-  const screenSpillLight = new THREE.PointLight(0x4de07d, 0.16, 0.38, 2);
+  // Very subtle ambient screen spill light inside the solar hood (avoids green wash on bezel/screen)
+  const screenSpillLight = new THREE.PointLight(0x4de07d, 0.045, 0.32, 2);
   screenSpillLight.position.set(CX, -11.0, gcGlassCz);
   cadGroup.add(screenSpillLight);
 
@@ -1845,10 +1967,17 @@
       visorPivot.position.y = Math.sin(elapsed * 1.15) * 0.014;
     }
 
-    // Sync live hero radar canvas (or animated fallback radar on file://) at ~20 fps
+    // Sync live hero radar canvas (or harmonized fallback radar on file://) at ~20 fps
     if (screenTexture) {
       screenUpdateFrame++;
       if (screenUpdateFrame % 3 === 0) {
+        const sim = window.TARS_SIM;
+        if (sim && typeof sim.getRenderSnapshot === 'function') {
+          const snap = sim.getRenderSnapshot();
+          if (snap && snap.pal && snap.pal.accent) {
+            screenSpillLight.color.set(snap.pal.accent);
+          }
+        }
         if (!usingLiveHeroCanvas && fallbackScreenCtx) {
           drawFallbackRadarFrame(fallbackScreenCtx, clock.elapsedTime);
         }

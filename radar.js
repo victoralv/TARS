@@ -178,14 +178,14 @@
         healsMax: 2,
         mapKb: 412,
         objectives: [
-          { id: 'OBJ-A', label: 'OBJ-A', kind: 'flag',    x: 42,  y: 66,  triggerM: 180 },
-          { id: 'OBJ-B', label: 'EXTR',  kind: 'extract', x: -54, y: -48, triggerM: 180 }
+          { id: 'OBJ-A', label: 'OBJ-A', kind: 'flag',    x: 52,  y: 42,  triggerM: 180 },
+          { id: 'OBJ-B', label: 'EXTR',  kind: 'extract', x: -58, y: -28, triggerM: 180 }
         ],
         squad: [
-          { id: 'DOC', role: 'MED', bx: -32, by: 28,  rx: 5, ry: 7, spd: 0.28, ph: 1.4, sameSquad: true,  status: 'ALIVE' },
-          { id: 'GHO', role: 'RIF', bx: 44,  by: 36,  rx: 8, ry: 6, spd: 0.34, ph: 0.4, sameSquad: true,  status: 'ALIVE' },
-          { id: 'KAI', role: 'RIF', bx: -56, by: -38, rx: 7, ry: 5, spd: 0.24, ph: 3.1, sameSquad: false, status: 'ALIVE' },
-          { id: 'REX', role: 'RIF', bx: 24,  by: -54, rx: 2, ry: 2, spd: 0.12, ph: 2.2, sameSquad: true,  status: 'ELIMINATED' }
+          { id: 'DOC', role: 'MED', bx: -28, by: 36,  rx: 5, ry: 6, spd: 0.28, ph: 1.4, sameSquad: true,  status: 'ALIVE' },
+          { id: 'GHO', role: 'RIF', bx: 48,  by: -14, rx: 6, ry: 5, spd: 0.34, ph: 0.4, sameSquad: true,  status: 'ALIVE' },
+          { id: 'KAI', role: 'RIF', bx: -54, by: 12,  rx: 5, ry: 4, spd: 0.24, ph: 3.1, sameSquad: false, status: 'ALIVE' },
+          { id: 'REX', role: 'RIF', bx: 20,  by: -56, rx: 2, ry: 2, spd: 0.12, ph: 2.2, sameSquad: true,  status: 'ELIMINATED' }
         ]
       },
       cqb: {
@@ -202,14 +202,14 @@
         healsMax: 1,
         mapKb: 268,
         objectives: [
-          { id: 'OBJ-A', label: 'BOMB-A', kind: 'bomb',    x: -22, y: 12,  triggerM: 90 },
-          { id: 'OBJ-B', label: 'OBJ-B',  kind: 'extract', x: 22,  y: 18,  triggerM: 90 }
+          { id: 'OBJ-A', label: 'BOMB-A', kind: 'bomb',    x: -24, y: 12,  triggerM: 90 },
+          { id: 'OBJ-B', label: 'OBJ-B',  kind: 'extract', x: 23,  y: 22,  triggerM: 90 }
         ],
         squad: [
-          { id: 'DOC', role: 'MED', bx: -9,  by: -18, rx: 2.5, ry: 2.0, spd: 0.42, ph: 1.1, sameSquad: true,  status: 'ALIVE' },
-          { id: 'BRK', role: 'RIF', bx: -19, by: -4,  rx: 2.2, ry: 3.2, spd: 0.50, ph: 0.5, sameSquad: true,  status: 'ALIVE' },
-          { id: 'KAI', role: 'RIF', bx: 18,  by: -12, rx: 3.0, ry: 2.2, spd: 0.46, ph: 2.6, sameSquad: true,  status: 'ALIVE' },
-          { id: 'VEX', role: 'RIF', bx: 8,   by: 16,  rx: 2.4, ry: 1.8, spd: 0.36, ph: 3.9, sameSquad: false, status: 'ALIVE' }
+          { id: 'DOC', role: 'MED', bx: -10, by: -17, rx: 2.2, ry: 1.8, spd: 0.42, ph: 1.1, sameSquad: true,  status: 'ALIVE' },
+          { id: 'BRK', role: 'RIF', bx: -22, by: -9,  rx: 2.0, ry: 2.6, spd: 0.50, ph: 0.5, sameSquad: true,  status: 'ALIVE' },
+          { id: 'KAI', role: 'RIF', bx: 19,  by: -11, rx: 2.6, ry: 2.0, spd: 0.46, ph: 2.6, sameSquad: true,  status: 'ALIVE' },
+          { id: 'VEX', role: 'RIF', bx: 8,   by: 18,  rx: 2.2, ry: 1.6, spd: 0.36, ph: 3.9, sameSquad: false, status: 'ALIVE' }
         ]
       }
     };
@@ -299,8 +299,7 @@
       { x: -29, y:   4, w: 9, h: 3.2, ang: 0 },
       { x: -29, y:  -6, w: 9, h: 3.2, ang: 0 },
       { x: -26, y: -22, w: 7, h: 4.0, ang: 0 },
-      // Central killhouse arena barricades & center pillar (PATIO)
-      { x:  -2, y:  -2, w: 4, h: 4.0, ang: 0 },
+      // Central killhouse arena barricades (center kept open around player origin [0,0])
       { x:  -9, y:   7, w: 5.5, h: 1.6, ang: 0.45 },
       { x:   4, y:   8, w: 5.5, h: 1.6, ang: -0.45 },
       { x:  -9, y:  -8, w: 5.5, h: 1.6, ang: -0.35 },
@@ -317,10 +316,10 @@
 
     const CQB_ROOMS = [
       { label: 'ALMACEN', x: -24, y:  24 },
-      { label: 'OFICINA', x:  23, y:  18 },
-      { label: 'PATIO',   x:  -1, y:   2 },
-      { label: 'CARGA',   x:  24, y: -15 },
-      { label: 'LOBBY',   x:   0, y: -21 }
+      { label: 'OFICINA', x:  23, y:  10 },
+      { label: 'PATIO',   x:   0, y:  11 },
+      { label: 'CARGA',   x:  24, y: -24 },
+      { label: 'LOBBY',   x:   0, y: -25 }
     ];
 
     function drawCqbFloorplan(tCtx, cx, cy, pxPerM, hdgRad, p, mapMode, showLabels = true) {
@@ -389,7 +388,7 @@
       if (showLabels && pxPerM >= 1.45) {
         tCtx.save();
         tCtx.font = '600 6.5px "Geist Mono", monospace';
-        tCtx.fillStyle = 'rgba(226, 236, 230, 0.42)';
+        tCtx.fillStyle = 'rgba(226, 236, 230, 0.56)';
         tCtx.textAlign = 'center';
         tCtx.textBaseline = 'middle';
         for (const rm of CQB_ROOMS) {
@@ -815,8 +814,46 @@
         ctx.beginPath(); ctx.arc(120, 120, R * f, 0, Math.PI * 2); ctx.stroke();
       });
 
+      // Reserve occupied zones so icon labels never collide with center chevron, HUD capsules, or each other
+      const occupiedBoxes = [
+        { x0: 109, y0: 109, x1: 131, y1: 131 } // Center player chevron
+      ];
+      if (st.showHud) {
+        occupiedBoxes.push({ x0: 52, y0: 196, x1: 188, y1: 218 });
+      }
+      if ((st.toast && st.uiT < st.toast.untilT) || st.status === 'MEDIC') {
+        occupiedBoxes.push({ x0: 52, y0: 20, x1: 188, y1: 55 });
+      }
+
+      const boxesOverlap = (a, b) =>
+        a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+
+      const placeLabel = (anchorX, anchorY, text, preferGap = 7) => {
+        const w = Math.max(16, text.length * 5.1);
+        const h = 9;
+        const candidates = [
+          { x: anchorX + preferGap, y: anchorY, align: 'left' },
+          { x: anchorX - preferGap, y: anchorY, align: 'right' },
+          { x: anchorX, y: anchorY - 10, align: 'center' },
+          { x: anchorX, y: anchorY + 11, align: 'center' }
+        ];
+        for (const cand of candidates) {
+          const x0 = cand.align === 'left' ? cand.x : (cand.align === 'right' ? cand.x - w : cand.x - w / 2);
+          const box = { x0: x0 - 1, y0: cand.y - h / 2 - 1, x1: x0 + w + 1, y1: cand.y + h / 2 + 1 };
+          const distCenter = Math.hypot((box.x0 + box.x1) / 2 - 120, (box.y0 + box.y1) / 2 - 120);
+          if (distCenter > R - 6) continue;
+          if (!occupiedBoxes.some((b) => boxesOverlap(box, b))) {
+            occupiedBoxes.push(box);
+            return cand;
+          }
+        }
+        const fallback = anchorX > 165 ? candidates[1] : candidates[0];
+        const fx0 = fallback.align === 'left' ? fallback.x : fallback.x - w;
+        occupiedBoxes.push({ x0: fx0, y0: fallback.y - h / 2, x1: fx0 + w, y1: fallback.y + h / 2 });
+        return fallback;
+      };
+
       // Objectives (only within each objective's trigger_distance_m)
-      ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       for (const obj of st.match.objectives) {
         if (Math.hypot(obj.x, obj.y) > obj.triggerM) continue;
@@ -828,6 +865,7 @@
           ox = 120 + (dx / distPx) * (R - 10);
           oy = 120 + (dy / distPx) * (R - 10);
         }
+        occupiedBoxes.push({ x0: ox - 6, y0: oy - 6, x1: ox + 6, y1: oy + 6 });
         const oCol = obj.kind === 'bomb' ? p.bomb : (obj.kind === 'extract' ? p.medic : p.tl);
         ctx.strokeStyle = oCol;
         ctx.fillStyle = oCol;
@@ -848,8 +886,9 @@
           ctx.fillRect(ox - 1.4, oy - 1.4, 2.8, 2.8);
         }
         ctx.font = '700 8px "Geist Mono", monospace';
-        const labelX = ox > 165 ? ox - 38 : ox + 7;
-        ctx.fillText(obj.label, labelX, oy + 0.5);
+        const pos = placeLabel(ox, oy, obj.label, 7);
+        ctx.textAlign = pos.align;
+        ctx.fillText(obj.label, pos.x, pos.y + 0.5);
       }
 
       // Active contact pings
@@ -876,6 +915,7 @@
         const wx = m.bx + Math.cos(st.t * m.spd + m.ph) * m.rx;
         const wy = m.by + Math.sin(st.t * m.spd * 0.8 + m.ph) * m.ry;
         const [sx, sy] = worldTo240(wx, wy, pxPerM, hdgRad);
+        occupiedBoxes.push({ x0: sx - 5, y0: sy - 5, x1: sx + 5, y1: sy + 5 });
         let col = m.sameSquad ? p.accent : p.ally;
         if (m.status === 'ELIMINATED') col = p.dead;
         else if (m.role === 'MED') col = p.medic;
@@ -887,7 +927,9 @@
           ctx.beginPath(); ctx.arc(sx, sy, 3.4, 0, Math.PI * 2); ctx.fill();
         }
         ctx.fillStyle = m.status === 'ELIMINATED' ? p.dead : p.text;
-        ctx.fillText(m.id, sx + 6, sy + 2.5);
+        const pos = placeLabel(sx, sy, m.id, 6);
+        ctx.textAlign = pos.align;
+        ctx.fillText(m.id, pos.x, pos.y + 0.5);
       }
 
       // Rotating North pill
@@ -1456,19 +1498,178 @@
     // --- Ambient wide-field satellite + topographic relief radar behind Hero ---
     const bgCtx = heroBgCanvas && heroBgCanvas.getContext ? heroBgCanvas.getContext('2d') : null;
 
-    // Multi-color squadmates, allied squad & tactical objectives moving over the Galicia satellite map
+    // Multi-color squadmates, allied squad & tactical objectives positioned in guaranteed visible zones
+    // (prefX/prefY guide quadrant balance; actual anchors avoid .hero__copy and .radar-stage on desktop & mobile)
     const bgEntities = [
-      { label: 'VIP',    sub: 'TL',    kind: 'tl',      ang: 0.42, rFrac: 0.24, spdA:  0.011, spdR:  0.006, ph: 0.3, col: '#eab955', lit: 0.6, rssi: -71, distM: 28 },
-      { label: 'DOC',    sub: 'MED',   kind: 'med',     ang: 2.38, rFrac: 0.42, spdA: -0.009, spdR:  0.005, ph: 1.5, col: '#5ce1ff', lit: 0.5, rssi: -73, distM: 42 },
-      { label: 'GHO',    sub: 'ALFA',  kind: 'squad',   ang: 3.62, rFrac: 0.46, spdA:  0.010, spdR: -0.006, ph: 2.7, col: '#4de07d', lit: 0.5, rssi: -76, distM: 54 },
-      { label: 'NAV',    sub: 'ALFA',  kind: 'squad',   ang: 5.38, rFrac: 0.40, spdA: -0.011, spdR:  0.006, ph: 4.9, col: '#4de07d', lit: 0.5, rssi: -79, distM: 61 },
-      { label: 'KAI',    sub: 'BRAVO', kind: 'ally',    ang: 4.18, rFrac: 0.42, spdA: -0.008, spdR:  0.005, ph: 0.8, col: '#54bed8', lit: 0.45, rssi: -82, distM: 76 },
-      { label: 'SOL',    sub: 'BRAVO', kind: 'ally',    ang: 1.52, rFrac: 0.40, spdA:  0.012, spdR: -0.005, ph: 3.9, col: '#54bed8', lit: 0.45, rssi: -84, distM: 83 },
-      { label: 'REX',    sub: 'BAJA',  kind: 'dead',    ang: 2.86, rFrac: 0.54, spdA:  0.002, spdR:  0.001, ph: 1.9, col: '#8d9496', lit: 0.4, rssi: -88, distM: 92 },
-      { label: 'OBJ-A',  sub: 'ZONA',  kind: 'obj',     ang: 5.98, rFrac: 0.50, spdA:  0.0,   spdR:  0.0,   ph: 0.0, col: '#eab955', lit: 0.7 },
-      { label: 'OBJ-B',  sub: 'EXTR',  kind: 'extract', ang: 1.92, rFrac: 0.56, spdA:  0.0,   spdR:  0.0,   ph: 0.0, col: '#5ce1ff', lit: 0.7 },
-      { label: 'CONTACTO', sub: '40M', kind: 'ping',    ang: 0.92, rFrac: 0.44, spdA:  0.0,   spdR:  0.0,   ph: 0.0, col: '#f06914', lit: 0.85 }
+      { label: 'VIP',      sub: 'TL',    kind: 'tl',      prefX: 0.72, prefY: 0.08, mobilePri: 1, drift: 7,  spd: 0.42, ph: 0.3, col: '#eab955', lit: 0.72, rssi: -71, distM: 28 },
+      { label: 'DOC',      sub: 'MED',   kind: 'med',     prefX: 0.14, prefY: 0.14, mobilePri: 2, drift: 7,  spd: 0.36, ph: 1.5, col: '#5ce1ff', lit: 0.68, rssi: -73, distM: 42 },
+      { label: 'GHO',      sub: 'ALFA',  kind: 'squad',   prefX: 0.32, prefY: 0.86, mobilePri: 3, drift: 8,  spd: 0.39, ph: 2.7, col: '#4de07d', lit: 0.68, rssi: -76, distM: 54 },
+      { label: 'OBJ-A',    sub: 'ZONA',  kind: 'obj',     prefX: 0.36, prefY: 0.12, mobilePri: 4, drift: 0,  spd: 0.0,  ph: 0.0, col: '#eab955', lit: 0.76 },
+      { label: 'CONTACTO', sub: '40M',   kind: 'ping',    prefX: 0.12, prefY: 0.84, mobilePri: 5, drift: 0,  spd: 0.0,  ph: 0.0, col: '#f06914', lit: 0.88 },
+      { label: 'KAI',      sub: 'BRAVO', kind: 'ally',    prefX: 0.82, prefY: 0.92, mobilePri: 6, drift: 7,  spd: 0.33, ph: 0.8, col: '#54bed8', lit: 0.64, rssi: -82, distM: 76 },
+      { label: 'NAV',      sub: 'ALFA',  kind: 'squad',   prefX: 0.56, prefY: 0.92, mobilePri: 7, drift: 7,  spd: 0.37, ph: 4.9, col: '#4de07d', lit: 0.66, rssi: -79, distM: 61 },
+      { label: 'OBJ-B',    sub: 'EXTR',  kind: 'extract', prefX: 0.92, prefY: 0.10, mobilePri: 8, drift: 0,  spd: 0.0,  ph: 0.0, col: '#5ce1ff', lit: 0.74 },
+      { label: 'SOL',      sub: 'BRAVO', kind: 'ally',    prefX: 0.24, prefY: 0.22, mobilePri: 9, drift: 6,  spd: 0.35, ph: 3.9, col: '#54bed8', lit: 0.62, rssi: -84, distM: 83 },
+      { label: 'REX',      sub: 'BAJA',  kind: 'dead',    prefX: 0.44, prefY: 0.82, mobilePri: 10, drift: 2, spd: 0.18, ph: 1.9, col: '#9aa2a4', lit: 0.56, rssi: -88, distM: 92 }
     ];
+
+    let bgLayoutKey = '';
+
+    function getBgAvoidRects(heroRect) {
+      const rects = [];
+      const addRect = (el, padX, padY) => {
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) return;
+        rects.push({
+          x0: r.left - heroRect.left - padX,
+          y0: r.top - heroRect.top - padY,
+          x1: r.right - heroRect.left + padX,
+          y1: r.bottom - heroRect.top + padY
+        });
+      };
+      // Measure individual copy blocks so open space next to short headlines/buttons stays usable
+      const copyEl = document.querySelector('.hero__copy');
+      if (copyEl) {
+        const kids = copyEl.children;
+        if (kids && kids.length) {
+          for (const kid of kids) addRect(kid, 12, 8);
+        } else {
+          addRect(copyEl, 12, 10);
+        }
+      }
+      addRect(stageEl, 14, 12);
+      return rects;
+    }
+
+    function layoutBgEntities(cssW, cssH, force = false) {
+      if (!heroBgCanvas || cssW < 200 || cssH < 200) return;
+      const key = `${Math.round(cssW)}x${Math.round(cssH)}`;
+      if (!force && key === bgLayoutKey) return;
+      bgLayoutKey = key;
+
+      const heroRect = heroBgCanvas.getBoundingClientRect();
+      const avoidRects = getBgAvoidRects(heroRect);
+      const isNarrow = cssW < 640;
+      const isTablet = cssW >= 640 && cssW < 1024;
+      const maxVisible = isNarrow ? 6 : (isTablet ? 8 : bgEntities.length);
+      const minSep = isNarrow ? 72 : (isTablet ? 84 : 96);
+
+      const boxHitsAny = (box) => {
+        for (const r of avoidRects) {
+          if (box.x0 < r.x1 && box.x1 > r.x0 && box.y0 < r.y1 && box.y1 > r.y0) return true;
+        }
+        return false;
+      };
+
+      const makeEntityBox = (x, y, labelSide, labelW) => (
+        labelSide === 'left'
+          ? { x0: x - labelW - 12, y0: y - 13, x1: x + 12, y1: y + 14 }
+          : { x0: x - 12, y0: y - 13, x1: x + labelW + 12, y1: y + 14 }
+      );
+
+      // Generate candidate positions across the entire visible hero canvas
+      const stepX = isNarrow ? 22 : 30;
+      const stepY = isNarrow ? 16 : 20;
+      const marginTop = 20;
+      const marginBot = 24;
+      const marginSide = 14;
+      const candidates = [];
+
+      for (let y = marginTop; y <= cssH - marginBot; y += stepY) {
+        for (let x = marginSide + 8; x <= cssW - marginSide - 8; x += stepX) {
+          const preferLeft = x > cssW - 96;
+          const sides = preferLeft ? ['left', 'right'] : ['right', 'left'];
+          for (const side of sides) {
+            const box = makeEntityBox(x, y, side, 62);
+            if (box.x0 < marginSide || box.x1 > cssW - marginSide) continue;
+            if (box.y0 < 10 || box.y1 > cssH - 12) continue;
+            if (!boxHitsAny(box)) {
+              candidates.push({ x, y, side });
+              break;
+            }
+          }
+        }
+      }
+
+      // Reset all entities before greedy farthest-point assignment
+      for (const e of bgEntities) {
+        e.visible = false;
+        e.ax = 0;
+        e.ay = 0;
+        e.labelSide = 'right';
+        e.safeDrift = 0;
+      }
+
+      if (candidates.length === 0) return;
+
+      const placed = [];
+      const ordered = [...bgEntities].sort((a, b) => a.mobilePri - b.mobilePri);
+
+      for (const e of ordered) {
+        if (placed.length >= maxVisible) break;
+        const labelW = Math.max(42, Math.max(e.label.length, e.sub.length) * 6.8 + 8);
+        const targetX = e.prefX * cssW;
+        const targetY = e.prefY * cssH;
+
+        let best = null;
+        let bestScore = -Infinity;
+
+        for (const c of candidates) {
+          const box = makeEntityBox(c.x, c.y, c.side, labelW);
+          if (box.x0 < marginSide || box.x1 > cssW - marginSide || boxHitsAny(box)) continue;
+
+          let minD = Infinity;
+          for (const p of placed) {
+            const d = Math.hypot(c.x - p.x, c.y - p.y);
+            if (d < minD) minD = d;
+          }
+          if (placed.length > 0 && minD < minSep) continue;
+
+          const prefDist = Math.hypot(c.x - targetX, c.y - targetY);
+          const spreadBonus = placed.length === 0 ? 0 : Math.min(minD, 260) * 1.15;
+          const score = spreadBonus - prefDist * 0.55;
+          if (score > bestScore) {
+            bestScore = score;
+            best = c;
+          }
+        }
+
+        if (!best) continue;
+
+        // Compute maximum safe patrol drift that never enters avoidRects or clips edges
+        let safeD = e.drift || 0;
+        if (safeD > 0) {
+          while (safeD > 1) {
+            const testBox = makeEntityBox(best.x, best.y, best.side, labelW);
+            const padded = {
+              x0: testBox.x0 - safeD,
+              y0: testBox.y0 - safeD,
+              x1: testBox.x1 + safeD,
+              y1: testBox.y1 + safeD
+            };
+            if (
+              padded.x0 >= marginSide &&
+              padded.x1 <= cssW - marginSide &&
+              padded.y0 >= 10 &&
+              padded.y1 <= cssH - 12 &&
+              !boxHitsAny(padded)
+            ) {
+              break;
+            }
+            safeD -= 1.5;
+          }
+          if (safeD < 1.5) safeD = 0;
+        }
+
+        e.visible = true;
+        e.ax = best.x;
+        e.ay = best.y;
+        e.labelSide = best.side;
+        e.safeDrift = safeD;
+        placed.push(best);
+      }
+    }
 
     // --- Hero Squad RX Overlay (RF wave + emerging teammate mini-visors with firmware toasts) ---
     const rxCtx = heroRxCanvas && heroRxCanvas.getContext ? heroRxCanvas.getContext('2d') : null;
@@ -1602,7 +1803,7 @@
 
       for (const lbl of priority) {
         if (receivers.length >= maxCount) break;
-        const ent = bgEntities.find((e) => e.label === lbl);
+        const ent = bgEntities.find((e) => e.label === lbl && e.visible !== false);
         if (!ent || typeof ent.px !== 'number') continue;
 
         const spot = computeSafeVisorSpot(ent.px, ent.py, w, h, avoidRects, usedSpots, vr);
@@ -1936,6 +2137,10 @@
       const w = heroBgCanvas.width;
       const h = heroBgCanvas.height;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = w / dpr;
+      const cssH = h / dpr;
+      layoutBgEntities(cssW, cssH, false);
+
       const cx = w * 0.64;
       const cy = h * 0.52;
       const maxR = Math.hypot(w, h) * 0.58;
@@ -2035,23 +2240,31 @@
       bgCtx.lineTo(cx + Math.cos(bgSweepAng) * maxR, cy + Math.sin(bgSweepAng) * maxR);
       bgCtx.stroke();
 
-      // 5. Multi-color squadmates, callsigns, and objectives illuminating under the sweep
+      // 5. Multi-color squadmates, callsigns, and objectives in guaranteed unobstructed zones
       bgCtx.textBaseline = 'middle';
       for (const e of bgEntities) {
+        if (!e.visible) continue;
+
+        const driftX = e.safeDrift > 0 ? Math.cos(st.t * e.spd + e.ph) * e.safeDrift : 0;
+        const driftY = e.safeDrift > 0 ? Math.sin(st.t * e.spd * 0.82 + e.ph) * e.safeDrift : 0;
+        const pxCss = e.ax + driftX;
+        const pyCss = e.ay + driftY;
+        const bx = pxCss * dpr;
+        const by = pyCss * dpr;
+        e.px = pxCss;
+        e.py = pyCss;
+
+        // Compute live angle from radar sweep origin so the sweep beam hits each entity naturally
+        let entAng = Math.atan2(by - cy, bx - cx);
+        if (entAng < 0) entAng += Math.PI * 2;
         if (dt > 0) {
-          if (e.spdA !== 0) e.ang = (e.ang + e.spdA * dt + Math.PI * 2) % (Math.PI * 2);
-          if (e.spdR !== 0) e.rFrac = Math.max(0.18, Math.min(0.68, e.rFrac + Math.sin(st.t * 0.28 + e.ph) * e.spdR * dt));
-          let diff = (bgSweepAng - e.ang) % (Math.PI * 2);
+          let diff = (bgSweepAng - entAng) % (Math.PI * 2);
           if (diff < 0) diff += Math.PI * 2;
-          if (diff < 0.14) e.lit = 1;
-          else e.lit = Math.max(0.45, e.lit - dt * 0.12);
+          if (diff < 0.16) e.lit = 1;
+          else e.lit = Math.max(0.58, e.lit - dt * 0.12);
         }
 
-        const bx = cx + Math.cos(e.ang) * (e.rFrac * maxR);
-        const by = cy + Math.sin(e.ang) * (e.rFrac * maxR);
-        e.px = bx / dpr;
-        e.py = by / dpr;
-        const alpha = 0.42 + 0.55 * e.lit;
+        const alpha = 0.52 + 0.46 * e.lit;
 
         bgCtx.save();
         bgCtx.globalAlpha = alpha;
@@ -2062,17 +2275,17 @@
           bgCtx.lineWidth = 1.1 * dpr;
           bgCtx.setLineDash([4 * dpr, 4 * dpr]);
           bgCtx.beginPath();
-          bgCtx.arc(bx, by, (e.kind === 'ping' ? 22 : 28) * dpr, 0, Math.PI * 2);
+          bgCtx.arc(bx, by, (e.kind === 'ping' ? 18 : 22) * dpr, 0, Math.PI * 2);
           bgCtx.stroke();
           bgCtx.setLineDash([]);
         }
 
         // Expanding radar hit pulse right after sweep passes
-        if (e.lit > 0.62) {
-          const pr = (6 + (1 - e.lit) * 44) * dpr;
+        if (e.lit > 0.68) {
+          const pr = (6 + (1 - e.lit) * 38) * dpr;
           bgCtx.strokeStyle = e.col;
           bgCtx.lineWidth = 1.2 * dpr;
-          bgCtx.globalAlpha = (e.lit - 0.62) * 1.4;
+          bgCtx.globalAlpha = (e.lit - 0.68) * 1.6;
           bgCtx.beginPath();
           bgCtx.arc(bx, by, pr, 0, Math.PI * 2);
           bgCtx.stroke();
@@ -2111,14 +2324,16 @@
           bgCtx.fill();
         }
 
-        // Callsign / squad / objective label
-        bgCtx.font = `600 ${Math.round(10 * dpr)}px "Geist Mono", monospace`;
-        bgCtx.textAlign = 'left';
+        // Callsign / squad / objective label (auto-flips left near right viewport edge)
+        const flipLeft = e.labelSide === 'left';
+        const lx = bx + (flipLeft ? -9 : 9) * dpr;
+        bgCtx.textAlign = flipLeft ? 'right' : 'left';
+        bgCtx.font = `600 ${Math.round(11 * dpr)}px "Geist Mono", monospace`;
         bgCtx.fillStyle = e.col;
-        bgCtx.fillText(e.label, bx + 9 * dpr, by - 3 * dpr);
-        bgCtx.font = `400 ${Math.round(8.5 * dpr)}px "Geist Mono", monospace`;
-        bgCtx.fillStyle = 'rgba(240, 232, 218, 0.65)';
-        bgCtx.fillText(e.sub, bx + 9 * dpr, by + 8 * dpr);
+        bgCtx.fillText(e.label, lx, by - 4 * dpr);
+        bgCtx.font = `500 ${Math.round(9.5 * dpr)}px "Geist Mono", monospace`;
+        bgCtx.fillStyle = 'rgba(245, 239, 228, 0.84)';
+        bgCtx.fillText(e.sub, lx, by + 8 * dpr);
 
         bgCtx.restore();
       }
@@ -2320,12 +2535,20 @@
       pCtx.closePath();
       pCtx.fill();
 
-      // Draw objectives with selection halo
+      // Draw objectives with selection halo and collision-free labels
+      const pickerBoxes = [
+        { x0: cx - 14, y0: cy - 14, x1: cx + 14, y1: cy + 14 }
+      ];
+      const pickerOverlap = (a, b) =>
+        a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
+
       draftCfg.objectives.forEach((obj, idx) => {
         const ox = cx + obj.x * pxPerM;
         const oy = cy - obj.y * pxPerM;
         const isSel = idx === activeObjIdx;
         const oCol = obj.kind === 'bomb' ? '#f05438' : (obj.kind === 'extract' ? '#5ce1ff' : '#eab955');
+
+        pickerBoxes.push({ x0: ox - 10, y0: oy - 10, x1: ox + 10, y1: oy + 10 });
 
         pCtx.save();
         if (isSel) {
@@ -2344,19 +2567,57 @@
         pCtx.beginPath(); pCtx.arc(ox, oy, 2.5, 0, Math.PI * 2); pCtx.fill();
 
         pCtx.font = '700 11px "Geist Mono", monospace';
-        pCtx.textAlign = 'left';
         pCtx.textBaseline = 'middle';
         pCtx.fillStyle = '#f2f4f0';
-        const lx = ox > W - 76 ? ox - 56 : ox + 12;
-        pCtx.fillText(obj.label, lx, oy);
+        const lw = Math.max(32, obj.label.length * 7.2);
+        const lh = 13;
+        const candidates = [
+          { x: ox + 12, y: oy, align: 'left' },
+          { x: ox - 12, y: oy, align: 'right' },
+          { x: ox, y: oy - 18, align: 'center' },
+          { x: ox, y: oy + 18, align: 'center' }
+        ];
+        let chosen = ox > W - 76 ? candidates[1] : candidates[0];
+        for (const cand of candidates) {
+          const x0 = cand.align === 'left' ? cand.x : (cand.align === 'right' ? cand.x - lw : cand.x - lw / 2);
+          const box = { x0, y0: cand.y - lh / 2, x1: x0 + lw, y1: cand.y + lh / 2 };
+          if (box.x0 < 6 || box.x1 > W - 6 || box.y0 < 16 || box.y1 > H - 6) continue;
+          if (!pickerBoxes.some((b) => pickerOverlap(box, b))) {
+            chosen = cand;
+            pickerBoxes.push(box);
+            break;
+          }
+        }
+        pCtx.textAlign = chosen.align;
+        pCtx.fillText(obj.label, chosen.x, chosen.y);
         pCtx.restore();
       });
     }
 
-    // Public bridge for the AirsoftHQ.net Provisioning Console UI
+    // Public bridge for the AirsoftHQ.net Provisioning Console UI & 3D Viewer Sync
     window.TARS_SIM = {
       getPresets: () => MATCH_PRESETS,
       getMatch: () => ({ ...st.match, status: st.status, bleedoutRemaining: st.bleedoutRemaining }),
+      getRenderSnapshot: () => ({
+        heading: st.heading,
+        zoomM: zoomM(),
+        pal: pal(),
+        mapType: st.match.mapType,
+        callsign: st.match.callsign,
+        role: st.match.role,
+        battery: st.stats.battery,
+        showHud: st.showHud,
+        objectives: st.match.objectives,
+        squadPositions: squad.map((m) => ({
+          id: m.id,
+          role: m.role,
+          sameSquad: m.sameSquad,
+          status: m.status,
+          wx: m.bx + Math.cos(st.t * m.spd + m.ph) * m.rx,
+          wy: m.by + Math.sin(st.t * m.spd * 0.8 + m.ph) * m.ry
+        }))
+      }),
+      drawCqbOnContext: drawCqbFloorplan,
       deriveCallsign,
       formatMMSS,
       onChange: (fn) => { changeListeners.push(fn); },
@@ -2567,9 +2828,16 @@
     }
 
     window.addEventListener('resize', () => {
+      bgLayoutKey = '';
       drawHeroBg(0);
       drawHeroRxOverlay(performance.now());
     });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        bgLayoutKey = '';
+        drawHeroBg(0);
+      });
+    }
     syncLoopState();
     drawHeroBg(0);
     draw();
