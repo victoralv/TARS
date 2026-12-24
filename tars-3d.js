@@ -1354,11 +1354,6 @@
     addM3Screw(CX, 3.0, -floorT - 2.55, 'z', -1);
   }
 
-  // Very subtle ambient screen spill light inside the solar hood (avoids green wash on bezel/screen)
-  const screenSpillLight = new THREE.PointLight(0x4de07d, 0.045, 0.32, 2);
-  screenSpillLight.position.set(CX, -11.0, gcGlassCz);
-  cadGroup.add(screenSpillLight);
-
   // --- C. TOP LID WITH INTEGRATED SOLAR VISOR HOOD & OLED WINDOW ---
   {
     const wingInL = -bezelCheek - 0.25; // -5.25
@@ -1975,13 +1970,6 @@
     if (screenTexture) {
       screenUpdateFrame++;
       if (screenUpdateFrame % 3 === 0) {
-        const sim = window.TARS_SIM;
-        if (sim && typeof sim.getRenderSnapshot === 'function') {
-          const snap = sim.getRenderSnapshot();
-          if (snap && snap.pal && snap.pal.accent) {
-            screenSpillLight.color.set(snap.pal.accent);
-          }
-        }
         if (!usingLiveHeroCanvas && fallbackScreenCtx) {
           drawFallbackRadarFrame(fallbackScreenCtx, clock.elapsedTime);
         }
