@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AirsoftHQ TARS, minimapa táctico real para airsoft</title>
-  <meta name="description" content="AirsoftHQ TARS muestra la posición de tu escuadra en tiempo real sobre mapa satélite a color mediante señal de radio de largo alcance, sin cobertura móvil ni datos.">
+  <title>AirsoftHQ TARS — HUD de réplica y PIP de muñeca para airsoft</title>
+  <meta name="description" content="AirsoftHQ TARS HUD (visor Picatinny) y TARS PIP (terminal de antebrazo): minimapa táctico real por radio LoRa 868 MHz, sin cobertura móvil ni datos.">
   <link rel="preconnect" href="https://api.fontshare.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,9 +33,11 @@
 
       <nav aria-label="Navegación principal">
         <ul class="site-nav__links">
-          <li><a href="#campo">Diseño físico</a></li>
+          <li><a href="#formatos">HUD vs PIP</a></li>
+          <li><a href="#ecosistema">Ecosistema</a></li>
           <li><a href="#visor-3d">Vista 3D</a></li>
           <li><a href="#provision">Cargar partida</a></li>
+          <li><a href="#replay">Replay</a></li>
           <li><a href="#especificaciones">Ficha técnica</a></li>
         </ul>
       </nav>
@@ -56,18 +58,38 @@
       <canvas class="hero__rx-canvas" id="hero-rx-overlay" aria-hidden="true"></canvas>
       <div class="container hero__grid">
         <div class="hero__copy">
-          <h1>Un minimapa real en tu réplica.</h1>
-          <p class="lead">Más inmersión en cada partida: aliados, objetivos y contactos sin datos.</p>
+          <span class="hero__eyebrow">Ecosistema AirsoftHQ · TARS · CASE · KIPP</span>
+          <h1>Un minimapa real en tu réplica o en tu muñeca.</h1>
+          <p class="lead"><strong>TARS HUD</strong> y <strong>TARS PIP</strong> conectados en red LoRa 868&nbsp;MHz con balizas físicas <strong>CASE</strong> y mando <strong>KIPP</strong>: del briefing inicial al replay post-partida sin móvil ni datos.</p>
           <div class="hero__actions">
             <a class="btn btn--primary" href="#waitlist">Acceso anticipado</a>
             <button class="btn btn--ghost" type="button" id="focus-radar-btn">Probar el radar</button>
           </div>
         </div>
 
-        <div class="radar-stage" data-slot="hero-radar" data-kind="product" data-alt="Simulador interactivo del minimapa circular AirsoftHQ TARS con encoder rotatorio" data-loop>
+        <div class="radar-stage" data-slot="hero-radar" data-kind="product" data-alt="Simulador interactivo de AirsoftHQ TARS HUD (circular) y TARS PIP (antebrazo 3,5 pulgadas)" data-loop data-hero-device="hud">
+          <div class="hero-device-switch" role="tablist" aria-label="Cambiar formato de simulador TARS">
+            <button class="hero-device-tab" type="button" role="tab" data-hero-device-btn="hud" aria-selected="true">
+              <span class="hero-device-tab__name">TARS HUD</span>
+              <span class="hero-device-tab__sub">Réplica · 1,28&quot;</span>
+            </button>
+            <button class="hero-device-tab" type="button" role="tab" data-hero-device-btn="pip" aria-selected="false">
+              <span class="hero-device-tab__name">TARS PIP</span>
+              <span class="hero-device-tab__sub">Muñeca · 3,5&quot;</span>
+            </button>
+          </div>
+
           <div class="radar-viewport">
-            <div class="radar-bezel">
-              <canvas class="radar-canvas" id="tars-radar" width="480" height="480" aria-label="Pantalla circular interactiva de AirsoftHQ TARS con radar, menú táctico curvo y ajustes reales del firmware"></canvas>
+            <div class="radar-bezel" id="hero-hud-wrap">
+              <canvas class="radar-canvas" id="tars-radar" width="480" height="480" aria-label="Pantalla circular interactiva de AirsoftHQ TARS HUD con radar, menú táctico curvo y ajustes reales del firmware"></canvas>
+            </div>
+            <div class="pip-bezel" id="hero-pip-wrap" hidden>
+              <canvas class="pip-canvas" id="tars-pip-screen" width="480" height="320" aria-label="Pantalla panorámica interactiva 3,5 pulgadas de AirsoftHQ TARS PIP con radar, panel lateral de escuadra y control de 3 botones"></canvas>
+              <div class="pip-keys" role="group" aria-label="Botones físicos de TARS PIP">
+                <button class="pip-key" type="button" id="pip-key-up" aria-label="Botón físico ARRIBA / Zoom acercar">▲ ARRIBA</button>
+                <button class="pip-key pip-key--ok" type="button" id="pip-key-ok" aria-label="Botón físico OK / Menú (mantener para médico)">— OK —</button>
+                <button class="pip-key" type="button" id="pip-key-down" aria-label="Botón físico ABAJO / Zoom alejar">▼ ABAJO</button>
+              </div>
             </div>
             <div class="radar-readout" aria-live="polite">
               <span id="readout-hdg">Rumbo 034°</span>
@@ -77,8 +99,18 @@
           </div>
 
           <div class="encoder-panel">
+            <div class="ctrl-group">
+              <span class="ctrl-group__label">Rol del jugador (cambia menú y permisos)</span>
+              <div class="hero-role-switch" role="group" aria-label="Seleccionar rol de jugador para ver sus menús reales">
+                <button class="chip-btn chip-btn--compact hero-role-btn" type="button" data-hero-role-btn="TL" aria-pressed="true" title="Team Leader: desbloquea ÓRDENES TL, Reagrupar, Llamar Ingeniero y Misiones GM/CMD">TL</button>
+                <button class="chip-btn chip-btn--compact hero-role-btn" type="button" data-hero-role-btn="ENG" aria-pressed="false" title="Ingeniero: desbloquea Manipular en bombas, hackeos y demoliciones REQ:ENG">ENG</button>
+                <button class="chip-btn chip-btn--compact hero-role-btn" type="button" data-hero-role-btn="MED" aria-pressed="false" title="Médico: alerta prioritaria de heridos y manipulación en objetivos abiertos">MED</button>
+                <button class="chip-btn chip-btn--compact hero-role-btn" type="button" data-hero-role-btn="RIF" aria-pressed="false" title="Fusilero: menú limpio de operador y manipulación en objetivos abiertos">RIF</button>
+              </div>
+            </div>
+
             <div class="encoder-unit">
-              <span class="ctrl-group__label">Dial rotatorio</span>
+              <span class="ctrl-group__label" id="hero-ctrl-label">Dial rotatorio (HUD)</span>
               <button
                 class="encoder-knob"
                 id="encoder-knob"
@@ -90,21 +122,30 @@
                 <span class="encoder-knob__cap" aria-hidden="true">OK</span>
               </button>
 
-              <div class="encoder-buttons" role="group" aria-label="Simular giro y pulsación del encoder">
+              <div class="pip-dpad" id="pip-dpad" hidden>
+                <button class="chip-btn pip-dpad__btn" type="button" id="pip-btn-up">▲ Arriba / Zoom-</button>
+                <button class="chip-btn pip-dpad__btn pip-dpad__btn--ok" type="button" id="pip-btn-ok">OK / Menú</button>
+                <button class="chip-btn pip-dpad__btn" type="button" id="pip-btn-down">▼ Abajo / Zoom+</button>
+              </div>
+
+              <div class="encoder-buttons" id="hud-enc-buttons" role="group" aria-label="Simular giro y pulsación del encoder">
                 <button class="chip-btn" type="button" id="enc-ccw" aria-label="Girar a la izquierda">Izq</button>
                 <button class="chip-btn" type="button" id="enc-press" aria-label="Pulsar o mantener pulsado el encoder">Pulsar</button>
                 <button class="chip-btn" type="button" id="enc-cw" aria-label="Girar a la derecha">Der</button>
               </div>
 
-              <div class="encoder-alerts" role="group" aria-label="Alertas rápidas de escuadra por radio">
+              <div class="encoder-alerts" role="group" aria-label="Simular acciones tácticas y radio Fase 1">
                 <button class="chip-btn" type="button" id="enc-hold">Médico</button>
-                <button class="chip-btn" type="button" id="enc-support">Apoyo</button>
+                <button class="chip-btn" type="button" id="enc-ping">Contacto</button>
+                <button class="chip-btn" type="button" id="enc-rally">Reagrupar</button>
+                <button class="chip-btn" type="button" id="enc-eng-call">Llamar Ing.</button>
+                <button class="chip-btn" type="button" id="enc-manipulate">Manipular ≤6m</button>
+                <button class="chip-btn" type="button" id="enc-match-ctrl">Control GM</button>
               </div>
-              <button class="chip-btn chip-btn--wide" type="button" id="enc-ping">Ping contacto</button>
             </div>
 
             <div class="ctrl-group">
-              <label class="ctrl-group__label" for="heading-range">Rumbo de réplica</label>
+              <label class="ctrl-group__label" for="heading-range" id="heading-range-label">Rumbo de réplica</label>
               <input class="heading-slider" id="heading-range" type="range" min="0" max="359" value="34">
             </div>
 
@@ -128,48 +169,178 @@
       </div>
     </section>
 
-    <!-- 3. SPLIT WITH REPLICA MOUNTED POV PHOTOGRAPH -->
-    <section class="field-section" id="campo" data-reveal>
-      <div class="container field-split">
-        <div class="field-media">
-          <figure class="field-photo" data-slot="field-photo" data-kind="product" data-alt="Visor AirsoftHQ TARS montado a 45 grados en el raíl Picatinny de una réplica en campo de airsoft">
-            <img
-              src="./assets/tars_mounted_pov.jpg"
-              width="1344"
-              height="756"
-              loading="lazy"
-              style="object-position: 42% 50%"
-              alt="Vista en primera persona del visor circular AirsoftHQ TARS montado a 45 grados junto a una óptica principal en una réplica de airsoft">
-          </figure>
-          <p class="field-caption">Montaje a 45° en Picatinny, sin perder tu óptica principal.</p>
+    <!-- 3. DUAL PRODUCT SHOWCASE: TARS HUD vs TARS PIP -->
+    <section class="field-section" id="formatos" data-reveal>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">01 · Operadores en campo · TARS HUD &amp; PIP</span>
+            <h2>Un sistema, dos formatos.</h2>
+          </div>
+          <p class="section-head__sub">Elige <strong>TARS HUD</strong> en tu réplica o <strong>TARS PIP</strong> en tu antebrazo. Comparten firmware, mapas y red LoRa en la misma partida.</p>
         </div>
 
-        <div class="field-copy">
-          <h2>Construido para impactos y guantes.</h2>
-          <dl class="fact-list">
-            <div class="fact-list__row">
-              <dt>Escudo balístico de Lexan</dt>
-              <dd>Policarbonato de 3&nbsp;mm delante del cristal, sustituible con un tornillo.</dd>
+        <div class="duo-grid">
+          <article class="product-card" id="campo">
+            <figure class="product-card__media" data-slot="field-photo" data-kind="product" data-alt="Visor AirsoftHQ TARS HUD montado a 45 grados en el raíl Picatinny de una réplica">
+              <img
+                src="./assets/tars_mounted_pov.jpg"
+                width="1344"
+                height="756"
+                loading="lazy"
+                style="object-position: 42% 50%"
+                alt="Vista en primera persona de AirsoftHQ TARS HUD montado a 45 grados junto a una óptica principal">
+              <span class="product-card__tag">En tu réplica · Picatinny 45°</span>
+            </figure>
+
+            <div class="product-card__body">
+              <div class="product-card__head">
+                <div>
+                  <span class="product-card__eyebrow">Head-Up Display</span>
+                  <h3>TARS HUD</h3>
+                </div>
+                <span class="product-card__spec-pill">1,28&quot; · 240×240</span>
+              </div>
+              <p class="product-card__lead">Un vistazo rápido junto a tu óptica sin desencarar. Compacto, ligero y listo para impactos de BB.</p>
+
+              <dl class="product-card__facts">
+                <div>
+                  <dt>Control con un dial</dt>
+                  <dd>Encoder rotatorio protegido para zoom, contacto y médico con guantes.</dd>
+                </div>
+                <div>
+                  <dt>Escudo Lexan + visor OLED</dt>
+                  <dd>Policarbonato intercambiable en marco frontal y OLED superior auxiliar.</dd>
+                </div>
+                <div>
+                  <dt>Ideal para</dt>
+                  <dd>Fusileros, asalto, CQB y jugadores que buscan mínimo volumen.</dd>
+                </div>
+              </dl>
+
+              <div class="product-card__actions">
+                <a class="btn btn--ghost btn--compact" href="#visor-3d" data-jump-3d="hud">Explorar HUD en 3D</a>
+                <a class="btn btn--primary btn--compact" href="#waitlist" data-preselect-model="hud">Reservar HUD</a>
+              </div>
             </div>
-            <div class="fact-list__row">
-              <dt>Control con un dial</dt>
-              <dd>Encoder rotatorio para cambiar escala, marcar contacto o pedir médico con guantes.</dd>
+          </article>
+
+          <article class="product-card">
+            <figure class="product-card__media" data-slot="pip-photo" data-kind="product" data-alt="Terminal táctico de antebrazo AirsoftHQ TARS PIP llevado con correas en partida de airsoft">
+              <img
+                src="./assets/tars_wrist_concept.jpg"
+                width="2000"
+                height="1500"
+                loading="lazy"
+                style="object-position: 54% 68%"
+                alt="Jugador de airsoft llevando el terminal panorámico AirsoftHQ TARS PIP bicolor con 3 botones táctiles en el antebrazo izquierdo">
+              <span class="product-card__tag">En tu antebrazo · Todo en uno</span>
+            </figure>
+
+            <div class="product-card__body">
+              <div class="product-card__head">
+                <div>
+                  <span class="product-card__eyebrow">Personal Intel Pad</span>
+                  <h3>TARS PIP</h3>
+                </div>
+                <span class="product-card__spec-pill">3,5&quot; · 480×320</span>
+              </div>
+              <p class="product-card__lead">Pantalla panorámica de antebrazo sin cables al chaleco: radar a la izquierda y panel de escuadra y misiones a la derecha.</p>
+
+              <dl class="product-card__facts">
+                <div>
+                  <dt>3 botones táctiles blindados</dt>
+                  <dd>Teclas grandes biseladas con protectores laterales para operar con guantes.</dd>
+                </div>
+                <div>
+                  <dt>Sobremarco táctico bicolor</dt>
+                  <dd>Chasis facetado, mini-visera anti-reflejos y antena paralela hacia el codo.</dd>
+                </div>
+                <div>
+                  <dt>Ideal para</dt>
+                  <dd>Team Leaders, francotiradores, apoyo y réplicas compactas o pistolas.</dd>
+                </div>
+              </dl>
+
+              <div class="product-card__actions">
+                <a class="btn btn--ghost btn--compact" href="#visor-3d" data-jump-3d="pip">Explorar PIP en 3D</a>
+                <a class="btn btn--primary btn--compact" href="#waitlist" data-preselect-model="pip">Reservar PIP</a>
+              </div>
             </div>
-            <div class="fact-list__row">
-              <dt>Configuración y firmware propio</dt>
-              <dd>Configura tu visor, baja mapas, actualiza firmware y sube estadísticas en AirsoftHQ.net.</dd>
+          </article>
+        </div>
+
+        <div class="ecosystem-hub" id="ecosistema" aria-label="Ecosistema conectado AirsoftHQ">
+          <div class="ecosystem-hub__head">
+            <div>
+              <span class="section-eyebrow">Ecosistema conectado · Red LoRa 868 MHz + AirsoftHQ.net</span>
+              <h3 class="ecosystem-hub__title">La potencia está en el conjunto, no en un visor aislado.</h3>
             </div>
-          </dl>
+            <div class="ecosystem-hub__scenarios" role="group" aria-label="Ver ejemplos de flujo completo del ecosistema">
+              <button class="chip-btn chip-btn--compact" type="button" data-eco-scenario="breach" aria-pressed="true">Demolición búnker</button>
+              <button class="chip-btn chip-btn--compact" type="button" data-eco-scenario="vip" aria-pressed="false">VIP móvil</button>
+              <button class="chip-btn chip-btn--compact" type="button" data-eco-scenario="gm" aria-pressed="false">Control GM</button>
+            </div>
+          </div>
+
+          <div class="ecosystem-grid" role="tablist" aria-label="Pilares del ecosistema AirsoftHQ">
+            <button class="eco-node" type="button" role="tab" data-eco-node="kipp" aria-selected="true">
+              <span class="eco-node__step">01 · Mando</span>
+              <strong class="eco-node__code">KIPP</strong>
+              <span class="eco-node__role">Game Master y Comandantes</span>
+              <span class="eco-node__desc">Lanza cuentas atrás, pausas, misiones dirigidas a los TL y supervisa el mapa en vivo.</span>
+            </button>
+
+            <button class="eco-node" type="button" role="tab" data-eco-node="tars" aria-selected="false">
+              <span class="eco-node__step">02 · Operadores</span>
+              <strong class="eco-node__code">TARS HUD + PIP</strong>
+              <span class="eco-node__role">Réplica y antebrazo en red</span>
+              <span class="eco-node__desc">Aliados por rol, reagrupación, contactos, llamadas a médico/ingeniero y acción <em>Manipular</em>.</span>
+            </button>
+
+            <button class="eco-node" type="button" role="tab" data-eco-node="case" aria-selected="false">
+              <span class="eco-node__step">03 · Terreno</span>
+              <strong class="eco-node__code">CASE</strong>
+              <span class="eco-node__role">Balizas autónomas físicas</span>
+              <span class="eco-node__desc">Banderas, bombas, puertas destructibles, VIP móvil y zonas de auto-respawn GPS.</span>
+            </button>
+
+            <button class="eco-node" type="button" role="tab" data-eco-node="cloud" aria-selected="false">
+              <span class="eco-node__step">04 · Nube</span>
+              <strong class="eco-node__code">AirsoftHQ.net</strong>
+              <span class="eco-node__role">Briefing USB-C + Replay</span>
+              <span class="eco-node__desc">Aprovisiona mapas y reglas antes de jugar y genera estadísticas y replay táctico al acabar.</span>
+            </button>
+          </div>
+
+          <div class="ecosystem-flow" id="eco-flow" aria-live="polite">
+            <div class="ecosystem-flow__body">
+              <span class="ecosystem-flow__tag" id="eco-flow-tag">FLUJO REAL · DEMOLICIÓN EN BÚNKER</span>
+              <p class="ecosystem-flow__text" id="eco-flow-text">
+                <strong>KIPP-GM</strong> asigna demoler la compuerta a Bravo-1 → la baliza <strong>CASE</strong> aparece en sus <strong>TARS</strong> → el TL llama al Ingeniero y este ejecuta <em>Manipular: Destruir</em> a ≤ 6&nbsp;m → la jugada completa queda grabada en el <strong>Replay de AirsoftHQ.net</strong>.
+              </p>
+            </div>
+            <div class="ecosystem-flow__actions">
+              <a class="btn btn--ghost btn--compact" id="eco-flow-cta" href="#replay">Ver jugada en el Replay</a>
+              <a class="btn btn--primary btn--compact" href="#waitlist" data-preselect-model="ecosystem">Ecosistema para mi campo</a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 3B. INTERACTIVE 3D CLOSED-EXTERIOR VISOR STUDIO (Three.js PBR) -->
+    <!-- 3B. INTERACTIVE 3D CLOSED-EXTERIOR VISOR STUDIO (Three.js PBR: HUD + PIP) -->
     <section class="visor3d-section" id="visor-3d" data-reveal>
       <div class="container">
         <div class="section-head">
-          <h2>Explora el visor en 3D.</h2>
-          <p class="section-head__sub">Chasis cerrado en polímero táctico mate, visera solar integrada y pantalla circular tras Lexan de 3&nbsp;mm.</p>
+          <div>
+            <h2>Explora TARS HUD y PIP en 3D.</h2>
+            <p class="section-head__sub" id="visor3d-subtitle">Chasis cerrado en polímero táctico mate, visera solar integrada y pantalla circular tras Lexan de 2&nbsp;mm.</p>
+          </div>
+          <div class="visor3d-model-switch" role="tablist" aria-label="Elegir modelo 3D">
+            <button class="chip-btn" type="button" role="tab" data-3d-model="hud" aria-selected="true" aria-pressed="true">TARS HUD (Réplica)</button>
+            <button class="chip-btn" type="button" role="tab" data-3d-model="pip" aria-selected="false" aria-pressed="false">TARS PIP (Muñeca)</button>
+          </div>
         </div>
 
         <div class="visor3d-stage">
@@ -179,9 +350,10 @@
 
           <div class="visor3d-bar">
             <div class="visor3d-group" role="group" aria-label="Color de polímero mate">
-              <span class="visor3d-label" id="tars-3d-status">Polímero mate · Negro táctico</span>
+              <span class="visor3d-label" id="tars-3d-status">Polímero mate · Tan + Negro mate</span>
               <div class="polymer-swatches">
-                <button class="polymer-swatch polymer-swatch--black" type="button" data-polymer-color="black" aria-pressed="true" aria-label="Negro táctico" title="Negro táctico"></button>
+                <button class="polymer-swatch polymer-swatch--tan-black" type="button" data-polymer-color="tan_black" aria-pressed="true" aria-label="Tan + Negro mate" title="Tan + Negro mate"></button>
+                <button class="polymer-swatch polymer-swatch--black" type="button" data-polymer-color="black" aria-pressed="false" aria-label="Negro táctico" title="Negro táctico"></button>
                 <button class="polymer-swatch polymer-swatch--coyote" type="button" data-polymer-color="coyote" aria-pressed="false" aria-label="Coyote Tan" title="Coyote Tan"></button>
                 <button class="polymer-swatch polymer-swatch--ranger" type="button" data-polymer-color="ranger" aria-pressed="false" aria-label="Ranger Green" title="Ranger Green"></button>
                 <button class="polymer-swatch polymer-swatch--grey" type="button" data-polymer-color="grey" aria-pressed="false" aria-label="Wolf Grey" title="Wolf Grey"></button>
@@ -193,7 +365,7 @@
               <div class="visor3d-views" role="group" aria-label="Ángulos de cámara">
                 <button class="chip-btn" type="button" data-camera-view="hero" aria-pressed="true">3/4</button>
                 <button class="chip-btn" type="button" data-camera-view="front" aria-pressed="false">Pantalla</button>
-                <button class="chip-btn" type="button" data-camera-view="dial" aria-pressed="false">Dial</button>
+                <button class="chip-btn" type="button" data-camera-view="dial" id="tars-3d-side-btn" aria-pressed="false">Dial</button>
                 <button class="chip-btn" type="button" data-camera-view="rear" aria-pressed="false">Trasera</button>
               </div>
               <div class="visor3d-toggles">
@@ -204,7 +376,7 @@
           </div>
         </div>
 
-        <p class="visor3d-hint">Arrastra para rotar 360° · Rueda o pellizco para acercar · Pantalla sincronizada con el simulador superior.</p>
+        <p class="visor3d-hint">Arrastra para rotar 360° · Rueda o pellizco para acercar · Pantalla sincronizada en vivo con el simulador superior.</p>
       </div>
     </section>
 
@@ -212,8 +384,11 @@
     <section class="provision-section" id="provision" data-reveal>
       <div class="container">
         <div class="section-head">
-          <h2>Prepara la partida en AirsoftHQ.net.</h2>
-          <p class="section-head__sub">Elige mapa exterior o CQB cenital, ajusta tu nick, tiempo de desangre y objetivos, y envíalo al visor en segundos.</p>
+          <div>
+            <span class="section-eyebrow">02 · Antes de la partida · KIPP Provision</span>
+            <h2>Prepara la partida en AirsoftHQ.net.</h2>
+          </div>
+          <p class="section-head__sub">Elige mapa exterior o CQB cenital, ajusta tu nick, rol, tiempo de desangre y objetivos, y envíalo al visor en segundos.</p>
         </div>
 
         <div class="prov-workbench">
@@ -235,13 +410,23 @@
               </button>
             </div>
 
-            <div class="prov-fields">
+            <div class="prov-fields prov-fields--3">
               <div class="prov-field">
                 <label class="ctrl-group__label" for="prov-nick">Nick del jugador</label>
                 <div class="prov-nick-wrap">
                   <input id="prov-nick" class="prov-input" type="text" maxlength="14" value="Viper" autocomplete="off" spellcheck="false">
                   <span class="prov-callsign-pill" id="prov-callsign-preview">#01 VIP</span>
                 </div>
+              </div>
+
+              <div class="prov-field">
+                <label class="ctrl-group__label" for="prov-role">Rol táctico</label>
+                <select id="prov-role" class="prov-input">
+                  <option value="TL" selected>TL · Team Leader</option>
+                  <option value="ENG">ENG · Ingeniero</option>
+                  <option value="MED">MED · Médico</option>
+                  <option value="RIF">RIF · Fusilero</option>
+                </select>
               </div>
 
               <div class="prov-field">
@@ -307,6 +492,233 @@
       </div>
     </section>
 
+    <!-- 3D. AIRSOFTHQ.NET POST-MATCH DASHBOARD & INTERACTIVE TACTICAL REPLAY -->
+    <section class="replay-section" id="replay" data-reveal>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-eyebrow">03 · Después de la partida · KIPP Replay</span>
+            <h2>Revive la partida en AirsoftHQ.net.</h2>
+          </div>
+          <p class="section-head__sub">Dashboard de resultados por bando y replay táctico interactivo con escuadras, balizas, rachas y bajas en tiempo real.</p>
+        </div>
+
+        <div class="replay-shell" id="tars-replay-app">
+          <!-- Top AirsoftHQ.net App Bar -->
+          <div class="replay-topbar">
+            <div class="replay-topbar__left">
+              <span class="prov-url">airsofthq.net / matches / cota-420 / replay</span>
+              <span class="replay-meta-pill" id="replay-meta-pill">Operación Cota 420 · 2v2 Escuadras · 16 jugadores</span>
+            </div>
+            <div class="replay-topbar__right">
+              <span class="prov-badge" id="replay-source-badge">tars-replay-v1 · 30 min</span>
+              <label class="chip-btn chip-btn--compact replay-upload-btn" title="Cargar otro fichero JSON tars-replay-v1">
+                Cargar JSON
+                <input type="file" id="replay-file-input" accept="application/json,.json" hidden>
+              </label>
+            </div>
+          </div>
+
+          <!-- Post-Match Dashboard: Team Scorecards -->
+          <div class="replay-dashboard" id="replay-dashboard" aria-label="Dashboard de resultados por equipo">
+            <article class="replay-team-card replay-team-card--alpha" data-team-card="1">
+              <div class="replay-team-card__head">
+                <div class="replay-team-card__id">
+                  <span class="replay-team-dot replay-team-dot--alpha" aria-hidden="true"></span>
+                  <div>
+                    <h3 class="replay-team-card__name" id="dash-t1-name">Task Force Alpha</h3>
+                    <span class="replay-team-card__squads">ALFA-1 · ALFA-2 · 8 jugadores</span>
+                  </div>
+                </div>
+                <div class="replay-team-card__score-wrap">
+                  <span class="replay-winner-badge" id="dash-t1-winner">GANADOR</span>
+                  <div class="replay-team-card__points">
+                    <span class="replay-points-num num" id="dash-t1-points">450</span>
+                    <span class="replay-points-unit">pts</span>
+                  </div>
+                </div>
+              </div>
+              <dl class="replay-kpi-grid">
+                <div class="replay-kpi">
+                  <dt>Muertes</dt>
+                  <dd class="num" id="dash-t1-deaths">6</dd>
+                </div>
+                <div class="replay-kpi">
+                  <dt>Respawns</dt>
+                  <dd class="num" id="dash-t1-respawns">4</dd>
+                </div>
+                <div class="replay-kpi">
+                  <dt>Logradas</dt>
+                  <dd class="num replay-kpi--ok" id="dash-t1-m-ok">3</dd>
+                </div>
+                <div class="replay-kpi">
+                  <dt>No logradas</dt>
+                  <dd class="num replay-kpi--fail" id="dash-t1-m-fail">2</dd>
+                </div>
+              </dl>
+              <div class="replay-team-card__foot" id="dash-t1-foot">
+                Curaciones médico: 2 · Ingeniero: 1 · Recorrido: 8,1 km
+              </div>
+            </article>
+
+            <article class="replay-team-card replay-team-card--bravo" data-team-card="2">
+              <div class="replay-team-card__head">
+                <div class="replay-team-card__id">
+                  <span class="replay-team-dot replay-team-dot--bravo" aria-hidden="true"></span>
+                  <div>
+                    <h3 class="replay-team-card__name" id="dash-t2-name">Sindicato Bravo</h3>
+                    <span class="replay-team-card__squads">BRAVO-1 · BRAVO-2 · 8 jugadores</span>
+                  </div>
+                </div>
+                <div class="replay-team-card__score-wrap">
+                  <span class="replay-winner-badge" id="dash-t2-winner" hidden>GANADOR</span>
+                  <div class="replay-team-card__points">
+                    <span class="replay-points-num num" id="dash-t2-points">425</span>
+                    <span class="replay-points-unit">pts</span>
+                  </div>
+                </div>
+              </div>
+              <dl class="replay-kpi-grid">
+                <div class="replay-kpi">
+                  <dt>Muertes</dt>
+                  <dd class="num" id="dash-t2-deaths">8</dd>
+                </div>
+                <div class="replay-kpi">
+                  <dt>Respawns</dt>
+                  <dd class="num" id="dash-t2-respawns">6</dd>
+                </div>
+                <div class="replay-kpi">
+                  <dt>Logradas</dt>
+                  <dd class="num replay-kpi--ok" id="dash-t2-m-ok">4</dd>
+                </div>
+                <div class="replay-kpi">
+                  <dt>No logradas</dt>
+                  <dd class="num replay-kpi--fail" id="dash-t2-m-fail">3</dd>
+                </div>
+              </dl>
+              <div class="replay-team-card__foot" id="dash-t2-foot">
+                Curaciones médico: 2 · Ingeniero: 3 · Recorrido: 7,5 km
+              </div>
+            </article>
+          </div>
+
+          <!-- Interactive Replay Stage: Tactical Map + Live Side Inspector -->
+          <div class="replay-stage-grid">
+            <div class="replay-map-col">
+              <!-- Filters & Camera Controls -->
+              <div class="replay-toolbar">
+                <div class="replay-toolbar__group" role="group" aria-label="Filtrar vista por bando">
+                  <button class="chip-btn chip-btn--compact" type="button" data-replay-team="all" aria-pressed="true">Campo entero</button>
+                  <button class="chip-btn chip-btn--compact" type="button" data-replay-team="1" aria-pressed="false">Alpha</button>
+                  <button class="chip-btn chip-btn--compact" type="button" data-replay-team="2" aria-pressed="false">Bravo</button>
+                </div>
+
+                <div class="replay-toolbar__selects">
+                  <label class="visually-hidden" for="replay-squad-select">Filtrar por escuadra</label>
+                  <select class="replay-select" id="replay-squad-select">
+                    <option value="all">Todas las escuadras</option>
+                  </select>
+
+                  <label class="visually-hidden" for="replay-player-select">Filtrar por jugador</label>
+                  <select class="replay-select" id="replay-player-select">
+                    <option value="all">Todos los jugadores</option>
+                  </select>
+                </div>
+
+                <div class="replay-toolbar__toggles" role="group" aria-label="Opciones visuales del mapa">
+                  <button class="chip-btn chip-btn--compact" type="button" id="replay-follow-btn" aria-pressed="false" title="Centrar cámara en la escuadra o jugador seleccionado">Seguir</button>
+                  <button class="chip-btn chip-btn--compact" type="button" id="replay-trails-btn" aria-pressed="true">Rastros</button>
+                  <button class="chip-btn chip-btn--compact" type="button" id="replay-cones-btn" aria-pressed="true">Rumbo</button>
+                </div>
+              </div>
+
+              <!-- High-DPI Tactical Map Canvas -->
+              <div class="replay-map-wrap">
+                <canvas class="replay-canvas" id="replay-canvas" width="920" height="580" aria-label="Mapa táctico interactivo con replay de partida AirsoftHQ TARS"></canvas>
+
+                <!-- Broadcast HUD Top Overlay -->
+                <div class="replay-hud-top">
+                  <div class="replay-hud-score" aria-live="off">
+                    <span class="replay-hud-team replay-hud-team--alpha">ALPHA <strong class="num" id="hud-score-1">0</strong></span>
+                    <span class="replay-hud-clock num" id="hud-clock">00:00</span>
+                    <span class="replay-hud-team replay-hud-team--bravo"><strong class="num" id="hud-score-2">0</strong> BRAVO</span>
+                  </div>
+                  <span class="replay-hud-focus" id="hud-focus-pill">Campo completo</span>
+                </div>
+
+                <!-- Dynamic Action Banner Overlay -->
+                <div class="replay-hud-banner" id="replay-hud-banner" aria-live="polite" hidden>
+                  <span class="replay-hud-banner__tag" id="replay-banner-tag">EVENTO</span>
+                  <span class="replay-hud-banner__text" id="replay-banner-text"></span>
+                </div>
+
+                <!-- Compact Tactical Legend -->
+                <div class="replay-legend" aria-label="Leyenda del mapa">
+                  <span><i class="leg-dot leg-dot--alpha"></i>Alpha</span>
+                  <span><i class="leg-dot leg-dot--bravo"></i>Bravo</span>
+                  <span><i class="leg-dot leg-dot--medic"></i>Médico</span>
+                  <span><i class="leg-dot leg-dot--dead"></i>Eliminado (a respawn)</span>
+                  <span><i class="leg-dot leg-dot--vip"></i>VIP móvil</span>
+                  <span><i class="leg-dot leg-dot--bomb"></i>Bomba / Demolición</span>
+                </div>
+              </div>
+
+              <!-- Playback Timeline & Event Markers -->
+              <div class="replay-controls">
+                <div class="replay-controls__buttons">
+                  <button class="btn btn--primary btn--compact" type="button" id="replay-play-btn">Reproducir</button>
+                  <button class="chip-btn chip-btn--compact" type="button" id="replay-reset-btn" aria-label="Reiniciar al minuto 00:00">00:00</button>
+                  <div class="replay-speeds" role="group" aria-label="Velocidad de reproducción">
+                    <button class="chip-btn chip-btn--compact" type="button" data-replay-speed="2" aria-pressed="false">2×</button>
+                    <button class="chip-btn chip-btn--compact" type="button" data-replay-speed="6" aria-pressed="true">6×</button>
+                    <button class="chip-btn chip-btn--compact" type="button" data-replay-speed="15" aria-pressed="false">15×</button>
+                    <button class="chip-btn chip-btn--compact" type="button" data-replay-speed="30" aria-pressed="false">30×</button>
+                  </div>
+                  <span class="replay-time-readout num" id="replay-time-readout">00:00 / 30:00</span>
+                </div>
+
+                <div class="replay-scrubber-wrap">
+                  <div class="replay-markers" id="replay-markers" aria-hidden="true"></div>
+                  <label class="visually-hidden" for="replay-scrubber">Línea de tiempo de la partida</label>
+                  <input class="heading-slider replay-scrubber" id="replay-scrubber" type="range" min="0" max="1800" step="1" value="0">
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Inspector: Live Event Feed / Missions / Squads & Players -->
+            <aside class="replay-sidebar" aria-label="Inspector táctico de la partida">
+              <div class="replay-side-tabs" role="tablist" aria-label="Secciones del inspector">
+                <button class="replay-side-tab" type="button" role="tab" data-side-tab="events" aria-selected="true">Eventos</button>
+                <button class="replay-side-tab" type="button" role="tab" data-side-tab="missions" aria-selected="false">Misiones</button>
+                <button class="replay-side-tab" type="button" role="tab" data-side-tab="roster" aria-selected="false">Escuadras</button>
+              </div>
+
+              <!-- Tab 1: Chronological Event Feed -->
+              <div class="replay-side-panel" data-side-panel="events">
+                <div class="replay-event-filters" role="group" aria-label="Filtrar eventos">
+                  <button class="chip-btn chip-btn--compact" type="button" data-ev-filter="all" aria-pressed="true">Todos</button>
+                  <button class="chip-btn chip-btn--compact" type="button" data-ev-filter="objectives" aria-pressed="false">Misiones</button>
+                  <button class="chip-btn chip-btn--compact" type="button" data-ev-filter="combat" aria-pressed="false">Combate</button>
+                  <button class="chip-btn chip-btn--compact" type="button" data-ev-filter="streaks" aria-pressed="false">Rachas</button>
+                </div>
+                <ul class="replay-feed" id="replay-feed"></ul>
+              </div>
+
+              <!-- Tab 2: Missions Breakdown -->
+              <div class="replay-side-panel" data-side-panel="missions" hidden>
+                <ul class="replay-missions-list" id="replay-missions-list"></ul>
+              </div>
+
+              <!-- Tab 3: Squads & Players Live Roster -->
+              <div class="replay-side-panel" data-side-panel="roster" hidden>
+                <div class="replay-roster" id="replay-roster"></div>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 4. SWITCHER (Jugadores vs. Campos de airsoft) -->
     <section class="modes-section" id="modos" data-reveal>
       <div class="container">
@@ -345,12 +757,12 @@
           <div id="panel-fields" role="tabpanel" aria-labelledby="tab-fields" hidden>
             <ul class="rows-list">
               <li class="rows-list__item">
-                <h3>Aprovisionamiento en AirsoftHQ.net</h3>
-                <p>Asigna equipo, escuadra, reglas de médico y mapa del campo por USB-C en segundos.</p>
+                <h3>Aprovisionamiento en KIPP (AirsoftHQ.net)</h3>
+                <p>Asigna equipo, escuadra, reglas de médico y mapa del campo por USB-C a cualquier <strong>TARS HUD</strong> o <strong>TARS PIP</strong> en segundos.</p>
               </li>
               <li class="rows-list__item">
-                <h3>Consola Game Master y balizas</h3>
-                <p>Mapa en vivo de ambos bandos, objetivos dinámicos y futuras balizas tácticas en desarrollo.</p>
+                <h3>Consola KIPP y balizas CASE</h3>
+                <p>Mapa en vivo para Game Masters (<code>KIPP-GM</code>) y Comandantes (<code>KIPP-CMD</code>) conectado con balizas tácticas <strong>CASE</strong> (objetivos, captura y respawn móvil).</p>
               </li>
               <li class="rows-list__item">
                 <h3>Rachas tácticas en ruta</h3>
@@ -366,48 +778,56 @@
       </div>
     </section>
 
-    <!-- 5. SPECIFICATION LEDGER TABLE -->
+    <!-- 5. SPECIFICATION COMPARISON LEDGER TABLE (TARS HUD vs TARS PIP) -->
     <section class="specs-section" id="especificaciones" data-reveal>
       <div class="container">
         <div class="section-head">
-          <h2>Especificaciones técnicas.</h2>
-          <p class="section-head__sub">Especificaciones de la primera edición de AirsoftHQ TARS.</p>
+          <h2>Comparativa técnica: HUD vs PIP.</h2>
+          <p class="section-head__sub">Mismo corazón electrónico, firmware y enlace LoRa en dos formatos físicos complementarios.</p>
         </div>
 
         <div class="spec-table-wrap">
-          <table class="spec-table">
+          <table class="spec-table spec-table--compare">
             <thead>
               <tr>
                 <th scope="col">Subsistema</th>
-                <th scope="col">Implementación</th>
-                <th scope="col">Especificación</th>
+                <th scope="col">TARS HUD (Réplica)</th>
+                <th scope="col">TARS PIP (Muñeca)</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Enlace de radio</td>
-                <td>Señal de radio propia de largo alcance, sin cobertura ni datos</td>
-                <td class="spec-val">Largo alcance</td>
+                <td>Montaje y formato</td>
+                <td>Raíl Picatinny a 45° (o recto) · 48 × 56,5 × 86,5&nbsp;mm</td>
+                <td>Antebrazo con 2 correas tácticas de 25&nbsp;mm · 109 × 77 × 30&nbsp;mm</td>
               </tr>
               <tr>
                 <td>Pantalla principal</td>
-                <td>Panel circular IPS de alto brillo con escudo balístico Lexan de 3&nbsp;mm</td>
-                <td class="spec-val">240 × 240&nbsp;px</td>
+                <td>1,28&quot; circular IPS · <strong>240 × 240&nbsp;px</strong> + OLED auxiliar superior</td>
+                <td>3,5&quot; panorámica IPS · <strong>480 × 320&nbsp;px</strong> (mapa + panel de escuadra)</td>
               </tr>
               <tr>
-                <td>Navegación</td>
-                <td>Receptor satelital GNSS dedicado y brújula digital integrada</td>
-                <td class="spec-val">GPS + brújula 360°</td>
+                <td>Control con guantes</td>
+                <td>1 dial rotatorio con pulsador y protectores chevrón</td>
+                <td>3 botones táctiles grandes (ARRIBA / OK / ABAJO) con guardas</td>
               </tr>
               <tr>
-                <td>Chasis y energía</td>
-                <td>Carcasa modular Picatinny con batería LiPo de 3000&nbsp;mAh e interruptor físico</td>
-                <td class="spec-val">48 × 56,5 × 86,5&nbsp;mm</td>
+                <td>Protección frontal</td>
+                <td>Escudo Lexan 2&nbsp;mm en marco frontal «H» intercambiable</td>
+                <td>Escudo Lexan 2&nbsp;mm + sobremarco táctico blindado bicolor</td>
               </tr>
               <tr>
-                <td>Firmware y nube</td>
-                <td>Configuración directa, firmware a medida, mapas satélite y estadísticas por USB o Wi-Fi</td>
-                <td class="spec-val">AirsoftHQ.net</td>
+                <td>Radio y navegación</td>
+                <td colspan="2" class="spec-shared">Enlace propio LoRa 868&nbsp;MHz de largo alcance (100 % interoperable entre HUD y PIP) · GNSS dedicado · Brújula digital 360°</td>
+              </tr>
+              <tr>
+                <td>Energía y autonomía</td>
+                <td>Batería LiPo 3000&nbsp;mAh + interruptor físico + carga USB-C</td>
+                <td>Batería LiPo 3000&nbsp;mAh (o perfil fino 2000&nbsp;mAh) + interruptor físico + USB-C</td>
+              </tr>
+              <tr>
+                <td>Ecosistema y nube</td>
+                <td colspan="2" class="spec-shared"><strong>AirsoftHQ.net</strong> · Aprovisionamiento y mapas satélite · Compatible con balizas <strong>CASE</strong> y consola <strong>KIPP</strong> (GM / CMD / Replay)</td>
               </tr>
             </tbody>
           </table>
@@ -419,8 +839,8 @@
     <section class="protector-section" id="protector" data-reveal>
       <div class="container protector-split">
         <div class="protector-copy">
-          <h2>Protector trasero personalizable.</h2>
-          <p class="lead">Cubre el USB-C e imprímelo en 3D con tu callsign o logo.</p>
+          <h2>Personalización 3D modular.</h2>
+          <p class="lead">Cubre el USB-C de <strong>TARS HUD</strong> con tu callsign o logo de equipo en 3D — y combina dos colores en el sobremarco táctico de <strong>TARS PIP</strong>.</p>
           <div class="field-actions">
             <a class="btn btn--ghost" href="https://openscad.ochafik.com/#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" target="_blank" rel="noopener">Personalizar protector 3D</a>
             <a class="btn btn--ghost" href="./assets/tars_rear_cap.scad" download="tars_rear_cap.scad">Descargar .scad</a>
@@ -455,6 +875,16 @@
             <input id="wl-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="nombre@ejemplo.com" required>
           </div>
 
+          <div class="field field--full">
+            <label for="wl-model">¿Qué formato te interesa?</label>
+            <select id="wl-model" name="model_interest" required>
+              <option value="hud">TARS HUD — Visor de réplica (Picatinny 1,28&quot;)</option>
+              <option value="pip">TARS PIP — Terminal de muñeca (Antebrazo 3,5&quot;)</option>
+              <option value="both">Ambos formatos (TARS HUD + TARS PIP)</option>
+              <option value="ecosystem">Ecosistema para mi campo (TARS + CASE + KIPP)</option>
+            </select>
+          </div>
+
           <div class="field">
             <label for="wl-role">Perfil</label>
             <select id="wl-role" name="profile" required>
@@ -467,7 +897,7 @@
           <div class="field">
             <label for="wl-intent">Cómo te interesaría usarlo</label>
             <select id="wl-intent" name="intent" required>
-              <option value="buy">Comprarlo para mi réplica</option>
+              <option value="buy">Comprarlo para mi equipamiento</option>
               <option value="rent">Alquilarlo en partidas o eventos</option>
               <option value="b2b_fleet">Lote para mi campo</option>
             </select>
@@ -493,23 +923,120 @@
       </div>
 
       <div class="footer-bar">
-        <span>AirsoftHQ TARS, Tactical Airsoft Radar System.</span>
+        <span>AirsoftHQ TARS (HUD · PIP) · CASE · KIPP.</span>
         <ul class="footer-links">
           <li><a href="#inicio">Radar</a></li>
-          <li><a href="#campo">Diseño</a></li>
+          <li><a href="#formatos">HUD vs PIP</a></li>
           <li><a href="#visor-3d">Vista 3D</a></li>
           <li><a href="#provision">Cargar partida</a></li>
+          <li><a href="#replay">Replay</a></li>
           <li><a href="#modos">Campos</a></li>
           <li><a href="#especificaciones">Especificaciones</a></li>
-          <li><a href="#protector">Protector 3D</a></li>
+          <li><a href="#protector">Personalización 3D</a></li>
         </ul>
         <span data-credits>Cartografía: <a href="https://pnoa.ign.es/">PNOA IGN España</a> (CC BY 4.0)</span>
       </div>
     </div>
   </footer>
 
+  <!-- Floating Quick-Access Pill (appears below Hero, hides at footer #waitlist) -->
+  <button
+    class="waitlist-fab"
+    id="waitlist-fab"
+    type="button"
+    aria-haspopup="dialog"
+    aria-controls="waitlist-drawer"
+    aria-expanded="false"
+    aria-label="Abrir formulario de acceso anticipado">
+    <span class="waitlist-fab__dot" aria-hidden="true"></span>
+    <span class="waitlist-fab__text">Acceso anticipado</span>
+  </button>
+
+  <!-- Slide-Over Right Waitlist Drawer -->
+  <div class="waitlist-drawer-backdrop" id="waitlist-backdrop" hidden></div>
+  <aside
+    class="waitlist-drawer"
+    id="waitlist-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="waitlist-drawer-title"
+    hidden>
+    <div class="waitlist-drawer__head">
+      <div>
+        <span class="waitlist-drawer__eyebrow">AirsoftHQ TARS · 1.ª edición</span>
+        <h2 class="waitlist-drawer__title" id="waitlist-drawer-title">Acceso anticipado</h2>
+      </div>
+      <button class="waitlist-drawer__close" id="waitlist-drawer-close" type="button" aria-label="Cerrar panel de reserva">&times;</button>
+    </div>
+
+    <p class="waitlist-drawer__lead">Prioridad para reservas de <strong>TARS HUD</strong>, <strong>TARS PIP</strong> y pruebas en campos colaboradores.</p>
+
+    <form class="waitlist-drawer__form" id="tars-drawer-form" novalidate>
+      <div class="field field--full">
+        <label for="wl-d-email">Correo electrónico</label>
+        <input id="wl-d-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="nombre@ejemplo.com" required>
+      </div>
+
+      <div class="field field--full">
+        <label for="wl-d-model">¿Qué formato te interesa?</label>
+        <select id="wl-d-model" name="model_interest" required>
+          <option value="hud">TARS HUD — Visor de réplica (Picatinny 1,28&quot;)</option>
+          <option value="pip">TARS PIP — Terminal de muñeca (Antebrazo 3,5&quot;)</option>
+          <option value="both">Ambos formatos (TARS HUD + TARS PIP)</option>
+          <option value="ecosystem">Ecosistema para mi campo (TARS + CASE + KIPP)</option>
+        </select>
+      </div>
+
+      <details class="waitlist-drawer__extra">
+        <summary>Añadir perfil, uso y rango de precio (opcional)</summary>
+        <div class="waitlist-drawer__extra-grid">
+          <div class="field field--full">
+            <label for="wl-d-role">Perfil</label>
+            <select id="wl-d-role" name="profile">
+              <option value="player">Jugador o escuadra</option>
+              <option value="field">Campo de airsoft u organizador</option>
+              <option value="shop">Tienda o distribuidor</option>
+            </select>
+          </div>
+
+          <div class="field field--full">
+            <label for="wl-d-intent">Cómo te interesaría usarlo</label>
+            <select id="wl-d-intent" name="intent">
+              <option value="buy">Comprarlo para mi equipamiento</option>
+              <option value="rent">Alquilarlo en partidas o eventos</option>
+              <option value="b2b_fleet">Lote para mi campo</option>
+            </select>
+          </div>
+
+          <div class="field field--full">
+            <label for="wl-d-price">Rango de precio razonable</label>
+            <select id="wl-d-price" name="price_range">
+              <option value="">Prefiero no indicarlo</option>
+              <option value="under_100">Menos de 100&nbsp;€</option>
+              <option value="100_150">Entre 100&nbsp;€ y 150&nbsp;€</option>
+              <option value="150_220">Entre 150&nbsp;€ y 220&nbsp;€</option>
+              <option value="over_220">Más de 220&nbsp;€</option>
+            </select>
+          </div>
+        </div>
+      </details>
+
+      <div class="form-actions">
+        <button class="btn btn--primary waitlist-drawer__submit" type="submit">Solicitar acceso anticipado</button>
+      </div>
+
+      <p class="form-help" id="wl-d-help" aria-live="polite"></p>
+    </form>
+
+    <div class="waitlist-drawer__foot">
+      <span>Sin spam · Solo avisos de lanzamiento y betas de campo.</span>
+    </div>
+  </aside>
+
   <script src="./radar.js"></script>
   <script src="./tars-3d.js"></script>
+  <script src="./replay-data.js"></script>
+  <script src="./replay.js"></script>
   <script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
 document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
 </body>

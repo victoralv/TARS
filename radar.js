@@ -76,7 +76,15 @@
         healed: 'CONFIRMAR CURA',
         revive: 'VOLVER A VIVO',
         respawn: 'IR A RESPAWN',
+        rally: 'REAGRUPAR',
         support: 'PEDIR APOYO',
+        tlOrders: 'ORDENES TL',
+        tlOrdersTitle: 'ORDENES TL',
+        engCall: 'LLAMAR INGENIERO',
+        missions: 'MISIONES',
+        missionsTitle: 'MISIONES GM/CMD',
+        manipulate: 'MANIPULAR',
+        cancelOp: 'CANCELAR ACCION',
         config: 'CONFIGURACION',
         stats: 'ESTADISTICAS',
         charge: 'MODO CARGA',
@@ -98,8 +106,8 @@
         statsTitle: 'ESTADISTICAS',
         sysTitle: 'INFO SISTEMA',
         viewNames: {
-          RADAR: 'Radar', MENU: 'Menú táctico', PING_DIST: 'Ping contacto',
-          CONFIG: 'Configuración', BRIGHTNESS: 'Brillo', THEME: 'Tema visual',
+          RADAR: 'Radar', MENU: 'Menú táctico', TL_ORDERS: 'Órdenes TL', MISSIONS: 'Misiones GM/CMD',
+          PING_DIST: 'Ping contacto', CONFIG: 'Configuración', BRIGHTNESS: 'Brillo', THEME: 'Tema visual',
           LANGUAGE: 'Idioma', CALIBRATION: 'Calibración', STATS: 'Estadísticas',
           SYS_INFO: 'Info sistema', CHARGE_NOTICE: 'Modo carga', CHARGE_ACTIVE: 'Modo carga',
           PROVISIONING: 'Cargando partida'
@@ -116,7 +124,15 @@
         healed: 'CONFIRM HEAL',
         revive: 'BACK TO ALIVE',
         respawn: 'GO TO RESPAWN',
+        rally: 'REGROUP',
         support: 'REQ. SUPPORT',
+        tlOrders: 'TL ORDERS',
+        tlOrdersTitle: 'TL ORDERS',
+        engCall: 'CALL ENGINEER',
+        missions: 'MISSIONS',
+        missionsTitle: 'GM/CMD MISSIONS',
+        manipulate: 'INTERACT',
+        cancelOp: 'ABORT ACTION',
         config: 'SETTINGS',
         stats: 'STATISTICS',
         charge: 'CHARGE MODE',
@@ -138,8 +154,8 @@
         statsTitle: 'STATISTICS',
         sysTitle: 'SYSTEM INFO',
         viewNames: {
-          RADAR: 'Radar', MENU: 'Tactical menu', PING_DIST: 'Contact ping',
-          CONFIG: 'Settings', BRIGHTNESS: 'Brightness', THEME: 'Visual theme',
+          RADAR: 'Radar', MENU: 'Tactical menu', TL_ORDERS: 'TL Orders', MISSIONS: 'GM/CMD Missions',
+          PING_DIST: 'Contact ping', CONFIG: 'Settings', BRIGHTNESS: 'Brightness', THEME: 'Visual theme',
           LANGUAGE: 'Language', CALIBRATION: 'Calibration', STATS: 'Statistics',
           SYS_INFO: 'System info', CHARGE_NOTICE: 'Charge mode', CHARGE_ACTIVE: 'Charge mode',
           PROVISIONING: 'Loading match'
@@ -181,9 +197,15 @@
           { id: 'OBJ-A', label: 'OBJ-A', kind: 'flag',    x: 52,  y: 42,  triggerM: 180 },
           { id: 'OBJ-B', label: 'EXTR',  kind: 'extract', x: -58, y: -28, triggerM: 180 }
         ],
+        missions: [
+          { id: 'M01', code: 'BOMB-S',  titleEs: 'DESACTIVAR BOMBA',  titleEn: 'DEFUSE BOMB',     action: 'DEFUSE',    reqRole: 'ENG', issuer: 'GM',  durationSec: 12, blastSec: 0, x: 34,  y: 26,  acked: false, shared: false, completed: false },
+          { id: 'M02', code: 'TERM-E',  titleEs: 'HACKEAR TERMINAL',  titleEn: 'HACK TERMINAL',   action: 'HACK',      reqRole: 'ENG', issuer: 'GM',  durationSec: 10, blastSec: 0, x: -42, y: 38,  acked: true,  shared: true,  completed: false },
+          { id: 'M03', code: 'GATE-W',  titleEs: 'DESTRUIR COMPUERTA',titleEn: 'DESTROY GATE',    action: 'DESTROY',   reqRole: 'ANY', issuer: 'CMD', durationSec: 8,  blastSec: 5, x: 40,  y: -30, acked: true,  shared: true,  completed: false },
+          { id: 'M04', code: 'VIP-01',  titleEs: 'TRANSPORTAR VIP',   titleEn: 'TRANSPORT VIP',   action: 'TRANSPORT', reqRole: 'ANY', issuer: 'GM',  durationSec: 6,  blastSec: 0, x: -24, y: -34, dest: { x: -58, y: -28 }, acked: true, shared: true, completed: false }
+        ],
         squad: [
           { id: 'DOC', role: 'MED', bx: -28, by: 36,  rx: 5, ry: 6, spd: 0.28, ph: 1.4, sameSquad: true,  status: 'ALIVE' },
-          { id: 'GHO', role: 'RIF', bx: 48,  by: -14, rx: 6, ry: 5, spd: 0.34, ph: 0.4, sameSquad: true,  status: 'ALIVE' },
+          { id: 'SPA', role: 'ENG', bx: 48,  by: -14, rx: 6, ry: 5, spd: 0.34, ph: 0.4, sameSquad: true,  status: 'ALIVE' },
           { id: 'KAI', role: 'RIF', bx: -54, by: 12,  rx: 5, ry: 4, spd: 0.24, ph: 3.1, sameSquad: false, status: 'ALIVE' },
           { id: 'REX', role: 'RIF', bx: 20,  by: -56, rx: 2, ry: 2, spd: 0.12, ph: 2.2, sameSquad: true,  status: 'ELIMINATED' }
         ]
@@ -196,7 +218,7 @@
         pickerSpanM: 42,
         defaultZoomIdx: 0, // 50 m
         nick: 'Spectre',
-        role: 'RIF',
+        role: 'ENG',
         squadLabel: 'T1 / CQB-1',
         bleedoutSec: 60,
         healsMax: 1,
@@ -205,9 +227,14 @@
           { id: 'OBJ-A', label: 'BOMB-A', kind: 'bomb',    x: -24, y: 12,  triggerM: 90 },
           { id: 'OBJ-B', label: 'OBJ-B',  kind: 'extract', x: 23,  y: 22,  triggerM: 90 }
         ],
+        missions: [
+          { id: 'M01', code: 'BOMB-A',  titleEs: 'DESACTIVAR BOMBA',  titleEn: 'DEFUSE BOMB',     action: 'DEFUSE',    reqRole: 'ENG', issuer: 'GM',  durationSec: 10, blastSec: 0, x: -24, y: 12,  acked: false, shared: false, completed: false },
+          { id: 'M02', code: 'SRV-NE',  titleEs: 'HACKEAR SERVIDOR',  titleEn: 'HACK SERVER',     action: 'HACK',      reqRole: 'ANY', issuer: 'CMD', durationSec: 8,  blastSec: 0, x: 20,  y: 22,  acked: true,  shared: true,  completed: false },
+          { id: 'M03', code: 'DOOR-S',  titleEs: 'DESTRUIR PUERTA',   titleEn: 'DESTROY DOOR',    action: 'DESTROY',   reqRole: 'ANY', issuer: 'CMD', durationSec: 7,  blastSec: 4, x: 21,  y: -14, acked: true,  shared: true,  completed: false }
+        ],
         squad: [
           { id: 'DOC', role: 'MED', bx: -10, by: -17, rx: 2.2, ry: 1.8, spd: 0.42, ph: 1.1, sameSquad: true,  status: 'ALIVE' },
-          { id: 'BRK', role: 'RIF', bx: -22, by: -9,  rx: 2.0, ry: 2.6, spd: 0.50, ph: 0.5, sameSquad: true,  status: 'ALIVE' },
+          { id: 'SPA', role: 'ENG', bx: -22, by: -9,  rx: 2.0, ry: 2.6, spd: 0.50, ph: 0.5, sameSquad: true,  status: 'ALIVE' },
           { id: 'KAI', role: 'RIF', bx: 19,  by: -11, rx: 2.6, ry: 2.0, spd: 0.46, ph: 2.6, sameSquad: true,  status: 'ALIVE' },
           { id: 'VEX', role: 'RIF', bx: 8,   by: 18,  rx: 2.2, ry: 1.6, spd: 0.36, ph: 3.9, sameSquad: false, status: 'ALIVE' }
         ]
@@ -242,6 +269,8 @@
       },
       provision: null,
       menuIdx: 0,
+      tlOrdersIdx: 0,
+      missionsIdx: 0,
       cfgIdx: 0,
       pingDistIdx: 2, // 30m default
       lockedHeading: 34,
@@ -262,6 +291,12 @@
       dragStartHdg: 0,
       pings: [],
       supportReq: null,
+      rally: null,
+      engCall: null,
+      matchCtrl: { phase: 'RUNNING', remSec: 0 },
+      assignedMissions: MATCH_PRESETS.outdoor.missions.map((m) => ({ ...m, dest: m.dest ? { ...m.dest } : null })),
+      nearMissionIdx: -1,
+      activeOp: null,
       toast: null,
       stats: { pingsSent: 0, medicCalls: 0, battery: 88, rssi: -74, snr: 9.5 }
     };
@@ -431,28 +466,78 @@
       if (headingInput && !st.draggingRadar) headingInput.value = String(h);
     }
 
+    function missionActionLabel(action) {
+      const en = st.lang === 'EN';
+      if (action === 'DEFUSE') return en ? 'DEFUSE' : 'DESACTIVAR';
+      if (action === 'HACK') return en ? 'HACK' : 'HACKEAR';
+      if (action === 'DESTROY') return en ? 'DESTROY' : 'DESTRUIR';
+      if (action === 'TRANSPORT') return en ? 'TRANSPORT' : 'TRANSPORTAR';
+      return en ? 'INTERACT' : 'MANIPULAR';
+    }
+
+    function canRoleManipulate(m) {
+      if (!m) return false;
+      return !m.reqRole || m.reqRole === 'ANY' || m.reqRole === st.match.role;
+    }
+
     function getMenuItems() {
       const t = tr();
       const combatLbl =
         st.status === 'MEDIC' ? t.healed :
         st.status === 'ELIMINATED' ? t.revive : t.wounded;
       const alive = st.status === 'ALIVE';
-      const items = [
+      const isTl = st.match.role === 'TL';
+      const items = [];
+
+      // Contextual position-0 "MANIPULAR" / "CANCELAR ACCION" (matching UIController.cpp)
+      if (alive && st.matchCtrl.phase === 'RUNNING') {
+        if (st.activeOp) {
+          items.push({ id: 'MANIPULATE', label: t.cancelOp, icon: 'wrench', accent: 'bomb' });
+        } else if (st.nearMissionIdx >= 0 && st.assignedMissions[st.nearMissionIdx] && !st.assignedMissions[st.nearMissionIdx].completed) {
+          const nm = st.assignedMissions[st.nearMissionIdx];
+          const ok = canRoleManipulate(nm);
+          const lbl = ok ? `${missionActionLabel(nm.action)}` : `${t.manipulate} (${nm.reqRole})`;
+          items.push({ id: 'MANIPULATE', label: lbl, icon: 'wrench', accent: ok ? 'accent' : 'dead' });
+        }
+      }
+
+      items.push(
         { id: 'PING',    label: t.pingContact, icon: 'target',  accent: 'bomb' },
-        { id: 'COMBAT',  label: combatLbl,     icon: 'med',     accent: st.status === 'ALIVE' ? 'bomb' : (st.status === 'MEDIC' ? 'medic' : 'accent') },
-        { id: 'SUPPORT', label: t.support,     icon: 'support', accent: 'tl' },
+        { id: 'COMBAT',  label: combatLbl,     icon: 'med',     accent: st.status === 'ALIVE' ? 'bomb' : (st.status === 'MEDIC' ? 'medic' : 'accent') }
+      );
+      if (isTl) {
+        items.push({ id: 'TL_ORDERS', label: t.tlOrders, icon: 'support', accent: 'tl' });
+      }
+      items.push(
         { id: 'CONFIG',  label: t.config,      icon: 'gear',    accent: 'accent' },
         { id: 'STATS',   label: t.stats,       icon: 'bars',    accent: 'accent' },
         { id: 'CHARGE',  label: t.charge,      icon: 'bolt',    accent: 'accent' },
         { id: 'EXIT',    label: t.exit,        icon: 'back',    accent: 'accent' }
-      ];
+      );
       if (st.status === 'MEDIC') {
-        items.splice(2, 0, { id: 'RESPAWN', label: t.respawn, icon: 'target', accent: 'tl' });
+        const combatPos = items.findIndex((i) => i.id === 'COMBAT');
+        items.splice(combatPos + 1, 0, { id: 'RESPAWN', label: t.respawn, icon: 'target', accent: 'tl' });
       }
       if (!alive) {
-        const tmp = items[0]; items[0] = items[1]; items[1] = tmp;
+        const pi = items.findIndex((i) => i.id === 'PING');
+        const ci = items.findIndex((i) => i.id === 'COMBAT');
+        if (pi >= 0 && ci >= 0 && pi < ci) {
+          const tmp = items[pi]; items[pi] = items[ci]; items[ci] = tmp;
+        }
       }
       return items;
+    }
+
+    function getTlOrdersItems() {
+      const t = tr();
+      const activeCnt = st.assignedMissions.filter((m) => !m.completed).length;
+      return [
+        { id: 'RALLY',    label: t.rally,    icon: 'rally',   accent: 'tl' },
+        { id: 'ENG_CALL', label: t.engCall,  icon: 'wrench',  accent: 'medic' },
+        { id: 'SUPPORT',  label: t.support,  icon: 'support', accent: 'tl' },
+        { id: 'MISSIONS', label: `${t.missions} (${activeCnt})`, icon: 'target', accent: 'accent' },
+        { id: 'BACK',     label: t.cfgBack,  icon: 'back',    accent: 'medic' }
+      ];
     }
 
     function getConfigItems() {
@@ -546,12 +631,13 @@
             }
             st.view = 'RADAR';
             setHint('Estado de combate actualizado.');
-          } else if (cur.id === 'SUPPORT') {
-            st.supportReq = { untilT: st.uiT + 12 };
-            st.view = 'RADAR';
-            showToast('APOYO TL', 'SOLICITADO A EQUIPO', 'tl', 2.8);
-            setHint('Solicitud de apoyo de Team Leader enviada.');
-            triggerSquadBroadcast('SUPPORT', 'APOYO TL', `${st.match.callsign} PIDE APOYO`, '#eab955');
+          } else if (cur.id === 'MANIPULATE') {
+            startOrAbortMissionOp();
+          } else if (cur.id === 'TL_ORDERS') {
+            st.view = 'TL_ORDERS';
+            st.tlOrdersIdx = 0;
+            st.menuActivityT = st.uiT;
+            setHint('Submenú ÓRDENES TL: Reagrupar, Llamar Ingeniero, Apoyo o Misiones GM/CMD.');
           } else if (cur.id === 'CONFIG') {
             st.view = 'CONFIG';
             st.cfgIdx = 0;
@@ -568,6 +654,71 @@
             st.view = 'RADAR';
             setHint('De vuelta al radar principal.');
           }
+        }
+      }
+      else if (st.view === 'TL_ORDERS') {
+        const items = getTlOrdersItems();
+        st.menuActivityT = st.uiT;
+        if (delta !== 0) {
+          st.tlOrdersIdx = (st.tlOrdersIdx + delta + items.length) % items.length;
+        } else if (ev === 'SHORT') {
+          const cur = items[st.tlOrdersIdx];
+          if (cur.id === 'RALLY') {
+            triggerRallyCall();
+          } else if (cur.id === 'ENG_CALL') {
+            triggerEngCall();
+          } else if (cur.id === 'SUPPORT') {
+            st.supportReq = { untilT: st.uiT + 12 };
+            st.view = 'RADAR';
+            showToast('APOYO TL', 'SOLICITADO A EQUIPO', 'tl', 2.8);
+            setHint('Solicitud de apoyo de Team Leader enviada.');
+            triggerSquadBroadcast('SUPPORT', 'APOYO TL', `${st.match.callsign} PIDE APOYO`, '#eab955');
+          } else if (cur.id === 'MISSIONS') {
+            st.view = 'MISSIONS';
+            st.missionsIdx = 0;
+            st.menuActivityT = st.uiT;
+            setHint('Misiones GM/CMD: pulsa OK para confirmar ACK y compartir a tu escuadra.');
+          } else if (cur.id === 'BACK') {
+            st.view = 'MENU';
+            st.menuActivityT = st.uiT;
+          }
+        } else if (ev === 'LONG') {
+          st.view = 'MENU';
+          st.menuActivityT = st.uiT;
+        }
+      }
+      else if (st.view === 'MISSIONS') {
+        const total = st.assignedMissions.length + 1; // +1 for BACK
+        st.menuActivityT = st.uiT;
+        if (delta !== 0) {
+          st.missionsIdx = (st.missionsIdx + delta + total) % total;
+        } else if (ev === 'SHORT') {
+          if (st.missionsIdx >= st.assignedMissions.length) {
+            st.view = 'TL_ORDERS';
+            st.menuActivityT = st.uiT;
+          } else {
+            const m = st.assignedMissions[st.missionsIdx];
+            const en = st.lang === 'EN';
+            if (!m.acked) {
+              m.acked = true;
+              showToast(`${m.id} ACK`, en ? 'CONFIRMED TO GM/CMD' : 'CONFIRMADA A GM/CMD', 'accent', 2.6);
+              setHint(`Misión ${m.id} confirmada por radio (MSG_MISSION_ACK). Pulsa de nuevo para compartir a tu escuadra.`);
+            } else if (!m.shared) {
+              m.shared = true;
+              showToast(`${m.id} -> SQ`, en ? 'SHARED WITH SQUAD' : 'ENVIADA A ESCUADRA', 'tl', 2.8);
+              setHint(`Misión ${m.id} compartida a tu escuadra por LoRa.`);
+              triggerSquadBroadcast('MISSION', `${m.id} ${missionActionLabel(m.action)}`, `${m.code} · ${m.reqRole}`, '#eab955');
+            } else {
+              // Jump straight into proximity to test Manipular on this mission
+              st.nearMissionIdx = st.missionsIdx;
+              st.view = 'RADAR';
+              showToast(m.id, `${missionActionLabel(m.action)} <=6m`, 'accent', 2.5);
+              setHint(`Aprox. a ${m.id} (${m.code}): abre el menú para usar MANIPULAR.`);
+            }
+          }
+        } else if (ev === 'LONG') {
+          st.view = 'TL_ORDERS';
+          st.menuActivityT = st.uiT;
         }
       }
       else if (st.view === 'PING_DIST') {
@@ -678,6 +829,236 @@
       triggerSquadBroadcast('PING', 'CONTACTO', `${preset.label} +- ${preset.unc}m`, '#f05438');
     }
 
+    function triggerRallyCall() {
+      if (st.status === 'ELIMINATED') {
+        st.view = 'RADAR';
+        return;
+      }
+      const en = st.lang === 'EN';
+      if (st.match.role === 'TL') {
+        st.rally = {
+          startT: st.uiT,
+          untilT: st.uiT + 18,
+          isLocalTl: true,
+          targetId: null,
+          reached: false
+        };
+        st.view = 'RADAR';
+        showToast(en ? 'REGROUP SENT' : 'REAGRUPAR', en ? 'SQUAD TRACKING TL' : 'ESCUADRA AL TL', 'tl', 3.0);
+        setHint('Llamada de reagrupación enviada: tu escuadra converge siguiendo al Team Lead en vivo.');
+        triggerSquadBroadcast('RALLY', en ? '! REGROUP' : '! REAGRUPAR', `${st.match.callsign} · LIVE`, '#9cff57');
+      } else {
+        const tlMate = squad.find((m) => m.sameSquad && m.status === 'ALIVE') || squad[0];
+        const targetId = tlMate ? tlMate.id : 'TL';
+        st.rally = {
+          startT: st.uiT,
+          untilT: st.uiT + 18,
+          isLocalTl: false,
+          targetId,
+          reached: false
+        };
+        st.view = 'RADAR';
+        showToast(en ? '! REGROUP' : '! REAGRUPAR', `${targetId} · LIVE`, 'tl', 4.5);
+        setHint(`Llamada de reagrupación recibida: siguiendo en vivo a ${targetId} (TL).`);
+      }
+    }
+
+    function triggerEngCall() {
+      if (st.status === 'ELIMINATED') {
+        st.view = 'RADAR';
+        return;
+      }
+      const en = st.lang === 'EN';
+      if (st.match.role === 'TL') {
+        st.engCall = {
+          startT: st.uiT,
+          untilT: st.uiT + 18,
+          isLocalTl: true,
+          targetId: null
+        };
+        st.view = 'RADAR';
+        showToast(en ? 'CALL ENGINEER' : 'LLAMAR ING.', en ? 'ENG TRACKING TL' : 'INGENIERO AL TL', 'medic', 3.0);
+        setHint('Llamada al Ingeniero enviada (MSG_ENG_CALL): el especialista SPA converge en vivo hacia tu posición.');
+        triggerSquadBroadcast('ENG_CALL', en ? '! ENGINEER' : '! INGENIERO', `${st.match.callsign} · LIVE`, '#5ce1ff');
+      } else {
+        const tlMate = squad.find((m) => m.sameSquad && m.status === 'ALIVE') || squad[0];
+        const targetId = tlMate ? tlMate.id : 'TL';
+        st.engCall = {
+          startT: st.uiT,
+          untilT: st.uiT + 18,
+          isLocalTl: false,
+          targetId
+        };
+        st.view = 'RADAR';
+        const isEng = st.match.role === 'ENG';
+        showToast(en ? '! ENGINEER' : '! INGENIERO', isEng ? `${targetId} · LIVE` : `${targetId} PIDE ING`, 'medic', 4.2);
+        setHint(isEng
+          ? `Alerta prioritaria de Ingeniero recibida: siguiendo en vivo a ${targetId} (TL).`
+          : `Aviso de llamada a Ingeniero recibida desde ${targetId} (cambia tu rol a ENG para ver la prioridad completa).`);
+      }
+    }
+
+    function startOrAbortMissionOp() {
+      const en = st.lang === 'EN';
+      if (st.activeOp) {
+        const prevM = st.assignedMissions[st.activeOp.missionIdx];
+        st.activeOp = null;
+        st.view = 'RADAR';
+        showToast(en ? 'ABORTED' : 'ABORTADO', prevM ? prevM.id : 'OP', 'bomb', 2.4);
+        setHint('Manipulación abortada: el progreso se reinicia a 0 % (igual que al salir de 10 m o caer abatido).');
+        return;
+      }
+      const m = st.assignedMissions[st.nearMissionIdx];
+      if (!m || m.completed) {
+        st.view = 'RADAR';
+        return;
+      }
+      if (!canRoleManipulate(m)) {
+        st.view = 'RADAR';
+        showToast(`REQ: ${m.reqRole}`, en ? 'ENGINEER ONLY' : 'SOLO INGENIERO', 'bomb', 3.0);
+        setHint(`Objetivo ${m.id} (${m.code}) restringido a rol ${m.reqRole}. Cambia tu rol a ENG arriba para manipularlo.`);
+        return;
+      }
+      st.activeOp = {
+        missionIdx: st.nearMissionIdx,
+        phase: 'WORKING',
+        elapsedSec: 0,
+        durationSec: m.durationSec,
+        blastSec: m.blastSec || 0
+      };
+      st.view = 'RADAR';
+      showToast(missionActionLabel(m.action), `${m.code} · <=10m`, 'accent', 2.4);
+      setHint(`Ejecutando ${missionActionLabel(m.action)} en ${m.id} (${m.code}). Mantente vivo y en <= 10 m.`);
+      triggerSquadBroadcast('OBJ_OP', missionActionLabel(m.action), `${st.match.callsign} · ${m.code}`, '#4de07d');
+    }
+
+    function triggerManipulateDemo() {
+      if (st.status !== 'ALIVE') {
+        st.status = 'ALIVE';
+        st.bleedoutRemaining = st.match.bleedoutSec;
+      }
+      st.matchCtrl = { phase: 'RUNNING', remSec: 0 };
+      if (st.activeOp) {
+        startOrAbortMissionOp();
+        return;
+      }
+      // Cycle through available missions (reset completed ones if all done)
+      if (st.assignedMissions.every((m) => m.completed)) {
+        st.assignedMissions.forEach((m) => { m.completed = false; });
+      }
+      let nextIdx = (st.nearMissionIdx + 1) % st.assignedMissions.length;
+      for (let i = 0; i < st.assignedMissions.length; i++) {
+        const cand = (nextIdx + i) % st.assignedMissions.length;
+        if (!st.assignedMissions[cand].completed) { nextIdx = cand; break; }
+      }
+      st.nearMissionIdx = nextIdx;
+      const m = st.assignedMissions[nextIdx];
+      st.view = 'MENU';
+      st.menuIdx = 0; // Position 0 is contextual MANIPULAR!
+      st.menuActivityT = st.uiT;
+      const ok = canRoleManipulate(m);
+      setHint(ok
+        ? `A <= 6 m de ${m.id} (${missionActionLabel(m.action)} · ${m.code}). Pulsa OK en el menú para iniciar.`
+        : `A <= 6 m de ${m.id} (${m.code}, REQ:${m.reqRole}). Como ${st.match.role} verás el bloqueo; cambia a ENG para activarlo.`);
+    }
+
+    function cycleMatchControl() {
+      const en = st.lang === 'EN';
+      const cur = st.matchCtrl.phase;
+      st.view = 'RADAR';
+      if (cur === 'RUNNING') {
+        st.activeOp = null;
+        st.matchCtrl = { phase: 'COUNTDOWN', remSec: 5.0 };
+        showToast(en ? 'GM START' : 'INICIO GM', '00:05', 'tl', 2.4);
+        setHint('MSG_MATCH_CTRL: cuenta atrás sincronizada del Game Master (00:05 → EN CURSO).');
+        triggerSquadBroadcast('MATCH_CTRL', 'INICIO GM', 'CUENTA ATRAS 00:05', '#eab955');
+      } else if (cur === 'COUNTDOWN') {
+        st.matchCtrl = { phase: 'PAUSED', remSec: 0 };
+        showToast(en ? 'PAUSED' : 'PAUSA GM', en ? 'RETURN TO BASE' : 'REGRESO A BASE', 'tl', 3.0);
+        setHint('MSG_MATCH_CTRL: suspensión temporal — todos los jugadores vuelven a base.');
+        triggerSquadBroadcast('MATCH_CTRL', 'PAUSA GM', 'REGRESO A BASE', '#eab955');
+      } else if (cur === 'PAUSED') {
+        st.matchCtrl = { phase: 'EMERGENCY', remSec: 0 };
+        showToast(en ? 'EMERGENCY' : 'EMERGENCIA', en ? 'STOP GAME' : 'PARADA TOTAL', 'bomb', 3.2);
+        setHint('MSG_MATCH_CTRL: parada de emergencia (bloqueo total de pantalla). Pulsa de nuevo para reanudar.');
+        triggerSquadBroadcast('MATCH_CTRL', '! EMERGENCIA', 'PARADA DE PARTIDA', '#f05438');
+      } else {
+        st.matchCtrl = { phase: 'RUNNING', remSec: 0 };
+        showToast(en ? 'MATCH LIVE' : 'REANUDADA', 'EN CURSO', 'accent', 2.2);
+        setHint('MSG_MATCH_CTRL: partida reanudada en curso.');
+      }
+    }
+
+    const ROLE_DEFAULTS = {
+      TL:  { nick: 'Viper',  callsign: 'VIP', hint: 'Rol TL: abre el menú (OK) para ver ÓRDENES TL (Reagrupar, Llamar Ing., Apoyo y Misiones GM/CMD).' },
+      ENG: { nick: 'Spark',  callsign: 'SPA', hint: 'Rol ENG (Ingeniero): menú sin ÓRDENES TL, pero desbloquea Manipular en objetivos REQ: ENG (Bombas/Hack).' },
+      MED: { nick: 'DocRay', callsign: 'DOC', hint: 'Rol MED (Médico): alerta prioritaria de heridos; manipula objetivos abiertos (ANY) y bloquea REQ: ENG.' },
+      RIF: { nick: 'Kilo',   callsign: 'KIL', hint: 'Rol RIF (Fusilero): menú limpio de operador; manipula objetivos abiertos (ANY) y sigue órdenes del TL.' }
+    };
+
+    function setPlayerRole(newRole, { syncCallsign = true } = {}) {
+      const r = ROLE_DEFAULTS[newRole] ? newRole : 'TL';
+      const prevDef = ROLE_DEFAULTS[st.match.role];
+      st.match.role = r;
+      if (syncCallsign && (!prevDef || st.match.nick === prevDef.nick || st.match.nick === MATCH_PRESETS[st.match.presetId].nick)) {
+        st.match.nick = ROLE_DEFAULTS[r].nick;
+        st.match.callsign = ROLE_DEFAULTS[r].callsign;
+      }
+      // If currently inside TL-only views and switching away from TL, return cleanly to MENU
+      if (r !== 'TL' && (st.view === 'TL_ORDERS' || st.view === 'MISSIONS')) {
+        st.view = 'MENU';
+      }
+      // Clamp menu index when role changes menu length
+      const items = getMenuItems();
+      if (st.menuIdx >= items.length) st.menuIdx = 0;
+
+      // Update Hero role pills
+      document.querySelectorAll('[data-hero-role-btn]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.heroRoleBtn === r));
+      });
+      showToast(`ROL: ${r}`, `#01 ${st.match.callsign}`, r === 'TL' ? 'tl' : (r === 'ENG' || r === 'MED' ? 'medic' : 'accent'), 2.2);
+      setHint(ROLE_DEFAULTS[r].hint);
+      draw();
+      updateReadout();
+      notifyListeners();
+    }
+
+    function getSquadMemberPos(m) {
+      let wx = m.bx + Math.cos(st.t * m.spd + m.ph) * m.rx;
+      let wy = m.by + Math.sin(st.t * m.spd * 0.8 + m.ph) * m.ry;
+
+      // When local TL issues REAGRUPAR, alive same-squad mates smoothly converge toward the TL
+      if (st.rally && st.uiT < st.rally.untilT && st.rally.isLocalTl && m.sameSquad && m.status === 'ALIVE') {
+        const elapsed = Math.max(0, st.uiT - st.rally.startT);
+        const rem = Math.max(0, st.rally.untilT - st.uiT);
+        const approach = Math.min(1, elapsed / 6.0);
+        const release = Math.min(1, rem / 2.5);
+        const pull = Math.min(approach, release);
+        const dist = Math.hypot(wx, wy);
+        if (dist > 10) {
+          const targetDist = 10;
+          const curDist = dist + (targetDist - dist) * pull;
+          const ratio = curDist / dist;
+          wx *= ratio;
+          wy *= ratio;
+        }
+      }
+      // When local TL calls ENGINEER, alive engineer mate smoothly converges toward the TL
+      if (st.engCall && st.uiT < st.engCall.untilT && st.engCall.isLocalTl && m.role === 'ENG' && m.status === 'ALIVE') {
+        const elapsed = Math.max(0, st.uiT - st.engCall.startT);
+        const rem = Math.max(0, st.engCall.untilT - st.uiT);
+        const pull = Math.min(Math.min(1, elapsed / 5.0), Math.min(1, rem / 2.5));
+        const dist = Math.hypot(wx, wy);
+        if (dist > 9) {
+          const curDist = dist + (9 - dist) * pull;
+          const ratio = curDist / dist;
+          wx *= ratio;
+          wy *= ratio;
+        }
+      }
+      return [wx, wy];
+    }
+
     // --- Helper drawing primitives in 240x240 logical coordinates (scaled x2 to 480x480) ---
     function roundRect(x, y, w, h, r) {
       ctx.beginPath();
@@ -712,8 +1093,24 @@
       } else if (kind === 'med') {
         ctx.fillRect(x - 1.8, y - 5.5, 3.6, 11);
         ctx.fillRect(x - 5.5, y - 1.8, 11, 3.6);
+      } else if (kind === 'rally') {
+        ctx.beginPath(); ctx.arc(x, y, 5.2, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, y, 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x - 7, y); ctx.lineTo(x - 4.2, y);
+        ctx.moveTo(x + 4.2, y); ctx.lineTo(x + 7, y);
+        ctx.moveTo(x, y - 7); ctx.lineTo(x, y - 4.2);
+        ctx.moveTo(x, y + 4.2); ctx.lineTo(x, y + 7);
+        ctx.stroke();
       } else if (kind === 'support') {
         ctx.beginPath(); ctx.moveTo(x, y - 6); ctx.lineTo(x + 6, y + 5); ctx.lineTo(x - 6, y + 5); ctx.closePath(); ctx.stroke();
+      } else if (kind === 'wrench') {
+        ctx.beginPath();
+        ctx.moveTo(x - 4.5, y + 4.5); ctx.lineTo(x + 2.5, y - 2.5);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x + 3.5, y - 3.5, 2.8, 0.3, Math.PI * 1.7);
+        ctx.stroke();
       } else if (kind === 'gear') {
         ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.stroke();
         ctx.beginPath(); ctx.arc(x, y, 1.5, 0, Math.PI * 2); ctx.fill();
@@ -912,17 +1309,21 @@
       // Squadmates (dark text halo keeps grey eliminated callsigns crisp over bright roofs/terrain)
       ctx.font = '600 8px "Geist Mono", monospace';
       for (const m of squad) {
-        const wx = m.bx + Math.cos(st.t * m.spd + m.ph) * m.rx;
-        const wy = m.by + Math.sin(st.t * m.spd * 0.8 + m.ph) * m.ry;
+        const [wx, wy] = getSquadMemberPos(m);
         const [sx, sy] = worldTo240(wx, wy, pxPerM, hdgRad);
         occupiedBoxes.push({ x0: sx - 5, y0: sy - 5, x1: sx + 5, y1: sy + 5 });
         let col = m.sameSquad ? p.accent : p.ally;
         if (m.status === 'ELIMINATED') col = p.dead;
-        else if (m.role === 'MED') col = p.medic;
+        else if (m.role === 'MED' || m.role === 'ENG') col = p.medic;
         ctx.fillStyle = col;
         if (m.role === 'MED') {
           ctx.fillRect(sx - 1.3, sy - 4, 2.6, 8);
           ctx.fillRect(sx - 4, sy - 1.3, 8, 2.6);
+        } else if (m.role === 'ENG') {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(sx - 3.8, sy - 3.8, 7.6, 7.6);
+          ctx.fillRect(sx - 1.4, sy - 1.4, 2.8, 2.8);
         } else {
           ctx.beginPath(); ctx.arc(sx, sy, 3.4, 0, Math.PI * 2); ctx.fill();
         }
@@ -934,6 +1335,133 @@
         ctx.strokeText(m.id, pos.x, pos.y + 0.5);
         ctx.fillStyle = m.status === 'ELIMINATED' ? p.dead : p.text;
         ctx.fillText(m.id, pos.x, pos.y + 0.5);
+      }
+
+      // Assigned GM/CMD missions (with REQ:ENG badge + TRANSPORT destination)
+      for (let mi = 0; mi < st.assignedMissions.length; mi++) {
+        const ms = st.assignedMissions[mi];
+        if (ms.completed) continue;
+        let [mx, my] = worldTo240(ms.x, ms.y, pxPerM, hdgRad);
+        const mdx = mx - 120, mdy = my - 120;
+        const mLen = Math.hypot(mdx, mdy);
+        if (mLen > R - 10) {
+          mx = 120 + (mdx / mLen) * (R - 10);
+          my = 120 + (mdy / mLen) * (R - 10);
+        }
+        const mCol = ms.issuer === 'CMD' ? p.ally : (ms.action === 'DEFUSE' || ms.action === 'DESTROY' ? p.bomb : p.tl);
+        ctx.save();
+        ctx.strokeStyle = mCol;
+        ctx.fillStyle = mCol;
+        ctx.lineWidth = 1.4;
+        if (mi === st.nearMissionIdx) {
+          ctx.beginPath();
+          ctx.arc(mx, my, 9 + 2 * Math.sin(st.uiT * 6), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.moveTo(mx, my - 4.8); ctx.lineTo(mx + 4.8, my); ctx.lineTo(mx, my + 4.8); ctx.lineTo(mx - 4.8, my);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = p.bg;
+        ctx.beginPath(); ctx.arc(mx, my, 1.5, 0, Math.PI * 2); ctx.fill();
+        const mTag = (ms.reqRole && ms.reqRole !== 'ANY' && ms.reqRole !== st.match.role) ? `REQ:${ms.reqRole}` : ms.id;
+        ctx.font = '700 7.5px "Geist Mono", monospace';
+        const mPos = placeLabel(mx, my, mTag, 7);
+        ctx.textAlign = mPos.align;
+        ctx.fillStyle = mCol;
+        ctx.fillText(mTag, mPos.x, mPos.y + 0.5);
+        ctx.restore();
+      }
+
+      // Live Engineer Call overlay (following TL in real time)
+      if (st.engCall && st.uiT < st.engCall.untilT) {
+        const pulse = 0.5 + 0.5 * Math.sin(st.uiT * 6);
+        if (st.engCall.isLocalTl) {
+          const waveR = 12 + ((st.uiT * 24) % 24);
+          ctx.save();
+          ctx.strokeStyle = p.medic;
+          ctx.globalAlpha = Math.max(0.2, 1 - (waveR - 12) / 24);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(120, 120, waveR, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        } else {
+          const tlMate = squad.find((m) => m.id === st.engCall.targetId);
+          if (tlMate) {
+            const [ewx, ewy] = getSquadMemberPos(tlMate);
+            let [ex, ey] = worldTo240(ewx, ewy, pxPerM, hdgRad);
+            const edx = ex - 120, edy = ey - 120, eLen = Math.hypot(edx, edy);
+            if (eLen > R - 10) { ex = 120 + (edx / eLen) * (R - 10); ey = 120 + (edy / eLen) * (R - 10); }
+            ctx.save();
+            ctx.strokeStyle = p.medic;
+            ctx.globalAlpha = 0.65;
+            ctx.lineWidth = 1.3;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath(); ctx.moveTo(120, 120); ctx.lineTo(ex, ey); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.globalAlpha = 0.55 + 0.45 * pulse;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.arc(ex, ey, 9 + pulse * 4, 0, Math.PI * 2); ctx.stroke();
+            ctx.font = '700 7.5px "Geist Mono", monospace';
+            ctx.fillStyle = p.medic;
+            ctx.textAlign = 'center';
+            ctx.fillText(`ENG ${Math.round(Math.hypot(ewx, ewy))}m`, ex, ey > 36 ? ey - 14 : ey + 15);
+            ctx.restore();
+          }
+        }
+      }
+
+      // Live Squad Rally overlay (following TL in real time)
+      if (st.rally && st.uiT < st.rally.untilT) {
+        const pulse = 0.5 + 0.5 * Math.sin(st.uiT * 6);
+        if (st.rally.isLocalTl) {
+          const waveR = 12 + ((st.uiT * 26) % 24);
+          ctx.save();
+          ctx.strokeStyle = p.tl;
+          ctx.globalAlpha = Math.max(0.18, 1 - (waveR - 12) / 24);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(120, 120, waveR, 0, Math.PI * 2); ctx.stroke();
+          if (waveR > 20) {
+            ctx.globalAlpha = 0.55;
+            ctx.strokeStyle = p.accent;
+            ctx.beginPath(); ctx.arc(120, 120, waveR - 10, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.restore();
+        } else {
+          const tlMate = squad.find((m) => m.id === st.rally.targetId);
+          if (tlMate) {
+            const [rwx, rwy] = getSquadMemberPos(tlMate);
+            const rDistM = Math.round(Math.hypot(rwx, rwy));
+            let [rx, ry] = worldTo240(rwx, rwy, pxPerM, hdgRad);
+            const rdx = rx - 120, rdy = ry - 120;
+            const rLen = Math.hypot(rdx, rdy);
+            const clamped = rLen > R - 10;
+            if (clamped) {
+              rx = 120 + (rdx / rLen) * (R - 10);
+              ry = 120 + (rdy / rLen) * (R - 10);
+            }
+            ctx.save();
+            if (st.status === 'ALIVE' && rDistM > 12) {
+              ctx.strokeStyle = p.tl;
+              ctx.globalAlpha = 0.72;
+              ctx.lineWidth = 1.2;
+              ctx.setLineDash([4, 4]);
+              ctx.beginPath();
+              ctx.moveTo(120, 120);
+              ctx.lineTo(rx, ry);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+            ctx.globalAlpha = 0.55 + 0.45 * pulse;
+            ctx.strokeStyle = p.tl;
+            ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.arc(rx, ry, 9 + pulse * 4, 0, Math.PI * 2); ctx.stroke();
+            ctx.font = '700 7.5px "Geist Mono", monospace';
+            ctx.fillStyle = p.tl;
+            ctx.textAlign = 'center';
+            ctx.fillText(`RLY ${rDistM}m`, rx, ry > 36 ? ry - 14 : ry + 15);
+            ctx.restore();
+          }
+        }
       }
 
       // Rotating North pill
@@ -987,10 +1515,124 @@
           ctx.fillStyle = frac < 0.25 ? p.bomb : p.medic;
           ctx.fillRect(68, 41, 104 * frac, 3.5);
         }
+      } else if (st.engCall && st.uiT < st.engCall.untilT) {
+        const pulse = 0.45 + 0.55 * Math.abs(Math.sin(st.uiT * 4.5));
+        ctx.save();
+        ctx.globalAlpha = pulse;
+        ctx.strokeStyle = p.medic;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.arc(120, 120, 117, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      } else if (st.rally && st.uiT < st.rally.untilT) {
+        const pulse = 0.45 + 0.55 * Math.abs(Math.sin(st.uiT * 4.5));
+        ctx.save();
+        ctx.globalAlpha = pulse;
+        ctx.strokeStyle = p.tl;
+        ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.arc(120, 120, 117, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
       } else if (st.supportReq && st.uiT < st.supportReq.untilT) {
         ctx.strokeStyle = p.tl;
         ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(120, 120, 117, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      // Active Objective Operation ("MANIPULAR") ring + bottom progress capsule
+      if (st.activeOp && st.matchCtrl.phase === 'RUNNING') {
+        const op = st.activeOp;
+        const ms = st.assignedMissions[op.missionIdx];
+        if (ms) {
+          const isBlast = op.phase === 'BLAST';
+          const isCarry = op.phase === 'CARRYING';
+          const frac = isBlast
+            ? Math.max(0, 1 - op.elapsedSec / Math.max(1, op.blastSec))
+            : Math.min(1, op.elapsedSec / Math.max(1, op.durationSec));
+          const pct = Math.round(frac * 100);
+          const oCol = isBlast ? p.bomb : (isCarry ? p.medic : p.accent);
+
+          drawRingArc(117, 4, frac * 360, oCol);
+          roundRect(46, 168, 148, 24, 6);
+          ctx.fillStyle = 'rgba(10, 14, 12, 0.94)';
+          ctx.fill();
+          ctx.strokeStyle = oCol;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          ctx.fillStyle = oCol;
+          ctx.font = '700 8.5px "Geist Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const remS = Math.max(0, Math.ceil((isBlast ? op.blastSec : op.durationSec) - op.elapsedSec));
+          let capTxt = `${missionActionLabel(ms.action)} ${pct}%`;
+          if (isBlast) capTxt = `DETONA ${String(remS).padStart(2, '0')}s !`;
+          else if (isCarry) capTxt = `TRANSPORT -> DST`;
+          else if (ms.action === 'DEFUSE') capTxt = `DESACT ${formatMMSS(remS)}`;
+          ctx.fillText(capTxt, 120, 177);
+
+          ctx.fillStyle = p.ringDark;
+          ctx.fillRect(58, 185, 124, 3.5);
+          ctx.fillStyle = oCol;
+          ctx.fillRect(58, 185, 124 * frac, 3.5);
+        }
+      } else if (st.nearMissionIdx >= 0 && st.matchCtrl.phase === 'RUNNING' && st.status === 'ALIVE') {
+        const nm = st.assignedMissions[st.nearMissionIdx];
+        if (nm && !nm.completed) {
+          const ok = canRoleManipulate(nm);
+          const nCol = ok ? p.accent : p.bomb;
+          roundRect(46, 172, 148, 20, 6);
+          ctx.fillStyle = 'rgba(10, 14, 12, 0.90)';
+          ctx.fill();
+          ctx.strokeStyle = nCol;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+          ctx.fillStyle = nCol;
+          ctx.font = '700 8px "Geist Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(ok ? `OK: ${missionActionLabel(nm.action)} (${nm.id})` : `${nm.id} · REQ: ${nm.reqRole}`, 120, 182.5);
+        }
+      }
+
+      // Global GM Match Control Overlay (COUNTDOWN / PAUSED / EMERGENCY)
+      if (st.matchCtrl.phase !== 'RUNNING') {
+        const ph = st.matchCtrl.phase;
+        const em = ph === 'EMERGENCY';
+        const mc = em ? p.bomb : p.tl;
+        ctx.save();
+        ctx.fillStyle = em ? 'rgba(42, 10, 10, 0.88)' : 'rgba(10, 12, 10, 0.82)';
+        ctx.beginPath(); ctx.arc(120, 120, 118, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = mc;
+        ctx.lineWidth = em ? 6 : 4;
+        ctx.beginPath(); ctx.arc(120, 120, 115, 0, Math.PI * 2); ctx.stroke();
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = mc;
+        ctx.font = '700 12px "Geist", sans-serif';
+        if (ph === 'COUNTDOWN') {
+          ctx.fillText(st.lang === 'EN' ? 'MATCH START' : 'INICIO PARTIDA', 120, 88);
+          ctx.fillStyle = p.text;
+          ctx.font = '700 32px "Geist Mono", monospace';
+          ctx.fillText(formatMMSS(st.matchCtrl.remSec), 120, 124);
+          ctx.fillStyle = p.textDim;
+          ctx.font = '600 8.5px "Geist Mono", monospace';
+          ctx.fillText('MSG_MATCH_CTRL · GM', 120, 158);
+        } else if (ph === 'PAUSED') {
+          ctx.fillText(st.lang === 'EN' ? 'MATCH PAUSED' : 'PARTIDA PAUSADA', 120, 98);
+          ctx.fillStyle = p.text;
+          ctx.font = '700 13px "Geist Mono", monospace';
+          ctx.fillText(st.lang === 'EN' ? 'RETURN TO BASE' : 'REGRESO A BASE', 120, 124);
+          ctx.fillStyle = p.textDim;
+          ctx.font = '500 8.5px "Geist", sans-serif';
+          ctx.fillText('SUSPENSION TEMPORAL GM', 120, 150);
+        } else {
+          ctx.fillText(st.lang === 'EN' ? '! EMERGENCY STOP !' : '! EMERGENCIA !', 120, 98);
+          ctx.fillStyle = p.text;
+          ctx.font = '700 13px "Geist Mono", monospace';
+          ctx.fillText(st.lang === 'EN' ? 'STOP PLAY IMMEDIATELY' : 'PARADA INMEDIATA', 120, 126);
+          ctx.fillStyle = p.bomb;
+          ctx.font = '600 8.5px "Geist Mono", monospace';
+          ctx.fillText('SEGURO PUESTO · ESPERA GM', 120, 152);
+        }
+        ctx.restore();
       }
 
       // Optional bottom player HUD capsule (#01 CALLSIGN ROLE + zoom + battery)
@@ -1112,6 +1754,98 @@
       ctx.fillText(curItem.label, 58, 122.5);
 
       drawSideRow(items[next], 166);
+    }
+
+    function drawTlOrdersScreen(p) {
+      const items = getTlOrdersItems();
+      const n = items.length;
+      const cur = st.tlOrdersIdx % n;
+      const prev = (cur + n - 1) % n;
+      const next = (cur + 1) % n;
+      const curItem = items[cur];
+      const acc = p[curItem.accent] || p.tl;
+
+      drawCarouselShell(p, tr().tlOrdersTitle, acc, cur, n, st.uiT - st.menuActivityT, 10, tr().btnOk);
+
+      const drawSideRow = (item, y) => {
+        roundRect(40, y - 13, 166, 26, 6);
+        ctx.fillStyle = p.surface; ctx.fill();
+        ctx.strokeStyle = p.ringDark; ctx.lineWidth = 1; ctx.stroke();
+        drawMenuIcon(item.icon, 55, y, p.textDim);
+        ctx.fillStyle = p.textDim;
+        ctx.font = '500 9.5px "Geist", sans-serif';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText(item.label, 68, y + 0.5);
+      };
+
+      drawSideRow(items[prev], 78);
+
+      roundRect(28, 102, 192, 40, 8);
+      ctx.fillStyle = p.accentSoft;
+      ctx.fill();
+      ctx.strokeStyle = acc; ctx.lineWidth = 1.5; ctx.stroke();
+      roundRect(28, 106, 5, 32, 2);
+      ctx.fillStyle = acc; ctx.fill();
+      drawMenuIcon(curItem.icon, 44, 122, acc);
+      ctx.fillStyle = p.text;
+      ctx.font = '700 11.5px "Geist", sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(curItem.label, 58, 122.5);
+
+      drawSideRow(items[next], 166);
+    }
+
+    function drawMissionsScreen(p) {
+      const total = st.assignedMissions.length + 1;
+      const cur = st.missionsIdx % total;
+      const isBack = cur >= st.assignedMissions.length;
+      const m = isBack ? null : st.assignedMissions[cur];
+      const acc = isBack ? p.medic : (m.completed ? p.dead : (m.issuer === 'CMD' ? p.ally : p.tl));
+
+      const hintTxt = isBack
+        ? tr().btnOk
+        : (!m.acked ? 'OK: CONFIRMAR ACK' : (!m.shared ? 'OK: ENVIAR ESCUADRA' : 'OK: ACERCAR <=6m'));
+      drawCarouselShell(p, tr().missionsTitle, acc, cur, total, st.uiT - st.menuActivityT, 10, hintTxt);
+
+      if (isBack) {
+        roundRect(42, 102, 156, 40, 8);
+        ctx.fillStyle = p.accentSoft; ctx.fill();
+        ctx.strokeStyle = p.medic; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = p.text;
+        ctx.font = '700 12px "Geist", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(tr().cfgBack, 120, 122);
+        return;
+      }
+
+      // Main mission card
+      roundRect(26, 74, 188, 92, 9);
+      ctx.fillStyle = p.surface; ctx.fill();
+      ctx.strokeStyle = acc; ctx.lineWidth = 1.5; ctx.stroke();
+
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = acc;
+      ctx.font = '700 9.5px "Geist Mono", monospace';
+      ctx.fillText(`${m.id} · ${m.issuer} · ${m.code}`, 38, 91);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = m.reqRole === 'ENG' ? p.medic : p.accent;
+      ctx.fillText(`REQ:${m.reqRole}`, 202, 91);
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = p.text;
+      ctx.font = '700 11px "Geist", sans-serif';
+      ctx.fillText(st.lang === 'EN' ? m.titleEn : m.titleEs, 120, 114);
+
+      // Status pills
+      const stBadge = m.completed ? 'COMPLETADA' : (m.shared ? 'COMPARTIDA SQ' : (m.acked ? 'ACK OK · SIN COMPARTIR' : 'NUEVA · SIN ACK'));
+      const bCol = m.completed ? p.dead : (m.shared ? p.accent : p.tl);
+      roundRect(42, 132, 156, 22, 6);
+      ctx.fillStyle = p.bg; ctx.fill();
+      ctx.strokeStyle = bCol; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = bCol;
+      ctx.font = '700 8.5px "Geist Mono", monospace';
+      ctx.fillText(stBadge, 120, 143.5);
     }
 
     function drawPingDistScreen(p) {
@@ -1433,6 +2167,252 @@
       }
     }
 
+    const pipCanvas = document.getElementById('tars-pip-screen');
+    const pipCtx = pipCanvas && pipCanvas.getContext ? pipCanvas.getContext('2d') : null;
+
+    function drawPipScreen(p) {
+      if (!pipCtx) return;
+      const W = 480, H = 320;
+      const topH = 28, botH = 24, splitX = 292;
+      const midH = H - topH - botH; // 268
+      const cx = 146, cy = topH + midH / 2; // 162
+      const radR = 118;
+
+      pipCtx.save();
+      pipCtx.clearRect(0, 0, W, H);
+
+      // 1. Dark tactical background
+      pipCtx.fillStyle = p.bg;
+      pipCtx.fillRect(0, 0, W, H);
+
+      // 2. Left panoramic radar pane: crisp 240x240 radar/menu canvas scaled into (cx, cy, radR)
+      pipCtx.save();
+      // Subtle tactical crosshair frame around circular radar inside left pane
+      pipCtx.strokeStyle = p.ringDark;
+      pipCtx.lineWidth = 1;
+      pipCtx.beginPath();
+      pipCtx.arc(cx, cy, radR + 4, 0, Math.PI * 2);
+      pipCtx.stroke();
+
+      // Corner bracket ticks in left pane
+      pipCtx.strokeStyle = p.ringOuter;
+      pipCtx.lineWidth = 1.5;
+      const bx0 = 10, bx1 = splitX - 10, by0 = topH + 8, by1 = H - botH - 8, bl = 10;
+      pipCtx.beginPath();
+      pipCtx.moveTo(bx0, by0 + bl); pipCtx.lineTo(bx0, by0); pipCtx.lineTo(bx0 + bl, by0);
+      pipCtx.moveTo(bx1 - bl, by0); pipCtx.lineTo(bx1, by0); pipCtx.lineTo(bx1, by0 + bl);
+      pipCtx.moveTo(bx0, by1 - bl); pipCtx.lineTo(bx0, by1); pipCtx.lineTo(bx0 + bl, by1);
+      pipCtx.moveTo(bx1 - bl, by1); pipCtx.lineTo(bx1, by1); pipCtx.lineTo(bx1, by1 - bl);
+      pipCtx.stroke();
+
+      pipCtx.beginPath();
+      pipCtx.arc(cx, cy, radR, 0, Math.PI * 2);
+      pipCtx.clip();
+      pipCtx.drawImage(canvas, cx - radR, cy - radR, radR * 2, radR * 2);
+      pipCtx.restore();
+
+      // 3. Right telemetry & squad/objectives inspector pane (X = splitX..W)
+      pipCtx.fillStyle = p.surface;
+      pipCtx.fillRect(splitX, topH, W - splitX, midH);
+      pipCtx.strokeStyle = p.ringOuter;
+      pipCtx.lineWidth = 1;
+      pipCtx.beginPath();
+      pipCtx.moveTo(splitX + 0.5, topH);
+      pipCtx.lineTo(splitX + 0.5, H - botH);
+      pipCtx.stroke();
+
+      const rx = splitX + 10;
+      const rw = W - splitX - 20;
+      let ry = topH + 12;
+
+      // Status pill (MATCH_CTRL / ACTIVE_OP / ALIVE / MEDIC / ELIMINATED / ENG_CALL / RALLY / SUPPORT)
+      const isMedic = st.status === 'MEDIC';
+      const isDead = st.status === 'ELIMINATED';
+      const hasRally = Boolean(st.rally && st.uiT < st.rally.untilT);
+      const hasEngCall = Boolean(st.engCall && st.uiT < st.engCall.untilT);
+      const mcPhase = st.matchCtrl.phase;
+      let rallyBanner = '';
+      if (hasRally) {
+        const remSec = Math.max(1, Math.ceil(st.rally.untilT - st.uiT));
+        if (st.rally.isLocalTl) {
+          rallyBanner = st.lang === 'EN' ? `RALLY ACTIVE ${remSec}s` : `RALLY ACTIVO ${remSec}s`;
+        } else {
+          const tlMate = squad.find((m) => m.id === st.rally.targetId);
+          const d = tlMate ? Math.round(Math.hypot(...getSquadMemberPos(tlMate))) : 25;
+          rallyBanner = st.lang === 'EN' ? `! REGROUP ${d}m` : `! REAGRUPAR ${d}m`;
+        }
+      }
+      let opBanner = '';
+      if (st.activeOp) {
+        const op = st.activeOp;
+        const ms = st.assignedMissions[op.missionIdx];
+        const frac = op.phase === 'BLAST'
+          ? Math.max(0, 1 - op.elapsedSec / Math.max(1, op.blastSec))
+          : Math.min(1, op.elapsedSec / Math.max(1, op.durationSec));
+        opBanner = op.phase === 'BLAST'
+          ? `DETONA ${Math.max(0, Math.ceil(op.blastSec - op.elapsedSec))}s`
+          : `${ms ? missionActionLabel(ms.action).slice(0, 6) : 'OP'} ${Math.round(frac * 100)}%`;
+      }
+      const stCol = mcPhase === 'EMERGENCY' ? p.bomb
+        : (mcPhase !== 'RUNNING' ? p.tl
+          : (st.activeOp ? p.accent
+            : (isMedic ? p.medic : (isDead ? p.dead : (hasEngCall ? p.medic : (hasRally ? p.tl : p.accent))))));
+      const stText = mcPhase === 'EMERGENCY' ? '! EMERGENCIA GM !'
+        : (mcPhase === 'PAUSED' ? 'PAUSA · A BASE'
+          : (mcPhase === 'COUNTDOWN' ? `INICIO ${formatMMSS(st.matchCtrl.remSec)}`
+            : (opBanner || (isMedic
+              ? `HERIDO ${formatMMSS(st.bleedoutRemaining)}`
+              : (isDead ? 'IR A RESPAWN' : (hasEngCall ? '! LLAMADA ENG' : (hasRally ? rallyBanner : (st.supportReq && st.supportReq.untilT > st.uiT ? 'APOYO ACTIVO' : 'EN LINEA · OK'))))))));
+      pipCtx.fillStyle = (isMedic || mcPhase === 'EMERGENCY') ? p.alertBg : p.accentSoft;
+      pipCtx.fillRect(rx, ry, rw, 22);
+      pipCtx.strokeStyle = stCol;
+      pipCtx.lineWidth = 1;
+      pipCtx.strokeRect(rx + 0.5, ry + 0.5, rw - 1, 21);
+      pipCtx.fillStyle = stCol;
+      pipCtx.font = '700 10.5px "Geist Mono", monospace';
+      pipCtx.textAlign = 'center';
+      pipCtx.textBaseline = 'middle';
+      pipCtx.fillText(stText, rx + rw / 2, ry + 11);
+      ry += 32;
+
+      // Section: ESCUADRA
+      pipCtx.fillStyle = p.textDim;
+      pipCtx.font = '600 9.5px "Geist Mono", monospace';
+      pipCtx.textAlign = 'left';
+      pipCtx.fillText('ESCUADRA (LORA)', rx, ry);
+      ry += 10;
+
+      for (const m of squad) {
+        const [wx, wy] = getSquadMemberPos(m);
+        const distM = Math.round(Math.hypot(wx, wy));
+        const dotCol = m.status === 'ELIMINATED'
+          ? p.dead
+          : (m.status === 'MEDIC' ? p.medic : (m.role === 'MED' ? p.medic : (m.sameSquad ? p.accent : p.ally)));
+
+        pipCtx.fillStyle = p.bg;
+        pipCtx.fillRect(rx, ry, rw, 22);
+        pipCtx.fillStyle = dotCol;
+        pipCtx.beginPath();
+        pipCtx.arc(rx + 9, ry + 11, 3.5, 0, Math.PI * 2);
+        pipCtx.fill();
+
+        pipCtx.fillStyle = p.text;
+        pipCtx.font = '600 11px "Geist Mono", monospace';
+        pipCtx.textAlign = 'left';
+        pipCtx.fillText(`${m.id}`, rx + 18, ry + 11);
+
+        pipCtx.fillStyle = p.textDim;
+        pipCtx.font = '500 9.5px "Geist Mono", monospace';
+        const tag = m.status === 'ELIMINATED' ? 'BAJA' : (m.role === 'MED' ? 'MED' : (m.role === 'ENG' ? 'ENG' : (m.sameSquad ? 'SQ1' : 'SQ2')));
+        pipCtx.fillText(tag, rx + 48, ry + 11);
+
+        pipCtx.fillStyle = dotCol;
+        pipCtx.font = '600 10.5px "Geist Mono", monospace';
+        pipCtx.textAlign = 'right';
+        pipCtx.fillText(`${distM}m`, rx + rw - 6, ry + 11);
+        ry += 25;
+      }
+
+      ry += 5;
+      // Section: OBJETIVOS
+      pipCtx.fillStyle = p.textDim;
+      pipCtx.font = '600 9.5px "Geist Mono", monospace';
+      pipCtx.textAlign = 'left';
+      pipCtx.fillText('OBJETIVOS ACTIVOS', rx, ry);
+      ry += 10;
+
+      const objs = (st.assignedMissions || []).filter((m) => !m.completed).slice(0, 2);
+      for (const obj of objs) {
+        const distM = Math.round(Math.hypot(obj.x, obj.y));
+        const oCol = obj.action === 'DEFUSE' || obj.action === 'DESTROY' ? p.bomb : (obj.reqRole === 'ENG' ? p.medic : p.tl);
+        pipCtx.fillStyle = p.bg;
+        pipCtx.fillRect(rx, ry, rw, 22);
+        pipCtx.fillStyle = oCol;
+        pipCtx.fillRect(rx + 6, ry + 7, 7, 7);
+
+        pipCtx.fillStyle = p.text;
+        pipCtx.font = '600 10px "Geist Mono", monospace';
+        pipCtx.textAlign = 'left';
+        pipCtx.fillText(`${obj.id} ${obj.code}`, rx + 18, ry + 11);
+
+        pipCtx.fillStyle = oCol;
+        pipCtx.textAlign = 'right';
+        pipCtx.fillText(obj.reqRole === 'ENG' ? 'ENG' : `${distM}m`, rx + rw - 6, ry + 11);
+        ry += 25;
+      }
+
+      // Radio footer inside right pane
+      pipCtx.fillStyle = p.textDim;
+      pipCtx.font = '500 9px "Geist Mono", monospace';
+      pipCtx.textAlign = 'left';
+      pipCtx.fillText(`868MHz · ${st.stats.rssi}dBm · ${st.match.shortMap}`, rx, H - botH - 9);
+
+      // 4. Top Status Bar (Y = 0..topH)
+      pipCtx.fillStyle = p.surface;
+      pipCtx.fillRect(0, 0, W, topH);
+      pipCtx.strokeStyle = p.ringOuter;
+      pipCtx.beginPath();
+      pipCtx.moveTo(0, topH - 0.5);
+      pipCtx.lineTo(W, topH - 0.5);
+      pipCtx.stroke();
+
+      pipCtx.textBaseline = 'middle';
+      pipCtx.font = '700 11.5px "Geist Mono", monospace';
+      pipCtx.fillStyle = p.accent;
+      pipCtx.textAlign = 'left';
+      pipCtx.fillText(`TARS PIP · #01 ${st.match.callsign} (${st.match.role})`, 10, topH / 2);
+
+      const hdgInt = String(Math.round(((st.heading % 360) + 360) % 360)).padStart(3, '0');
+      pipCtx.fillStyle = p.text;
+      pipCtx.textAlign = 'center';
+      pipCtx.fillText(`HDG ${hdgInt}° · ${zoomM()}m`, 262, topH / 2);
+
+      pipCtx.fillStyle = p.textDim;
+      pipCtx.textAlign = 'right';
+      pipCtx.fillText(`GPS 9 · ${st.stats.battery}%`, W - 10, topH / 2);
+
+      // 5. Bottom 3-Button Contextual Bar (Y = H - botH..H)
+      pipCtx.fillStyle = p.surface;
+      pipCtx.fillRect(0, H - botH, W, botH);
+      pipCtx.strokeStyle = p.ringOuter;
+      pipCtx.beginPath();
+      pipCtx.moveTo(0, H - botH + 0.5);
+      pipCtx.lineTo(W, H - botH + 0.5);
+      pipCtx.stroke();
+
+      const lbls = st.view === 'RADAR'
+        ? ['▲ ZOOM -', 'OK: MENU / HOLD: MED', '▼ ZOOM +']
+        : (st.view === 'STATS' || st.view === 'SYS_INFO'
+          ? ['▲ VOLVER', 'OK: CERRAR', '▼ VOLVER']
+          : ['▲ ANTERIOR', 'OK: CONFIRMAR', '▼ SIGUIENTE']);
+
+      pipCtx.font = '600 10px "Geist Mono", monospace';
+      pipCtx.fillStyle = p.textDim;
+      pipCtx.textAlign = 'left';
+      pipCtx.fillText(lbls[0], 14, H - botH / 2);
+      pipCtx.fillStyle = p.accent;
+      pipCtx.textAlign = 'center';
+      pipCtx.fillText(lbls[1], W / 2, H - botH / 2);
+      pipCtx.fillStyle = p.textDim;
+      pipCtx.textAlign = 'right';
+      pipCtx.fillText(lbls[2], W - 14, H - botH / 2);
+
+      // Hold-progress bar at bottom during long press
+      if (st.holdPct > 0) {
+        pipCtx.fillStyle = p.medic;
+        pipCtx.fillRect(0, H - 3, (W * st.holdPct) / 100, 3);
+      }
+
+      // PWM brightness simulation overlay
+      const bPct = BRIGHTNESS_LEVELS[st.brightIdx];
+      if (bPct < 100 && st.view !== 'CHARGE_ACTIVE') {
+        pipCtx.fillStyle = `rgba(0, 0, 0, ${((100 - bPct) * 0.0068).toFixed(3)})`;
+        pipCtx.fillRect(0, 0, W, H);
+      }
+
+      pipCtx.restore();
+    }
+
     function draw() {
       const p = pal();
       ctx.save();
@@ -1446,6 +2426,8 @@
 
       if (st.view === 'RADAR') drawRadarScreen(p);
       else if (st.view === 'MENU') drawMenuScreen(p);
+      else if (st.view === 'TL_ORDERS') drawTlOrdersScreen(p);
+      else if (st.view === 'MISSIONS') drawMissionsScreen(p);
       else if (st.view === 'PING_DIST') drawPingDistScreen(p);
       else if (st.view === 'CONFIG') drawConfigScreen(p);
       else if (st.view === 'BRIGHTNESS') drawBrightnessScreen(p);
@@ -1485,6 +2467,9 @@
       }
 
       ctx.restore();
+
+      // Mirror live panoramic screen to TARS PIP canvas (Hero + 3D studio live texture)
+      drawPipScreen(p);
 
       // Mirror live screen to the AirsoftHQ.net Provisioning console preview canvas if present
       const provCanvas = document.getElementById('prov-radar');
@@ -1782,8 +2767,10 @@
       const h = heroRect.height;
       if (w < 420 || h < 280) return;
 
-      // Origin = center of the user's main circular TARS bezel
-      const bezelEl = document.querySelector('.radar-bezel');
+      // Origin = center of the active TARS Hero bezel (HUD circular or PIP panoramic)
+      const hudBezel = document.getElementById('hero-hud-wrap');
+      const pipBezel = document.getElementById('hero-pip-wrap');
+      const bezelEl = (pipBezel && !pipBezel.hidden) ? pipBezel : (hudBezel || document.querySelector('.radar-bezel'));
       let originX = w * 0.65;
       let originY = h * 0.5;
       if (bezelEl) {
@@ -1795,6 +2782,7 @@
       // Pick alive teammate receivers (prioritize DOC for MEDIC, GHO/NAV/KAI for SUPPORT/PING)
       const priority =
         kind === 'MEDIC' ? ['DOC', 'GHO', 'NAV', 'KAI', 'SOL'] :
+        kind === 'RALLY' ? ['DOC', 'GHO', 'NAV', 'KAI', 'SOL'] :
         kind === 'SUPPORT' ? ['GHO', 'NAV', 'KAI', 'DOC', 'SOL'] :
         kind === 'PING' ? ['DOC', 'GHO', 'KAI', 'NAV', 'SOL'] :
         ['DOC', 'GHO', 'NAV'];
@@ -1822,6 +2810,9 @@
         if (kind === 'MEDIC') {
           rxTitle = ent.kind === 'med' ? 'MEDICO !' : 'HERIDO';
           rxDetail = `${st.match.callsign} · ${ent.distM || 45}m`;
+        } else if (kind === 'RALLY') {
+          rxTitle = st.lang === 'EN' ? '! REGROUP' : '! REAGRUPAR';
+          rxDetail = `${st.match.callsign} · ${ent.distM || 38}m`;
         } else if (kind === 'SUPPORT') {
           rxTitle = 'APOYO TL';
           rxDetail = `${st.match.callsign} · ${ent.distM || 52}m`;
@@ -2371,6 +3362,10 @@
         st.view !== 'RADAR' ||
         st.status === 'MEDIC' ||
         st.holdPct > 0 ||
+        st.activeOp !== null ||
+        st.matchCtrl.phase !== 'RUNNING' ||
+        (st.engCall && st.uiT < st.engCall.untilT) ||
+        (st.rally && st.uiT < st.rally.untilT) ||
         (st.toast && st.uiT < st.toast.untilT) ||
         st.pings.some((pg) => st.uiT <= pg.untilT);
 
@@ -2425,8 +3420,63 @@
           }
         }
 
+        // Live GM Match Control countdown (COUNTDOWN -> RUNNING)
+        if (st.matchCtrl.phase === 'COUNTDOWN') {
+          st.matchCtrl.remSec = Math.max(0, st.matchCtrl.remSec - dt);
+          if (st.matchCtrl.remSec <= 0) {
+            st.matchCtrl = { phase: 'RUNNING', remSec: 0 };
+            showToast(st.lang === 'EN' ? 'MATCH START!' : 'PARTIDA INICIADA', 'GO · GO · GO', 'accent', 2.8);
+            setHint('Cuenta atrás GM completada: partida EN CURSO.');
+          }
+        }
+
+        // Live "Manipular" objective operation progress (DEFUSE / HACK / DESTROY+BLAST / TRANSPORT)
+        if (st.activeOp) {
+          if (st.status !== 'ALIVE' || st.matchCtrl.phase !== 'RUNNING') {
+            st.activeOp = null;
+            showToast('OP ABORTADA', 'BAJA / PAUSA', 'bomb', 2.4);
+          } else {
+            const op = st.activeOp;
+            const ms = st.assignedMissions[op.missionIdx];
+            op.elapsedSec += dt;
+            if (op.phase === 'WORKING' && op.elapsedSec >= op.durationSec) {
+              if (ms && ms.action === 'DESTROY' && op.blastSec > 0) {
+                op.phase = 'BLAST';
+                op.elapsedSec = 0;
+                showToast('CARGA ACTIVA', `DETONA EN ${op.blastSec}s`, 'bomb', 2.6);
+                setHint(`Carga colocada en ${ms.code}: ¡aléjate! Detonación en ${op.blastSec} s.`);
+              } else if (ms && ms.action === 'TRANSPORT') {
+                op.phase = 'CARRYING';
+                op.elapsedSec = 0;
+                op.durationSec = 5;
+                showToast('TRANSPORTANDO', 'LLEVAR A DST', 'medic', 2.6);
+                setHint(`Objetivo ${ms.code} asegurado: transportando hacia el punto de entrega DST.`);
+              } else {
+                if (ms) ms.completed = true;
+                st.activeOp = null;
+                st.nearMissionIdx = -1;
+                showToast('OBJ COMPLETADO', ms ? `${ms.id} OK` : 'OK', 'accent', 3.0);
+                setHint(`Operación completada en ${ms ? ms.code : 'objetivo'} y notificada por LoRa (MSG_OBJ_ACTION).`);
+                triggerSquadBroadcast('OBJ_OP', 'MISION OK', `${ms ? ms.id : 'OBJ'} COMPLETADO`, '#4de07d');
+              }
+            } else if ((op.phase === 'BLAST' && op.elapsedSec >= op.blastSec) ||
+                       (op.phase === 'CARRYING' && op.elapsedSec >= op.durationSec)) {
+              const wasBlast = op.phase === 'BLAST';
+              if (ms) ms.completed = true;
+              st.activeOp = null;
+              st.nearMissionIdx = -1;
+              showToast(wasBlast ? 'OBJ DESTRUIDO' : 'ENTREGADO OK', ms ? ms.code : 'OK', wasBlast ? 'bomb' : 'accent', 3.0);
+              setHint(wasBlast
+                ? `¡${ms ? ms.code : 'Objetivo'} demolido con éxito!`
+                : `¡${ms ? ms.code : 'VIP'} entregado en la zona de extracción!`);
+              triggerSquadBroadcast('OBJ_OP', wasBlast ? 'DEMOLIDO' : 'ENTREGADO', `${ms ? ms.code : 'OBJ'} OK`, wasBlast ? '#f05438' : '#4de07d');
+            }
+          }
+        }
+
         // Timeouts matching UIController.cpp
-        if ((st.view === 'MENU' || st.view === 'CONFIG') && (st.uiT - st.menuActivityT >= 10)) {
+        if ((st.view === 'MENU' || st.view === 'CONFIG' || st.view === 'TL_ORDERS' || st.view === 'MISSIONS') &&
+            (st.uiT - st.menuActivityT >= 10)) {
           st.view = 'RADAR';
           updateReadout();
         }
@@ -2467,11 +3517,19 @@
         objectives: (cfg.objectives || preset.objectives).map((o) => ({ ...o }))
       };
       squad = preset.squad.map((m) => ({ ...m }));
+      st.assignedMissions = (preset.missions || []).map((m) => ({ ...m, dest: m.dest ? { ...m.dest } : null }));
+      st.nearMissionIdx = -1;
+      st.activeOp = null;
+      st.engCall = null;
+      st.matchCtrl = { phase: 'RUNNING', remSec: 0 };
       st.zoomIdx = preset.defaultZoomIdx;
       st.status = 'ALIVE';
       st.healsLeft = st.match.healsMax;
       st.bleedoutRemaining = st.match.bleedoutSec;
       st.pings = [];
+      document.querySelectorAll('[data-hero-role-btn]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.dataset.heroRoleBtn === st.match.role));
+      });
       updateReadout();
       notifyListeners();
     }
@@ -2645,6 +3703,7 @@
         draw();
         updateReadout();
       },
+      setRole: (role) => setPlayerRole(role),
       getHeading: () => st.heading,
       toggleWounded: () => {
         if (st.view === 'PROVISIONING') return;
@@ -2753,18 +3812,56 @@
       });
     }
 
-    // Explicit buttons under the encoder (Izq / Pulsar / Der / Médico / Apoyo / Ping contacto)
+    // Explicit buttons under the encoder (Izq / Pulsar / Der + Role selector + Phase 1 quick actions)
     const btnCcw = document.getElementById('enc-ccw');
     const btnCw = document.getElementById('enc-cw');
     const btnPress = document.getElementById('enc-press');
     const btnHold = document.getElementById('enc-hold');
+    const btnRally = document.getElementById('enc-rally');
+    const btnEngCall = document.getElementById('enc-eng-call');
+    const btnManipulate = document.getElementById('enc-manipulate');
+    const btnMatchCtrl = document.getElementById('enc-match-ctrl');
     const btnSupport = document.getElementById('enc-support');
     const btnPing = document.getElementById('enc-ping');
+
+    document.querySelectorAll('[data-hero-role-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setPlayerRole(btn.dataset.heroRoleBtn);
+      });
+    });
 
     if (btnCcw) btnCcw.addEventListener('click', () => dispatchInput('CCW'));
     if (btnCw) btnCw.addEventListener('click', () => dispatchInput('CW'));
     if (btnPress) btnPress.addEventListener('click', () => dispatchInput('SHORT'));
     if (btnHold) btnHold.addEventListener('click', () => dispatchInput('LONG'));
+    if (btnRally) {
+      btnRally.addEventListener('click', () => {
+        triggerRallyCall();
+        draw();
+        updateReadout();
+      });
+    }
+    if (btnEngCall) {
+      btnEngCall.addEventListener('click', () => {
+        triggerEngCall();
+        draw();
+        updateReadout();
+      });
+    }
+    if (btnManipulate) {
+      btnManipulate.addEventListener('click', () => {
+        triggerManipulateDemo();
+        draw();
+        updateReadout();
+      });
+    }
+    if (btnMatchCtrl) {
+      btnMatchCtrl.addEventListener('click', () => {
+        cycleMatchControl();
+        draw();
+        updateReadout();
+      });
+    }
     if (btnSupport) {
       btnSupport.addEventListener('click', () => {
         st.supportReq = { untilT: st.uiT + 12 };
@@ -2808,6 +3905,97 @@
     const endRadarDrag = () => { st.draggingRadar = false; };
     canvas.addEventListener('pointerup', endRadarDrag);
     canvas.addEventListener('pointercancel', endRadarDrag);
+
+    // --- TARS HUD <-> TARS PIP Hero Device Switcher & 3-Button Controls ---
+    const heroDeviceBtns = Array.from(document.querySelectorAll('[data-hero-device-btn]'));
+    const heroHudWrap = document.getElementById('hero-hud-wrap');
+    const heroPipWrap = document.getElementById('hero-pip-wrap');
+    const heroCtrlLabel = document.getElementById('hero-ctrl-label');
+    const hudEncButtons = document.getElementById('hud-enc-buttons');
+    const pipDpad = document.getElementById('pip-dpad');
+    const headingLabel = document.getElementById('heading-range-label');
+
+    function setHeroDeviceMode(mode) {
+      const isPip = mode === 'pip';
+      if (stageEl) stageEl.dataset.heroDevice = isPip ? 'pip' : 'hud';
+      if (heroHudWrap) heroHudWrap.hidden = isPip;
+      if (heroPipWrap) heroPipWrap.hidden = !isPip;
+      if (knobBtn) knobBtn.hidden = isPip;
+      if (hudEncButtons) hudEncButtons.hidden = isPip;
+      if (pipDpad) pipDpad.hidden = !isPip;
+      if (heroCtrlLabel) heroCtrlLabel.textContent = isPip ? '3 botones táctiles (PIP)' : 'Dial rotatorio (HUD)';
+      if (headingLabel) headingLabel.textContent = isPip ? 'Rumbo de antebrazo' : 'Rumbo de réplica';
+      heroDeviceBtns.forEach((b) => {
+        b.setAttribute('aria-selected', String(b.dataset.heroDeviceBtn === (isPip ? 'pip' : 'hud')));
+      });
+      setHint(isPip
+        ? 'TARS PIP (3,5"): usa ▲ / OK / ▼ o arrastra el mapa para orientar.'
+        : 'Rueda del ratón o botones para navegar el menú real.');
+      draw();
+      updateReadout();
+    }
+
+    heroDeviceBtns.forEach((btn) => {
+      btn.addEventListener('click', () => setHeroDeviceMode(btn.dataset.heroDeviceBtn));
+    });
+
+    // Wire physical PIP screen buttons + side 3-button pad
+    const bindPipUp = (el) => { if (el) el.addEventListener('click', () => dispatchInput('CCW')); };
+    const bindPipDown = (el) => { if (el) el.addEventListener('click', () => dispatchInput('CW')); };
+    const bindPipOk = (el) => {
+      if (!el) return;
+      el.addEventListener('pointerdown', (e) => { e.preventDefault(); beginPress(); });
+      el.addEventListener('pointerup', endPress);
+      el.addEventListener('pointerleave', () => {
+        if (holdStartMs > 0) {
+          clearInterval(holdTimer);
+          holdStartMs = 0;
+          st.holdPct = 0;
+          draw();
+        }
+      });
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dispatchInput('SHORT'); }
+      });
+    };
+
+    bindPipUp(document.getElementById('pip-key-up'));
+    bindPipOk(document.getElementById('pip-key-ok'));
+    bindPipDown(document.getElementById('pip-key-down'));
+    bindPipUp(document.getElementById('pip-btn-up'));
+    bindPipOk(document.getElementById('pip-btn-ok'));
+    bindPipDown(document.getElementById('pip-btn-down'));
+
+    if (pipCanvas) {
+      pipCanvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        dispatchInput(e.deltaY > 0 ? 'CW' : 'CCW');
+      }, { passive: false });
+      pipCanvas.addEventListener('pointerdown', (e) => {
+        st.draggingRadar = true;
+        st.dragStartX = e.clientX;
+        st.dragStartHdg = st.heading;
+        pipCanvas.setPointerCapture(e.pointerId);
+      });
+      pipCanvas.addEventListener('pointermove', (e) => {
+        if (!st.draggingRadar) return;
+        st.heading = ((st.dragStartHdg + (e.clientX - st.dragStartX) * 0.6) % 360 + 360) % 360;
+        draw();
+        updateReadout();
+      });
+      pipCanvas.addEventListener('pointerup', endRadarDrag);
+      pipCanvas.addEventListener('pointercancel', endRadarDrag);
+    }
+
+    // Preselect waitlist model from TARS HUD / TARS PIP cards
+    const wlModelSelect = document.getElementById('wl-model');
+    document.querySelectorAll('[data-preselect-model]').forEach((link) => {
+      link.addEventListener('click', () => {
+        if (wlModelSelect && link.dataset.preselectModel) {
+          wlModelSelect.value = link.dataset.preselectModel;
+        }
+      });
+    });
 
     if (headingInput) {
       headingInput.addEventListener('input', () => {
@@ -2870,6 +4058,7 @@
     const presetBtns = Array.from(provSection.querySelectorAll('[data-prov-preset]'));
     const objBtns = Array.from(provSection.querySelectorAll('[data-prov-obj]'));
     const nickInput = document.getElementById('prov-nick');
+    const roleSelect = document.getElementById('prov-role');
     const callsignPreview = document.getElementById('prov-callsign-preview');
     const bleedInput = document.getElementById('prov-bleedout');
     const bleedVal = document.getElementById('prov-bleedout-val');
@@ -2928,7 +4117,7 @@
         const o0 = draft.objectives[0];
         const o1 = draft.objectives[1];
         jsonLine.textContent =
-          `PROVISION_MATCH · nick:"${draft.nick || p.nick}" (${cs}) · bleedout:${draft.bleedoutSec}s · map:"${p.shortMap}" · ${o0.label}:(${Math.round(o0.x)},${Math.round(o0.y)}) ${o1.label}:(${Math.round(o1.x)},${Math.round(o1.y)})`;
+          `PROVISION_MATCH · nick:"${draft.nick || p.nick}" (${cs}) · role:"${draft.role}" · bleedout:${draft.bleedoutSec}s · map:"${p.shortMap}" · ${o0.label}:(${Math.round(o0.x)},${Math.round(o0.y)}) ${o1.label}:(${Math.round(o1.x)},${Math.round(o1.y)})`;
       }
 
       sim.drawFieldPicker(pickerCanvas, draft, activeObjIdx);
@@ -2962,10 +4151,18 @@
         draft = clonePreset(id);
         activeObjIdx = 0;
         if (nickInput) nickInput.value = draft.nick;
+        if (roleSelect) roleSelect.value = draft.role;
         if (bleedInput) bleedInput.value = String(draft.bleedoutSec);
         updateDraftUI(true);
       });
     });
+
+    if (roleSelect) {
+      roleSelect.addEventListener('change', () => {
+        draft.role = roleSelect.value;
+        updateDraftUI(true);
+      });
+    }
 
     // Objective pin tab selection
     objBtns.forEach((btn) => {
@@ -3125,6 +4322,97 @@
   }
 
   // -------------------------------------------------------------------------
+  // 1C. Connected Ecosystem Interactive Loop (KIPP -> TARS -> CASE -> Replay)
+  // -------------------------------------------------------------------------
+  const ecoHub = document.getElementById('ecosistema');
+  if (ecoHub) {
+    const ecoNodes = Array.from(ecoHub.querySelectorAll('[data-eco-node]'));
+    const ecoScenarios = Array.from(ecoHub.querySelectorAll('[data-eco-scenario]'));
+    const flowTag = document.getElementById('eco-flow-tag');
+    const flowText = document.getElementById('eco-flow-text');
+    const flowCta = document.getElementById('eco-flow-cta');
+
+    const ECO_NODE_DETAILS = {
+      kipp: {
+        tag: '01 · KIPP (GAME MASTER Y COMANDANTES)',
+        html: 'Envía <strong>cuentas atrás, pausas y misiones dirigidas</strong> a todos los TL, a un bando o a una escuadra concreta por LoRa 868&nbsp;MHz, recibiendo confirmación <strong>ACK</strong> automática y telemetría de todo el campo.',
+        ctaLabel: 'Probar carga de partida',
+        ctaHref: '#provision'
+      },
+      tars: {
+        tag: '02 · TARS HUD & TARS PIP (OPERADORES)',
+        html: 'Cada visor muestra aliados por rol (<strong>TL, ENG, MED, RIF</strong>), reagrupación en vivo, llamadas a médico/ingeniero y habilita <strong>Manipular</strong> al entrar a ≤ 6&nbsp;m de un objetivo, sincronizando progreso y bloqueos con la escuadra.',
+        ctaLabel: 'Probar simulador interactivo',
+        ctaHref: '#inicio'
+      },
+      case: {
+        tag: '03 · CASE (BALIZAS FÍSICAS EN EL TERRENO)',
+        html: 'Balizas autónomas sin pantalla que emiten su posición fija o móvil (<strong>banderas, bombas, puertas destructibles, VIP y auto-respawn GPS</strong>) y validan capturas, cuentas atrás y detonaciones directamente por radio.',
+        ctaLabel: 'Ver balizas en el Replay',
+        ctaHref: '#replay'
+      },
+      cloud: {
+        tag: '04 · AIRSOFTHQ.NET (ANTES Y DESPUÉS)',
+        html: 'Prepara mapas satélite o planos CQB por USB-C en segundos antes de empezar, y al terminar compila todos los eventos de <strong>KIPP, TARS y CASE</strong> en un <strong>dashboard y replay táctico interactivo</strong>.',
+        ctaLabel: 'Abrir Replay Operación Cota 420',
+        ctaHref: '#replay'
+      }
+    };
+
+    const ECO_SCENARIO_DETAILS = {
+      breach: {
+        tag: 'FLUJO REAL · DEMOLICIÓN EN BÚNKER',
+        html: '<strong>KIPP-GM</strong> asigna demoler la compuerta a Bravo-1 → la baliza <strong>CASE</strong> aparece en sus <strong>TARS</strong> → el TL llama al Ingeniero y este ejecuta <em>Manipular: Destruir</em> a ≤ 6&nbsp;m → la voladura queda grabada en el <strong>Replay de AirsoftHQ.net</strong>.',
+        ctaLabel: 'Ver jugada en el Replay',
+        ctaHref: '#replay'
+      },
+      vip: {
+        tag: 'FLUJO REAL · EXTRACCIÓN DE VIP MÓVIL',
+        html: '<strong>KIPP</strong> activa la baliza móvil <strong>CASE</strong> del VIP → los <strong>TARS</strong> siguen su posición GPS en directo → si el portador cae abatido, la red emite relevo automático → la escolta y extracción completa se revive en <strong>AirsoftHQ.net</strong>.',
+        ctaLabel: 'Seguir VIP en el Replay',
+        ctaHref: '#replay'
+      },
+      gm: {
+        tag: 'FLUJO REAL · CONTROL GLOBAL DE PARTIDA',
+        html: 'Antes de empezar se cargan mapa y roles desde <strong>AirsoftHQ.net</strong> → <strong>KIPP-GM</strong> sincroniza la cuenta atrás de salida en todos los <strong>TARS</strong> a la vez y puede pausar o detener la partida al instante por seguridad.',
+        ctaLabel: 'Probar Control GM arriba',
+        ctaHref: '#inicio'
+      }
+    };
+
+    function renderEcoFlow(entry, activeNodeKey, activeScenarioKey) {
+      if (flowTag) flowTag.textContent = entry.tag;
+      if (flowText) flowText.innerHTML = entry.html;
+      if (flowCta) {
+        flowCta.textContent = entry.ctaLabel;
+        flowCta.setAttribute('href', entry.ctaHref);
+      }
+      ecoNodes.forEach((n) => {
+        const isSel = activeNodeKey ? n.dataset.ecoNode === activeNodeKey : false;
+        n.setAttribute('aria-selected', String(isSel));
+        n.classList.toggle('is-highlighted', !activeNodeKey && Boolean(activeScenarioKey));
+      });
+      ecoScenarios.forEach((s) => {
+        s.setAttribute('aria-pressed', String(s.dataset.ecoScenario === activeScenarioKey));
+      });
+    }
+
+    ecoNodes.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.ecoNode;
+        if (ECO_NODE_DETAILS[key]) renderEcoFlow(ECO_NODE_DETAILS[key], key, '');
+      });
+    });
+
+    ecoScenarios.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.ecoScenario;
+        if (ECO_SCENARIO_DETAILS[key]) renderEcoFlow(ECO_SCENARIO_DETAILS[key], '', key);
+      });
+    });
+  }
+
+  // -------------------------------------------------------------------------
   // 2. Accessible Switcher Tabs (Jugadores vs. Campos)
   // -------------------------------------------------------------------------
   document.querySelectorAll('[data-switch]').forEach((root) => {
@@ -3174,47 +4462,66 @@
   }
 
   // -------------------------------------------------------------------------
-  // 4. Waitlist Form (decoupled hook for AI Studio / AirsoftHQ.net backend)
+  // 4. Waitlist Form + Floating Pill & Slide-Over Right Drawer
+  //    (decoupled hook for AI Studio / AirsoftHQ.net backend)
   // -------------------------------------------------------------------------
-  const form = document.getElementById('tars-waitlist-form');
-  const help = document.getElementById('wl-help');
+  const footerForm = document.getElementById('tars-waitlist-form');
+  const drawerForm = document.getElementById('tars-drawer-form');
+  const fabBtn = document.getElementById('waitlist-fab');
+  const drawerEl = document.getElementById('waitlist-drawer');
+  const backdropEl = document.getElementById('waitlist-backdrop');
+  const drawerCloseBtn = document.getElementById('waitlist-drawer-close');
+  const drawerEmailInput = document.getElementById('wl-d-email');
+  const drawerModelSelect = document.getElementById('wl-d-model');
+  const footerModelSelect = document.getElementById('wl-model');
 
-  if (form && help) {
-    const emailInput = form.querySelector('#wl-email');
-    const submitBtn = form.querySelector('button[type="submit"]');
+  function bindWaitlistForm(formEl, ids, sourceTag) {
+    if (!formEl) return;
+    const helpEl = document.getElementById(ids.help);
+    const emailInput = formEl.querySelector(`#${ids.email}`);
+    const submitBtn = formEl.querySelector('button[type="submit"]');
+    if (!helpEl || !emailInput || !submitBtn) return;
 
-    form.addEventListener('submit', async (e) => {
+    formEl.addEventListener('submit', async (e) => {
       e.preventDefault();
-      help.classList.remove('form-help--error');
+      helpEl.classList.remove('form-help--error');
 
       const validEmail = emailInput.checkValidity();
       emailInput.toggleAttribute('aria-invalid', !validEmail);
       if (!validEmail) {
-        emailInput.setAttribute('aria-describedby', help.id);
-        help.classList.add('form-help--error');
-        help.textContent = 'Ese correo parece incompleto. Escríbelo como nombre@ejemplo.com.';
+        emailInput.setAttribute('aria-describedby', helpEl.id);
+        helpEl.classList.add('form-help--error');
+        helpEl.textContent = 'Ese correo parece incompleto. Escríbelo como nombre@ejemplo.com.';
         emailInput.focus();
         return;
       }
 
+      const modelSelect = formEl.querySelector(`#${ids.model}`);
+      const roleEl = formEl.querySelector(`#${ids.role}`);
+      const intentEl = formEl.querySelector(`#${ids.intent}`);
+      const priceEl = formEl.querySelector(`#${ids.price}`);
+
       const payload = {
         email: emailInput.value.trim(),
-        profile: form.querySelector('#wl-role').value,
-        intent: form.querySelector('#wl-intent').value,
-        price_range: form.querySelector('#wl-price').value,
-        source: 'tars_landing_v1'
+        model_interest: modelSelect ? modelSelect.value : 'hud',
+        profile: roleEl ? roleEl.value : 'player',
+        intent: intentEl ? intentEl.value : 'buy',
+        price_range: priceEl ? priceEl.value : '',
+        source: sourceTag
       };
+
+      const endpoint = formEl.dataset.endpoint || (footerForm && footerForm.dataset.endpoint) || '';
 
       if (typeof window.TARS_ON_WAITLIST_SUBMIT === 'function') {
         submitBtn.disabled = true;
         submitBtn.setAttribute('aria-busy', 'true');
         try {
           await window.TARS_ON_WAITLIST_SUBMIT(payload);
-          help.textContent = `Registro guardado para ${payload.email}.`;
-          form.reset();
+          helpEl.textContent = `Registro guardado para ${payload.email}.`;
+          formEl.reset();
         } catch (_err) {
-          help.classList.add('form-help--error');
-          help.textContent = 'No se pudo completar el registro. Inténtalo de nuevo en un minuto.';
+          helpEl.classList.add('form-help--error');
+          helpEl.textContent = 'No se pudo completar el registro. Inténtalo de nuevo en un minuto.';
         } finally {
           submitBtn.disabled = false;
           submitBtn.removeAttribute('aria-busy');
@@ -3222,25 +4529,25 @@
         return;
       }
 
-      if (form.dataset.endpoint) {
+      if (endpoint) {
         submitBtn.disabled = true;
         submitBtn.setAttribute('aria-busy', 'true');
         try {
-          const res = await fetch(form.dataset.endpoint, {
+          const res = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
           if (res.ok) {
-            help.textContent = `Registro guardado para ${payload.email}.`;
-            form.reset();
+            helpEl.textContent = `Registro guardado para ${payload.email}.`;
+            formEl.reset();
           } else {
-            help.classList.add('form-help--error');
-            help.textContent = 'No se pudo enviar la solicitud. Inténtalo de nuevo en un minuto.';
+            helpEl.classList.add('form-help--error');
+            helpEl.textContent = 'No se pudo enviar la solicitud. Inténtalo de nuevo en un minuto.';
           }
         } catch (_err) {
-          help.classList.add('form-help--error');
-          help.textContent = 'Error de conexión al enviar. Comprueba tu red e inténtalo otra vez.';
+          helpEl.classList.add('form-help--error');
+          helpEl.textContent = 'Error de conexión al enviar. Comprueba tu red e inténtalo otra vez.';
         } finally {
           submitBtn.disabled = false;
           submitBtn.removeAttribute('aria-busy');
@@ -3248,7 +4555,112 @@
         return;
       }
 
-      help.textContent = 'No se ha enviado ningún dato todavía: conecta data-endpoint o window.TARS_ON_WAITLIST_SUBMIT en AirsoftHQ.net.';
+      helpEl.textContent = 'No se ha enviado ningún dato todavía: conecta data-endpoint o window.TARS_ON_WAITLIST_SUBMIT en AirsoftHQ.net.';
     });
+  }
+
+  bindWaitlistForm(
+    footerForm,
+    { email: 'wl-email', model: 'wl-model', role: 'wl-role', intent: 'wl-intent', price: 'wl-price', help: 'wl-help' },
+    'tars_landing_footer'
+  );
+  bindWaitlistForm(
+    drawerForm,
+    { email: 'wl-d-email', model: 'wl-d-model', role: 'wl-d-role', intent: 'wl-d-intent', price: 'wl-d-price', help: 'wl-d-help' },
+    'tars_landing_drawer'
+  );
+
+  // Slide-over drawer controller + smart FAB visibility (hidden on Hero & Footer #waitlist)
+  if (drawerEl && backdropEl) {
+    let drawerOpen = false;
+    let lastTriggerEl = null;
+    let heroVisible = true;
+    let footerVisible = false;
+
+    function syncFabVisibility() {
+      if (!fabBtn) return;
+      fabBtn.classList.toggle('is-visible', !heroVisible && !footerVisible && !drawerOpen);
+    }
+
+    function openWaitlistDrawer(preselectModel, triggerEl) {
+      if (preselectModel) {
+        if (drawerModelSelect) drawerModelSelect.value = preselectModel;
+        if (footerModelSelect) footerModelSelect.value = preselectModel;
+      }
+      lastTriggerEl = triggerEl || document.activeElement;
+      drawerOpen = true;
+      syncFabVisibility();
+      backdropEl.hidden = false;
+      drawerEl.hidden = false;
+      document.body.style.overflow = 'hidden';
+      if (fabBtn) fabBtn.setAttribute('aria-expanded', 'true');
+      requestAnimationFrame(() => {
+        backdropEl.classList.add('is-open');
+        drawerEl.classList.add('is-open');
+      });
+      setTimeout(() => {
+        if (drawerEmailInput) drawerEmailInput.focus();
+      }, 140);
+    }
+
+    function closeWaitlistDrawer() {
+      if (!drawerOpen) return;
+      drawerOpen = false;
+      syncFabVisibility();
+      backdropEl.classList.remove('is-open');
+      drawerEl.classList.remove('is-open');
+      document.body.style.overflow = '';
+      if (fabBtn) fabBtn.setAttribute('aria-expanded', 'false');
+      setTimeout(() => {
+        if (!drawerOpen) {
+          backdropEl.hidden = true;
+          drawerEl.hidden = true;
+        }
+      }, 280);
+      if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+        lastTriggerEl.focus();
+      }
+    }
+
+    if (fabBtn) {
+      fabBtn.addEventListener('click', () => openWaitlistDrawer('', fabBtn));
+    }
+    if (drawerCloseBtn) {
+      drawerCloseBtn.addEventListener('click', closeWaitlistDrawer);
+    }
+    backdropEl.addEventListener('click', closeWaitlistDrawer);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawerOpen) closeWaitlistDrawer();
+    });
+
+    // Route all #waitlist CTAs (navbar, hero, HUD/PIP reserve buttons) into the right drawer
+    document.querySelectorAll('a[href="#waitlist"]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        openWaitlistDrawer(link.dataset.preselectModel || '', link);
+      });
+    });
+
+    // Smart FAB visibility: show only after leaving Hero and hide when #waitlist footer is visible
+    if (fabBtn && 'IntersectionObserver' in window) {
+      const heroSec = document.getElementById('inicio');
+      const footerSec = document.getElementById('waitlist');
+
+      if (heroSec) {
+        new IntersectionObserver(
+          ([entry]) => { heroVisible = entry.isIntersecting; syncFabVisibility(); },
+          { threshold: 0.15 }
+        ).observe(heroSec);
+      }
+      if (footerSec) {
+        new IntersectionObserver(
+          ([entry]) => { footerVisible = entry.isIntersecting; syncFabVisibility(); },
+          { threshold: 0.08 }
+        ).observe(footerSec);
+      }
+    } else if (fabBtn) {
+      heroVisible = false;
+      syncFabVisibility();
+    }
   }
 })();
