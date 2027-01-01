@@ -96,6 +96,7 @@
         cfgCal: 'CALIBRAR BRUJULA',
         cfgSys: 'INFO SISTEMA',
         cfgMap: 'MAPA FONDO',
+        cfgOrient: 'ORIENTACION',
         cfgBack: 'VOLVER',
         calTitle: 'CALIBRANDO',
         calSub: 'GIRA 360 GRADOS',
@@ -144,6 +145,7 @@
         cfgCal: 'CALIBRATE COMPASS',
         cfgSys: 'SYSTEM INFO',
         cfgMap: 'BG MAP',
+        cfgOrient: 'MAP ORIENT',
         cfgBack: 'BACK',
         calTitle: 'CALIBRATING',
         calSub: 'ROTATE 360 DEG',
@@ -250,6 +252,9 @@
       lang: 'ES',
       showHud: true,
       mapModeIdx: 0, // COLOR
+      mapOrient: 'HEADING', // 'HEADING' | 'NORTH'
+      heroDevice: 'hud', // 'hud' | 'pip'
+      pipPanelCollapsed: false,
       status: 'ALIVE', // ALIVE | MEDIC | ELIMINATED
       healsLeft: 2,
       bleedoutRemaining: 180,
@@ -464,6 +469,7 @@
       if (readoutZoom) readoutZoom.textContent = `Escala ${zoomM()}\u00A0m`;
       if (readoutView) readoutView.textContent = tr().viewNames[st.view] || 'Radar';
       if (headingInput && !st.draggingRadar) headingInput.value = String(h);
+      if (typeof updatePipButtonLabels === 'function') updatePipButtonLabels();
     }
 
     function missionActionLabel(action) {
@@ -550,6 +556,7 @@
         { id: 'CAL',    label: t.cfgCal,    val: '',                                    col: 'medic' },
         { id: 'SYS',    label: t.cfgSys,    val: 'v1.0',                                col: 'textDim' },
         { id: 'MAP',    label: t.cfgMap,    val: MAP_MODES[st.mapModeIdx],              col: st.mapModeIdx < 3 ? 'accent' : 'textDim' },
+        { id: 'ORIENT', label: t.cfgOrient, val: st.mapOrient === 'NORTH' ? (st.lang === 'EN' ? 'NORTH UP' : 'NORTE') : (st.lang === 'EN' ? 'HDG UP' : 'RUMBO'), col: st.mapOrient === 'NORTH' ? 'medic' : 'accent' },
         { id: 'BACK',   label: t.cfgBack,   val: '',                                    col: 'medic' }
       ];
     }
@@ -567,7 +574,16 @@
       const delta = ev === 'CW' ? 1 : (ev === 'CCW' ? -1 : 0);
 
       if (st.view === 'RADAR') {
-        if (delta !== 0) {
+        if (st.heroDevice === 'pip' && ev === 'CCW') {
+          st.zoomIdx = (st.zoomIdx + 1) % ZOOM_LEVELS.length;
+          showToast('ZOOM', `${zoomM()} m`, 'accent', 1.4);
+          setHint(`Escala PIP ciclada a ${zoomM()} m.`);
+        } else if (st.heroDevice === 'pip' && ev === 'CW') {
+          st.pipPanelCollapsed = !st.pipPanelCollapsed;
+          setHint(st.pipPanelCollapsed
+            ? 'Panel de escuadra colapsado: mapa rectangular a ancho completo (480×268).'
+            : 'Panel lateral de escuadra y objetivos expandido.');
+        } else if (delta !== 0) {
           st.zoomIdx = Math.max(0, Math.min(ZOOM_LEVELS.length - 1, st.zoomIdx + delta));
           showToast('ZOOM', `${zoomM()} m`, 'accent', 1.4);
           setHint(`Escala cambiada a ${zoomM()} m con el dial.`);
@@ -761,6 +777,11 @@
           } else if (cur.id === 'MAP') {
             st.mapModeIdx = (st.mapModeIdx + 1) % MAP_MODES.length;
             setHint(`Mapa de fondo: ${MAP_MODES[st.mapModeIdx]}.`);
+          } else if (cur.id === 'ORIENT') {
+            st.mapOrient = st.mapOrient === 'NORTH' ? 'HEADING' : 'NORTH';
+            setHint(st.mapOrient === 'NORTH'
+              ? 'Orientación del mapa: NORTE ARRIBA (la flecha gira con tu rumbo).'
+              : 'Orientación del mapa: RUMBO ARRIBA (el mapa rota con la brújula).');
           } else if (cur.id === 'BACK') {
             st.view = 'MENU';
             st.menuActivityT = st.uiT;
@@ -1140,7 +1161,10 @@
     function drawRadarScreen(p) {
       const R = 114;
       const pxPerM = R / zoomM();
-      const hdgRad = (st.heading * Math.PI) / 180;
+      const isNorthUp = st.mapOrient === 'NORTH';
+      const effHdg = isNorthUp ? 0 : st.heading;
+      const hdgRad = (effHdg * Math.PI) / 180;
+      const arrowRad = ((isNorthUp ? st.heading : 0) * Math.PI) / 180;
       const mapMode = MAP_MODES[st.mapModeIdx];
 
       ctx.fillStyle = p.bg;
@@ -1196,13 +1220,17 @@
         }
       }
 
-      // -45..+45 FOV cone pointing straight up
+      // -45..+45 FOV cone (rotates with player heading in NORTH-UP mode)
+      ctx.save();
+      ctx.translate(120, 120);
+      ctx.rotate(arrowRad);
       ctx.fillStyle = p.fov;
       ctx.beginPath();
-      ctx.moveTo(120, 120);
-      ctx.arc(120, 120, R, -Math.PI * 0.75, -Math.PI * 0.25);
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, R, -Math.PI * 0.75, -Math.PI * 0.25);
       ctx.closePath();
       ctx.fill();
+      ctx.restore();
 
       // Concentric distance rings
       ctx.strokeStyle = p.ringOuter;
@@ -1476,12 +1504,16 @@
       ctx.textBaseline = 'middle';
       ctx.fillText('N', nx, ny + 0.5);
 
-      // Center player chevron
+      // Center player chevron (rotates in NORTH-UP mode)
+      ctx.save();
+      ctx.translate(120, 120);
+      ctx.rotate(arrowRad);
       ctx.fillStyle = st.status === 'MEDIC' ? p.medic : (st.status === 'ELIMINATED' ? p.dead : p.text);
       ctx.beginPath();
-      ctx.moveTo(120, 113); ctx.lineTo(125, 125); ctx.lineTo(120, 122); ctx.lineTo(115, 125);
+      ctx.moveTo(0, -7); ctx.lineTo(5, 5); ctx.lineTo(0, 2); ctx.lineTo(-5, 5);
       ctx.closePath();
       ctx.fill();
+      ctx.restore();
 
       // Local MEDIC / ELIMINATED flashing border alert + live bleedout countdown
       if (st.status === 'MEDIC') {
@@ -2170,34 +2202,316 @@
     const pipCanvas = document.getElementById('tars-pip-screen');
     const pipCtx = pipCanvas && pipCanvas.getContext ? pipCanvas.getContext('2d') : null;
 
-    function drawPipScreen(p) {
-      if (!pipCtx) return;
-      const W = 480, H = 320;
-      const topH = 28, botH = 24, splitX = 292;
-      const midH = H - topH - botH; // 268
-      const cx = 146, cy = topH + midH / 2; // 162
-      const radR = 118;
+    function pipRoundRect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+
+    function worldToPipRect(wx, wy, pxPerM, effHdgRad, x0, y0, w, h, margin = 12) {
+      const cx = x0 + w / 2;
+      const cy = y0 + h / 2;
+      const c = Math.cos(effHdgRad);
+      const s = Math.sin(effHdgRad);
+      let dx = (wx * c - wy * s) * pxPerM;
+      let dy = -(wx * s + wy * c) * pxPerM;
+      const hw = w / 2 - margin;
+      const hh = h / 2 - margin;
+      const inside = Math.abs(dx) <= hw && Math.abs(dy) <= hh;
+      if (!inside) {
+        let t = 1;
+        if (Math.abs(dx) > 1e-6) t = Math.min(t, hw / Math.abs(dx));
+        if (Math.abs(dy) > 1e-6) t = Math.min(t, hh / Math.abs(dy));
+        dx *= t;
+        dy *= t;
+      }
+      return { x: cx + dx, y: cy + dy, inside };
+    }
+
+    function rayToPipBorder(angleDeg, x0, y0, w, h, margin = 11) {
+      const cx = x0 + w / 2;
+      const cy = y0 + h / 2;
+      const hw = w / 2 - margin;
+      const hh = h / 2 - margin;
+      const rad = (angleDeg * Math.PI) / 180;
+      const ux = Math.sin(rad);
+      const uy = -Math.cos(rad);
+      let t = 1e9;
+      if (Math.abs(ux) > 1e-6) t = Math.min(t, hw / Math.abs(ux));
+      if (Math.abs(uy) > 1e-6) t = Math.min(t, hh / Math.abs(uy));
+      return { x: cx + ux * t, y: cy + uy * t };
+    }
+
+    function drawPipRectangularRadar(p, W, H, topH, botH, splitX) {
+      const midH = H - topH - botH;
+      const collapsed = Boolean(st.pipPanelCollapsed);
+      const paneW = collapsed ? W : splitX;
+      const cx = paneW / 2;
+      const cy = topH + midH / 2;
+      const scaleR = 118;
+      const pxPerM = scaleR / zoomM();
+      const isNorthUp = st.mapOrient === 'NORTH';
+      const effHdg = isNorthUp ? 0 : st.heading;
+      const effHdgRad = (effHdg * Math.PI) / 180;
+      const arrowRad = ((isNorthUp ? st.heading : 0) * Math.PI) / 180;
+      const mapMode = MAP_MODES[st.mapModeIdx];
 
       pipCtx.save();
-      pipCtx.clearRect(0, 0, W, H);
+      pipCtx.beginPath();
+      pipCtx.rect(0, topH, paneW, midH);
+      pipCtx.clip();
 
-      // 1. Dark tactical background
+      // 1. Full-rectangle background map (PNOA satellite OR CQB blueprint — zero circular clip)
       pipCtx.fillStyle = p.bg;
-      pipCtx.fillRect(0, 0, W, H);
+      pipCtx.fillRect(0, topH, paneW, midH);
+      if (mapMode !== 'OFF') {
+        if (st.match.mapType === 'CQB') {
+          drawCqbFloorplan(pipCtx, cx, cy, pxPerM, effHdgRad, p, mapMode, true);
+        } else if (satImgReady) {
+          const mapPxSize = SAT_MAP_SIZE_M * pxPerM;
+          pipCtx.save();
+          pipCtx.translate(cx, cy);
+          pipCtx.rotate(-effHdgRad);
+          if (mapMode === 'GRIS') {
+            pipCtx.filter = 'grayscale(1) brightness(0.46) contrast(1.18)';
+          } else if (mapMode === 'TEMA') {
+            pipCtx.filter = 'grayscale(1) brightness(0.42) contrast(1.22)';
+          } else {
+            pipCtx.filter = 'brightness(0.48) contrast(1.12) saturate(0.88)';
+          }
+          pipCtx.drawImage(satImg, -mapPxSize / 2, -mapPxSize / 2, mapPxSize, mapPxSize);
+          pipCtx.filter = 'none';
+          if (mapMode === 'TEMA') {
+            pipCtx.globalCompositeOperation = 'multiply';
+            pipCtx.fillStyle = p.accent;
+            pipCtx.fillRect(-mapPxSize / 2, -mapPxSize / 2, mapPxSize, mapPxSize);
+            pipCtx.globalCompositeOperation = 'source-over';
+          }
+          pipCtx.restore();
+        } else {
+          const landA = mapMode === 'GRIS' ? '#17191a' : (mapMode === 'TEMA' ? p.surface : p.landA);
+          const landB = mapMode === 'GRIS' ? '#212426' : (mapMode === 'TEMA' ? p.accentSoft : p.landB);
+          for (const w of woods) {
+            const pt = worldToPipRect(w.x, w.y, pxPerM, effHdgRad, 0, topH, paneW, midH, -300);
+            const sr = w.r * pxPerM;
+            pipCtx.fillStyle = landA;
+            pipCtx.beginPath(); pipCtx.arc(pt.x, pt.y, sr, 0, Math.PI * 2); pipCtx.fill();
+            pipCtx.fillStyle = landB;
+            pipCtx.beginPath(); pipCtx.arc(pt.x + sr * 0.14, pt.y - sr * 0.1, sr * 0.6, 0, Math.PI * 2); pipCtx.fill();
+          }
+        }
+      }
 
-      // 2. Left panoramic radar pane: crisp 240x240 radar/menu canvas scaled into (cx, cy, radR)
+      // 2. Rotatable 60-deg FOV cone
       pipCtx.save();
-      // Subtle tactical crosshair frame around circular radar inside left pane
+      pipCtx.translate(cx, cy);
+      pipCtx.rotate(arrowRad);
+      pipCtx.fillStyle = p.fov;
+      pipCtx.beginPath();
+      pipCtx.moveTo(0, 0);
+      pipCtx.arc(0, 0, scaleR + 70, -Math.PI * 0.67, -Math.PI * 0.33);
+      pipCtx.closePath();
+      pipCtx.fill();
+      pipCtx.restore();
+
+      // 3. Full-rectangle tactical crosshair + clipped distance rings (50%, 100%, 150%)
       pipCtx.strokeStyle = p.ringDark;
       pipCtx.lineWidth = 1;
       pipCtx.beginPath();
-      pipCtx.arc(cx, cy, radR + 4, 0, Math.PI * 2);
+      pipCtx.moveTo(0, cy + 0.5); pipCtx.lineTo(paneW, cy + 0.5);
+      pipCtx.moveTo(cx + 0.5, topH); pipCtx.lineTo(cx + 0.5, H - botH);
       pipCtx.stroke();
 
-      // Corner bracket ticks in left pane
+      [0.5, 1.0, 1.5].forEach((f, idx) => {
+        pipCtx.strokeStyle = idx === 1 ? p.ringOuter : p.ringDark;
+        pipCtx.beginPath();
+        pipCtx.arc(cx, cy, scaleR * f, 0, Math.PI * 2);
+        pipCtx.stroke();
+      });
+
+      pipCtx.fillStyle = p.textDim;
+      pipCtx.font = '600 9px "Geist Mono", monospace';
+      pipCtx.textAlign = 'left';
+      pipCtx.textBaseline = 'bottom';
+      pipCtx.fillText(`${Math.round(zoomM() * 0.5)}m`, cx + 4, cy - scaleR * 0.5 + 3);
+      pipCtx.fillText(`${zoomM()}m`, cx + 4, cy - scaleR + 3);
+
+      // 4. Objectives & assigned missions across the full rectangular viewport
+      pipCtx.textBaseline = 'middle';
+      for (const obj of st.match.objectives) {
+        if (Math.hypot(obj.x, obj.y) > obj.triggerM) continue;
+        const pt = worldToPipRect(obj.x, obj.y, pxPerM, effHdgRad, 0, topH, paneW, midH, 16);
+        const oCol = obj.kind === 'bomb' ? p.bomb : (obj.kind === 'extract' ? p.medic : p.tl);
+        pipCtx.strokeStyle = oCol;
+        pipCtx.fillStyle = oCol;
+        pipCtx.lineWidth = 1.6;
+        if (obj.kind === 'flag' || obj.kind === 'bomb') {
+          pipCtx.beginPath();
+          pipCtx.moveTo(pt.x, pt.y - 6); pipCtx.lineTo(pt.x + 6, pt.y);
+          pipCtx.lineTo(pt.x, pt.y + 6); pipCtx.lineTo(pt.x - 6, pt.y);
+          pipCtx.closePath(); pipCtx.stroke();
+          pipCtx.beginPath(); pipCtx.arc(pt.x, pt.y, 2, 0, Math.PI * 2); pipCtx.fill();
+        } else {
+          pipCtx.strokeRect(pt.x - 5, pt.y - 5, 10, 10);
+          pipCtx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
+        }
+        pipCtx.font = '700 9px "Geist Mono", monospace';
+        pipCtx.textAlign = 'center';
+        pipCtx.fillText(obj.label, pt.x, pt.y - 12);
+      }
+
+      for (const ms of (st.assignedMissions || [])) {
+        if (ms.completed) continue;
+        const pt = worldToPipRect(ms.x, ms.y, pxPerM, effHdgRad, 0, topH, paneW, midH, 16);
+        const mCol = ms.issuer === 'CMD' ? p.ally : p.tl;
+        pipCtx.fillStyle = mCol;
+        pipCtx.beginPath();
+        pipCtx.moveTo(pt.x, pt.y - 5); pipCtx.lineTo(pt.x + 5, pt.y);
+        pipCtx.lineTo(pt.x, pt.y + 5); pipCtx.lineTo(pt.x - 5, pt.y);
+        pipCtx.closePath(); pipCtx.fill();
+        pipCtx.font = '700 8.5px "Geist Mono", monospace';
+        pipCtx.textAlign = 'center';
+        pipCtx.fillText(ms.id, pt.x, pt.y + 11);
+      }
+
+      // 5. Contact pings
+      for (const ping of st.pings) {
+        if (st.uiT > ping.untilT) continue;
+        const pt = worldToPipRect(ping.x, ping.y, pxPerM, effHdgRad, 0, topH, paneW, midH, 14);
+        const ur = Math.max(8, Math.min(28, ping.unc * pxPerM));
+        const age = st.uiT - ping.createdT;
+        pipCtx.save();
+        pipCtx.globalAlpha = Math.max(0.3, 1 - age / 15);
+        pipCtx.strokeStyle = p.bomb;
+        pipCtx.lineWidth = 1.6;
+        pipCtx.setLineDash([3, 2]);
+        pipCtx.beginPath(); pipCtx.arc(pt.x, pt.y, ur, 0, Math.PI * 2); pipCtx.stroke();
+        pipCtx.setLineDash([]);
+        pipCtx.beginPath();
+        pipCtx.moveTo(pt.x - 4, pt.y - 4); pipCtx.lineTo(pt.x + 4, pt.y + 4);
+        pipCtx.moveTo(pt.x - 4, pt.y + 4); pipCtx.lineTo(pt.x + 4, pt.y - 4);
+        pipCtx.stroke();
+        pipCtx.restore();
+      }
+
+      // 6. Rally / Eng call markers
+      if (st.rally && st.uiT < st.rally.untilT) {
+        const pulse = 0.5 + 0.5 * Math.sin(st.uiT * 6);
+        if (st.rally.isLocalTl) {
+          pipCtx.strokeStyle = p.tl;
+          pipCtx.lineWidth = 1.5;
+          pipCtx.beginPath(); pipCtx.arc(cx, cy, 14 + pulse * 14, 0, Math.PI * 2); pipCtx.stroke();
+        } else {
+          const tlMate = squad.find((m) => m.id === st.rally.targetId);
+          if (tlMate) {
+            const [tx, ty] = getSquadMemberPos(tlMate);
+            const pt = worldToPipRect(tx, ty, pxPerM, effHdgRad, 0, topH, paneW, midH, 14);
+            pipCtx.save();
+            pipCtx.strokeStyle = p.tl;
+            pipCtx.lineWidth = 1.4;
+            pipCtx.setLineDash([4, 4]);
+            pipCtx.beginPath(); pipCtx.moveTo(cx, cy); pipCtx.lineTo(pt.x, pt.y); pipCtx.stroke();
+            pipCtx.setLineDash([]);
+            pipCtx.beginPath(); pipCtx.arc(pt.x, pt.y, 10 + pulse * 4, 0, Math.PI * 2); pipCtx.stroke();
+            pipCtx.restore();
+          }
+        }
+      }
+
+      // 7. Squadmates
+      for (const m of squad) {
+        const [wx, wy] = getSquadMemberPos(m);
+        const pt = worldToPipRect(wx, wy, pxPerM, effHdgRad, 0, topH, paneW, midH, 16);
+        const col = m.status === 'ELIMINATED'
+          ? p.dead
+          : (m.status === 'MEDIC' ? p.medic : (m.role === 'TL' ? p.tl : (m.role === 'MED' ? p.medic : (m.sameSquad ? p.accent : p.ally))));
+
+        if (m.status === 'MEDIC' && Math.floor(st.uiT * 3) % 2 === 0) {
+          pipCtx.strokeStyle = p.bomb;
+          pipCtx.lineWidth = 1.5;
+          pipCtx.beginPath(); pipCtx.arc(pt.x, pt.y, 9, 0, Math.PI * 2); pipCtx.stroke();
+        }
+        if (m.status === 'ELIMINATED') {
+          pipCtx.strokeStyle = col; pipCtx.lineWidth = 2;
+          pipCtx.beginPath();
+          pipCtx.moveTo(pt.x - 4, pt.y - 4); pipCtx.lineTo(pt.x + 4, pt.y + 4);
+          pipCtx.moveTo(pt.x - 4, pt.y + 4); pipCtx.lineTo(pt.x + 4, pt.y - 4);
+          pipCtx.stroke();
+        } else if (m.role === 'MED') {
+          pipCtx.fillStyle = p.bg;
+          pipCtx.beginPath(); pipCtx.arc(pt.x, pt.y, 5.5, 0, Math.PI * 2); pipCtx.fill();
+          pipCtx.strokeStyle = p.medic; pipCtx.lineWidth = 1.4;
+          pipCtx.beginPath(); pipCtx.arc(pt.x, pt.y, 5.5, 0, Math.PI * 2); pipCtx.stroke();
+          pipCtx.fillStyle = p.medic;
+          pipCtx.fillRect(pt.x - 3.2, pt.y - 0.9, 6.4, 1.8);
+          pipCtx.fillRect(pt.x - 0.9, pt.y - 3.2, 1.8, 6.4);
+        } else if (m.role === 'TL') {
+          pipCtx.fillStyle = col;
+          pipCtx.beginPath();
+          pipCtx.moveTo(pt.x, pt.y - 5.5); pipCtx.lineTo(pt.x + 5.5, pt.y);
+          pipCtx.lineTo(pt.x, pt.y + 5.5); pipCtx.lineTo(pt.x - 5.5, pt.y);
+          pipCtx.closePath(); pipCtx.fill();
+        } else {
+          pipCtx.fillStyle = col;
+          pipCtx.beginPath(); pipCtx.arc(pt.x, pt.y, 4.2, 0, Math.PI * 2); pipCtx.fill();
+        }
+
+        pipCtx.font = '700 9px "Geist Mono", monospace';
+        pipCtx.textAlign = 'center';
+        pipCtx.strokeStyle = 'rgba(6, 10, 8, 0.85)';
+        pipCtx.lineWidth = 2.6;
+        pipCtx.strokeText(m.id, pt.x, pt.y + 12);
+        pipCtx.fillStyle = col;
+        pipCtx.fillText(m.id, pt.x, pt.y + 12);
+      }
+
+      // 8. Center player chevron (rotates with heading in NORTH-UP)
+      pipCtx.save();
+      pipCtx.translate(cx, cy);
+      pipCtx.rotate(arrowRad);
+      pipCtx.fillStyle = p.bg;
+      pipCtx.beginPath();
+      pipCtx.moveTo(0, -9.5); pipCtx.lineTo(7, 6.5); pipCtx.lineTo(0, 3); pipCtx.lineTo(-7, 6.5);
+      pipCtx.closePath(); pipCtx.fill();
+      pipCtx.fillStyle = st.status === 'MEDIC' ? p.medic : (st.status === 'ELIMINATED' ? p.dead : p.text);
+      pipCtx.beginPath();
+      pipCtx.moveTo(0, -8); pipCtx.lineTo(5.5, 5.5); pipCtx.lineTo(0, 2); pipCtx.lineTo(-5.5, 5.5);
+      pipCtx.closePath(); pipCtx.fill();
+      pipCtx.restore();
+
+      pipCtx.restore(); // end rectangular clip
+
+      // 9. Cardinal markers pinned to the rectangular border (N badge + E/S/W ticks)
+      [['N', 0], ['E', 90], ['S', 180], ['W', 270]].forEach(([lbl, az]) => {
+        const rel = ((az - effHdg) % 360 + 360) % 360;
+        const bp = rayToPipBorder(rel, 0, topH, paneW, midH, 12);
+        if (lbl === 'N') {
+          pipCtx.fillStyle = p.north;
+          pipCtx.beginPath(); pipCtx.arc(bp.x, bp.y, 8.5, 0, Math.PI * 2); pipCtx.fill();
+          pipCtx.fillStyle = '#0d0f12';
+          pipCtx.font = '700 10px "Geist Mono", monospace';
+          pipCtx.textAlign = 'center';
+          pipCtx.textBaseline = 'middle';
+          pipCtx.fillText('N', bp.x, bp.y + 0.5);
+        } else {
+          pipCtx.fillStyle = p.surface;
+          pipCtx.fillRect(bp.x - 6, bp.y - 6, 12, 12);
+          pipCtx.fillStyle = p.textDim;
+          pipCtx.font = '700 9px "Geist Mono", monospace';
+          pipCtx.textAlign = 'center';
+          pipCtx.textBaseline = 'middle';
+          pipCtx.fillText(lbl, bp.x, bp.y + 0.5);
+        }
+      });
+
+      // 10. Crisp corner brackets on the rectangular viewport
       pipCtx.strokeStyle = p.ringOuter;
       pipCtx.lineWidth = 1.5;
-      const bx0 = 10, bx1 = splitX - 10, by0 = topH + 8, by1 = H - botH - 8, bl = 10;
+      const bx0 = 3, bx1 = paneW - 3, by0 = topH + 3, by1 = H - botH - 3, bl = 9;
       pipCtx.beginPath();
       pipCtx.moveTo(bx0, by0 + bl); pipCtx.lineTo(bx0, by0); pipCtx.lineTo(bx0 + bl, by0);
       pipCtx.moveTo(bx1 - bl, by0); pipCtx.lineTo(bx1, by0); pipCtx.lineTo(bx1, by0 + bl);
@@ -2205,13 +2519,248 @@
       pipCtx.moveTo(bx1 - bl, by1); pipCtx.lineTo(bx1, by1); pipCtx.lineTo(bx1, by1 - bl);
       pipCtx.stroke();
 
-      pipCtx.beginPath();
-      pipCtx.arc(cx, cy, radR, 0, Math.PI * 2);
-      pipCtx.clip();
-      pipCtx.drawImage(canvas, cx - radR, cy - radR, radR * 2, radR * 2);
-      pipCtx.restore();
+      // 11. Floating expand tab + critical alert pill when right panel is collapsed
+      if (collapsed) {
+        const en = st.lang === 'EN';
+        const tw = 74, th = 20, tx = paneW - tw - 6, ty = H - botH - th - 6;
+        pipRoundRect(pipCtx, tx, ty, tw, th, 4);
+        pipCtx.fillStyle = p.surface; pipCtx.fill();
+        pipCtx.strokeStyle = p.ringOuter; pipCtx.lineWidth = 1; pipCtx.stroke();
+        pipCtx.fillStyle = p.accent;
+        pipCtx.font = '700 9.5px "Geist Mono", monospace';
+        pipCtx.textAlign = 'center'; pipCtx.textBaseline = 'middle';
+        pipCtx.fillText(`<< ${en ? 'SQD' : 'ESC'}:${squad.length}`, tx + tw / 2, ty + th / 2);
 
-      // 3. Right telemetry & squad/objectives inspector pane (X = splitX..W)
+        if (st.status !== 'ALIVE' || st.matchCtrl.phase !== 'RUNNING' || st.activeOp) {
+          const pw = 148, ph = 20, px = 6, py = H - botH - ph - 6;
+          const pCol = st.matchCtrl.phase === 'EMERGENCY' ? p.bomb : (st.status === 'MEDIC' ? p.medic : p.accent);
+          const pTxt = st.matchCtrl.phase === 'EMERGENCY' ? '! EMERGENCIA GM !'
+            : (st.activeOp ? `OP ${Math.round(Math.min(1, st.activeOp.elapsedSec / Math.max(1, st.activeOp.durationSec)) * 100)}%`
+              : (st.status === 'MEDIC' ? `MED ${formatMMSS(st.bleedoutRemaining)}` : 'IR A RESPAWN'));
+          pipRoundRect(pipCtx, px, py, pw, ph, 4);
+          pipCtx.fillStyle = p.alertBg; pipCtx.fill();
+          pipCtx.strokeStyle = pCol; pipCtx.stroke();
+          pipCtx.fillStyle = pCol;
+          pipCtx.fillText(pTxt, px + pw / 2, py + ph / 2);
+        }
+      }
+
+      // 12. Flashing combat status border
+      if (st.status !== 'ALIVE') {
+        const flash = Math.floor(st.uiT * 3) % 2 === 0;
+        pipCtx.strokeStyle = st.status === 'MEDIC' ? (flash ? p.bomb : p.medic) : p.dead;
+        pipCtx.lineWidth = 2.5;
+        pipCtx.strokeRect(2, topH + 2, paneW - 4, midH - 4);
+      }
+
+      // 13. Floating tactical toast at top of map pane
+      if (st.toast && st.uiT < st.toast.untilT) {
+        const tCol = p[st.toast.colKey] || p.accent;
+        const tw = Math.min(268, paneW - 24), th = 32;
+        const tx = (paneW - tw) / 2, ty = topH + 8;
+        pipRoundRect(pipCtx, tx, ty, tw, th, 5);
+        pipCtx.fillStyle = 'rgba(8, 14, 10, 0.94)'; pipCtx.fill();
+        pipCtx.strokeStyle = tCol; pipCtx.lineWidth = 1.2; pipCtx.stroke();
+        pipCtx.textAlign = 'center'; pipCtx.textBaseline = 'middle';
+        pipCtx.fillStyle = tCol;
+        pipCtx.font = '700 10px "Geist Mono", monospace';
+        pipCtx.fillText(st.toast.title, tx + tw / 2, ty + 11);
+        pipCtx.fillStyle = p.text;
+        pipCtx.font = '500 9.5px "Geist Mono", monospace';
+        pipCtx.fillText(st.toast.detail, tx + tw / 2, ty + 23);
+      }
+    }
+
+    function drawPipRectangularMenuView(p, W, H, topH, botH) {
+      const midH = H - topH - botH;
+      const t = tr();
+      const en = st.lang === 'EN';
+      pipCtx.fillStyle = p.bg;
+      pipCtx.fillRect(0, topH, W, midH);
+
+      const drawList = (title, accentCol, rows, selIdx, rightInfo) => {
+        const listX = 12;
+        const listW = rightInfo ? 286 : (W - 24);
+        const listY0 = topH + 30;
+        const rowH = Math.max(24, Math.floor((midH - 38) / Math.max(1, rows.length)));
+
+        pipCtx.fillStyle = accentCol;
+        pipCtx.font = '700 12.5px "Geist Mono", monospace';
+        pipCtx.textAlign = 'left';
+        pipCtx.textBaseline = 'middle';
+        pipCtx.fillText(title, listX, topH + 16);
+
+        rows.forEach((row, i) => {
+          const sel = i === selIdx;
+          const ry = listY0 + i * rowH;
+          if (sel) {
+            pipRoundRect(pipCtx, listX, ry + 1, listW, rowH - 3, 4);
+            pipCtx.fillStyle = p.accentSoft; pipCtx.fill();
+            pipCtx.strokeStyle = accentCol; pipCtx.lineWidth = 1.2; pipCtx.stroke();
+            pipCtx.fillStyle = accentCol;
+            pipCtx.fillRect(listX + 2, ry + 4, 4, rowH - 9);
+          } else {
+            pipCtx.fillStyle = p.ringDark;
+            pipCtx.fillRect(listX + 4, ry + rowH - 1, listW - 8, 1);
+          }
+          pipCtx.font = '700 11.5px "Geist Mono", monospace';
+          pipCtx.textAlign = 'left';
+          pipCtx.fillStyle = sel ? p.text : p.textDim;
+          pipCtx.fillText(sel ? '>' : ' ', listX + 10, ry + rowH / 2);
+          pipCtx.fillText(row.label, listX + 24, ry + rowH / 2);
+          if (row.val) {
+            pipCtx.font = '700 10.5px "Geist Mono", monospace';
+            pipCtx.textAlign = 'right';
+            pipCtx.fillStyle = sel ? (p[row.col] || accentCol) : p.textDim;
+            pipCtx.fillText(row.val, listX + listW - 10, ry + rowH / 2);
+          }
+        });
+
+        if (rightInfo) {
+          const cx = listX + listW + 12, cw = W - cx - 12, ch = midH - 38;
+          pipRoundRect(pipCtx, cx, listY0, cw, ch, 6);
+          pipCtx.fillStyle = p.surface; pipCtx.fill();
+          pipCtx.strokeStyle = p.ringOuter; pipCtx.lineWidth = 1; pipCtx.stroke();
+          pipCtx.textAlign = 'center';
+          pipCtx.fillStyle = p.textDim;
+          pipCtx.font = '600 9.5px "Geist Mono", monospace';
+          pipCtx.fillText(en ? 'SELECTED' : 'SELECCION', cx + cw / 2, listY0 + 18);
+          pipCtx.fillStyle = accentCol;
+          pipCtx.font = '700 11.5px "Geist Mono", monospace';
+          pipCtx.fillText(rightInfo.title, cx + cw / 2, listY0 + 48);
+          pipCtx.fillStyle = p.text;
+          pipCtx.font = '500 9.5px "Geist Mono", monospace';
+          pipCtx.fillText(rightInfo.sub, cx + cw / 2, listY0 + 74);
+          pipCtx.fillStyle = p.ringDark;
+          pipCtx.fillRect(cx + 12, listY0 + 96, cw - 24, 1);
+          pipCtx.fillStyle = p.textDim;
+          pipCtx.fillText(`${en ? 'ROLE' : 'ROL'}: ${st.match.role}`, cx + cw / 2, listY0 + 120);
+          pipCtx.fillText(`${st.match.squadLabel} · ${zoomM()}m`, cx + cw / 2, listY0 + 144);
+          pipCtx.fillStyle = p.accent;
+          pipCtx.font = '700 10.5px "Geist Mono", monospace';
+          pipCtx.fillText(`BAT ${st.stats.battery}%`, cx + cw / 2, listY0 + 168);
+        }
+      };
+
+      if (st.view === 'MENU') {
+        const items = getMenuItems();
+        const selIdx = st.menuIdx % items.length;
+        const cur = items[selIdx];
+        drawList(t.menuTitle, p[cur.accent] || p.accent, items, selIdx, {
+          title: cur.label,
+          sub: en ? 'Press OK to open' : 'Pulsa OK para entrar'
+        });
+      } else if (st.view === 'TL_ORDERS') {
+        const items = getTlOrdersItems();
+        drawList(t.tlOrdersTitle, p.tl, items, st.tlOrdersIdx % items.length, null);
+      } else if (st.view === 'MISSIONS') {
+        const rows = st.assignedMissions.map((m) => ({
+          label: `${m.id} ${m.code} (${missionActionLabel(m.action)})`,
+          val: m.completed ? 'OK' : (m.shared ? 'SQD' : (m.acked ? 'ACK' : 'NEW')),
+          col: m.completed ? 'accent' : 'tl'
+        }));
+        rows.push({ label: t.cfgBack, val: '', col: 'medic' });
+        drawList(t.missionsTitle, p.tl, rows, st.missionsIdx % rows.length, null);
+      } else if (st.view === 'CONFIG') {
+        const items = getConfigItems();
+        drawList(t.cfgTitle, p.accent, items, st.cfgIdx % items.length, null);
+      } else if (st.view === 'PING_DIST') {
+        pipCtx.textAlign = 'center'; pipCtx.textBaseline = 'middle';
+        pipCtx.fillStyle = p.bomb;
+        pipCtx.font = '700 13px "Geist Mono", monospace';
+        pipCtx.fillText(t.pingTitle, W / 2, topH + 28);
+        const gap = 10, m = 18, cw = (W - 2 * m - gap * 4) / 5, ch = 96, cy = topH + 74;
+        PING_PRESETS.forEach((pr, i) => {
+          const sel = i === st.pingDistIdx;
+          const cx = m + i * (cw + gap);
+          pipRoundRect(pipCtx, cx, cy, cw, ch, 6);
+          pipCtx.fillStyle = sel ? p.alertBg : p.surface; pipCtx.fill();
+          pipCtx.strokeStyle = sel ? p.bomb : p.ringDark; pipCtx.lineWidth = 1.3; pipCtx.stroke();
+          pipCtx.fillStyle = sel ? p.text : p.textDim;
+          pipCtx.font = '700 15px "Geist Mono", monospace';
+          pipCtx.fillText(pr.label, cx + cw / 2, cy + ch / 2 - 8);
+          pipCtx.fillStyle = sel ? p.tl : p.textDim;
+          pipCtx.font = '600 10px "Geist Mono", monospace';
+          pipCtx.fillText(`±${pr.unc}m`, cx + cw / 2, cy + ch - 18);
+        });
+      } else if (st.view === 'BRIGHTNESS') {
+        pipCtx.textAlign = 'center'; pipCtx.textBaseline = 'middle';
+        pipCtx.fillStyle = p.accent;
+        pipCtx.font = '700 13px "Geist Mono", monospace';
+        pipCtx.fillText(t.cfgBright, W / 2, topH + 32);
+        pipCtx.fillStyle = p.text;
+        pipCtx.font = '700 34px "Geist Mono", monospace';
+        pipCtx.fillText(`${BRIGHTNESS_LEVELS[st.brightIdx]}%`, W / 2, topH + 92);
+        const bw = 360, gap = 10, sw = (bw - gap * 4) / 5, x0 = (W - bw) / 2, y0 = topH + 142;
+        for (let i = 0; i < 5; i++) {
+          pipRoundRect(pipCtx, x0 + i * (sw + gap), y0, sw, 34, 4);
+          pipCtx.fillStyle = i <= st.brightIdx ? p.accent : p.surface; pipCtx.fill();
+          pipCtx.strokeStyle = i <= st.brightIdx ? p.text : p.ringDark; pipCtx.stroke();
+        }
+      } else if (st.view === 'THEME') {
+        const rows = THEMES_ORDER.map((key) => ({
+          label: PALETTES[key].nameEs,
+          val: key === THEMES_ORDER[st.themeIdx] ? '● ACTIVO' : '',
+          col: 'accent'
+        }));
+        drawList(t.cfgTheme, p.accent, rows, st.themeIdx, null);
+      } else if (st.view === 'LANGUAGE') {
+        const rows = [
+          { label: 'ESPAÑOL', val: st.lang === 'ES' ? '● ES' : '', col: 'medic' },
+          { label: 'ENGLISH', val: st.lang === 'EN' ? '● EN' : '', col: 'medic' }
+        ];
+        drawList(t.cfgLang, p.medic, rows, st.lang === 'ES' ? 0 : 1, null);
+      } else if (st.view === 'STATS' || st.view === 'SYS_INFO') {
+        const rows = st.view === 'STATS'
+          ? [
+              { label: 'PINGS ENVIADOS', val: String(st.stats.pingsSent), col: 'bomb' },
+              { label: 'ALERTAS MEDICO', val: String(st.stats.medicCalls), col: 'medic' },
+              { label: 'BATERIA', val: `${st.stats.battery}%`, col: 'accent' },
+              { label: 'RADIO LORA', val: `${st.stats.rssi} dBm / SNR ${st.stats.snr}`, col: 'accent' },
+              { label: 'MAPA', val: `${st.match.shortMap} (${st.match.mapKb} KB)`, col: 'tl' }
+            ]
+          : [
+              { label: 'FIRMWARE', val: 'v1.0-PIP (ESP32-S3)', col: 'accent' },
+              { label: 'PANTALLA', val: '3.5" IPS 480x320', col: 'text' },
+              { label: 'RADIO', val: 'SX1262 868MHz + FEM', col: 'accent' },
+              { label: 'ORIENTACION', val: st.mapOrient === 'NORTH' ? 'NORTE ARRIBA' : 'RUMBO ARRIBA', col: 'medic' },
+              { label: 'CONTROL', val: '3 BOTONES TACTILES', col: 'textDim' }
+            ];
+        drawList(st.view === 'STATS' ? t.statsTitle : t.sysTitle, p.accent, rows, -1, null);
+      } else {
+        // CALIBRATION / CHARGE_NOTICE / CHARGE_ACTIVE / PROVISIONING
+        pipCtx.textAlign = 'center'; pipCtx.textBaseline = 'middle';
+        pipCtx.fillStyle = p.accent;
+        pipCtx.font = '700 14px "Geist Mono", monospace';
+        const title = st.view === 'CALIBRATION' ? t.calTitle : (st.view === 'CHARGE_ACTIVE' ? t.chargeActive : t.chargeNotice1);
+        const sub = st.view === 'CALIBRATION' ? t.calSub : (st.view === 'CHARGE_ACTIVE' ? t.chargeExit : t.chargeNotice2);
+        pipCtx.fillText(title, W / 2, topH + midH / 2 - 14);
+        pipCtx.fillStyle = p.text;
+        pipCtx.font = '600 11.5px "Geist Mono", monospace';
+        pipCtx.fillText(sub, W / 2, topH + midH / 2 + 16);
+      }
+    }
+
+    function drawPipScreen(p) {
+      if (!pipCtx) return;
+      const W = 480, H = 320;
+      const topH = 28, botH = 24, splitX = 292;
+      const midH = H - topH - botH; // 268
+      const collapsed = Boolean(st.pipPanelCollapsed);
+
+      pipCtx.save();
+      pipCtx.clearRect(0, 0, W, H);
+      pipCtx.fillStyle = p.bg;
+      pipCtx.fillRect(0, 0, W, H);
+
+      if (st.view !== 'RADAR') {
+        drawPipRectangularMenuView(p, W, H, topH, botH);
+      } else {
+        drawPipRectangularRadar(p, W, H, topH, botH, splitX);
+      }
+
+      // 3. Right telemetry & squad/objectives inspector pane (only in RADAR when expanded)
+      if (st.view === 'RADAR' && !collapsed) {
       pipCtx.fillStyle = p.surface;
       pipCtx.fillRect(splitX, topH, W - splitX, midH);
       pipCtx.strokeStyle = p.ringOuter;
@@ -2346,6 +2895,7 @@
       pipCtx.font = '500 9px "Geist Mono", monospace';
       pipCtx.textAlign = 'left';
       pipCtx.fillText(`868MHz · ${st.stats.rssi}dBm · ${st.match.shortMap}`, rx, H - botH - 9);
+      } // end if (st.view === 'RADAR' && !collapsed)
 
       // 4. Top Status Bar (Y = 0..topH)
       pipCtx.fillStyle = p.surface;
@@ -2363,9 +2913,10 @@
       pipCtx.fillText(`TARS PIP · #01 ${st.match.callsign} (${st.match.role})`, 10, topH / 2);
 
       const hdgInt = String(Math.round(((st.heading % 360) + 360) % 360)).padStart(3, '0');
+      const orientTag = st.mapOrient === 'NORTH' ? ' · N↑' : '';
       pipCtx.fillStyle = p.text;
       pipCtx.textAlign = 'center';
-      pipCtx.fillText(`HDG ${hdgInt}° · ${zoomM()}m`, 262, topH / 2);
+      pipCtx.fillText(`HDG ${hdgInt}°${orientTag} · ${zoomM()}m`, 262, topH / 2);
 
       pipCtx.fillStyle = p.textDim;
       pipCtx.textAlign = 'right';
@@ -2381,10 +2932,10 @@
       pipCtx.stroke();
 
       const lbls = st.view === 'RADAR'
-        ? ['▲ ZOOM -', 'OK: MENU / HOLD: MED', '▼ ZOOM +']
+        ? [`▲ ZOOM ${zoomM()}m`, 'OK: MENU / HOLD: MED', collapsed ? '<< PANEL' : 'MAPA >>']
         : (st.view === 'STATS' || st.view === 'SYS_INFO'
           ? ['▲ VOLVER', 'OK: CERRAR', '▼ VOLVER']
-          : ['▲ ANTERIOR', 'OK: CONFIRMAR', '▼ SIGUIENTE']);
+          : ['▲ SUBIR', '● ELEGIR', '▼ BAJAR']);
 
       pipCtx.font = '600 10px "Geist Mono", monospace';
       pipCtx.fillStyle = p.textDim;
@@ -3915,9 +4466,28 @@
     const pipDpad = document.getElementById('pip-dpad');
     const headingLabel = document.getElementById('heading-range-label');
 
+    function updatePipButtonLabels() {
+      const kUp = document.getElementById('pip-key-up');
+      const kDn = document.getElementById('pip-key-down');
+      const bUp = document.getElementById('pip-btn-up');
+      const bDn = document.getElementById('pip-btn-down');
+      if (st.view === 'RADAR') {
+        if (kUp) kUp.textContent = `▲ ZOOM ${zoomM()}m`;
+        if (kDn) kDn.textContent = st.pipPanelCollapsed ? '<< PANEL' : 'MAPA >>';
+        if (bUp) bUp.textContent = `▲ Zoom ${zoomM()}m`;
+        if (bDn) bDn.textContent = st.pipPanelCollapsed ? '<< Mostrar panel' : 'Mapa completo >>';
+      } else {
+        if (kUp) kUp.textContent = '▲ SUBIR';
+        if (kDn) kDn.textContent = '▼ BAJAR';
+        if (bUp) bUp.textContent = '▲ Subir';
+        if (bDn) bDn.textContent = '▼ Bajar';
+      }
+    }
+
     function setHeroDeviceMode(mode) {
       const isPip = mode === 'pip';
-      if (stageEl) stageEl.dataset.heroDevice = isPip ? 'pip' : 'hud';
+      st.heroDevice = isPip ? 'pip' : 'hud';
+      if (stageEl) stageEl.dataset.heroDevice = st.heroDevice;
       if (heroHudWrap) heroHudWrap.hidden = isPip;
       if (heroPipWrap) heroPipWrap.hidden = !isPip;
       if (knobBtn) knobBtn.hidden = isPip;
@@ -3926,11 +4496,12 @@
       if (heroCtrlLabel) heroCtrlLabel.textContent = isPip ? '3 botones táctiles (PIP)' : 'Dial rotatorio (HUD)';
       if (headingLabel) headingLabel.textContent = isPip ? 'Rumbo de antebrazo' : 'Rumbo de réplica';
       heroDeviceBtns.forEach((b) => {
-        b.setAttribute('aria-selected', String(b.dataset.heroDeviceBtn === (isPip ? 'pip' : 'hud')));
+        b.setAttribute('aria-selected', String(b.dataset.heroDeviceBtn === st.heroDevice));
       });
       setHint(isPip
-        ? 'TARS PIP (3,5"): usa ▲ / OK / ▼ o arrastra el mapa para orientar.'
+        ? 'TARS PIP (3,5"): Izq = Zoom, OK = Menú/Médico, Der = Colapsar panel para mapa completo.'
         : 'Rueda del ratón o botones para navegar el menú real.');
+      updatePipButtonLabels();
       draw();
       updateReadout();
     }
@@ -3985,6 +4556,60 @@
       });
       pipCanvas.addEventListener('pointerup', endRadarDrag);
       pipCanvas.addEventListener('pointercancel', endRadarDrag);
+    }
+
+    // TARS HUD real prototype 4-photo gallery switcher
+    const hudPhotoImg = document.getElementById('hud-card-photo');
+    const hudPhotoTag = document.getElementById('hud-card-tag');
+    const hudPhotoBtns = Array.from(document.querySelectorAll('[data-hud-photo]'));
+    const HUD_REAL_PHOTOS = {
+      duo: {
+        src: './assets/tars_hud_duo_real.jpg',
+        width: 1600,
+        height: 1056,
+        pos: '50% 22%',
+        tag: '2 unidades en red LoRa · Verde & Ámbar',
+        alt: 'Foto real de dos prototipos AirsoftHQ TARS HUD (Tan y Negro) encendidos en directo con mapa satélite y posicionamiento mutuo por LoRa'
+      },
+      rail: {
+        src: './assets/tars_hud_real_pov.jpg',
+        width: 1440,
+        height: 1800,
+        pos: '50% 26%',
+        tag: 'En tu réplica · Picatinny 45°',
+        alt: 'Foto real en primera persona del prototipo AirsoftHQ TARS HUD montado en raíl Picatinny junto a un punto rojo mostrando el mapa táctico en vivo'
+      },
+      detail: {
+        src: './assets/tars_hud_detail_real.jpg',
+        width: 1600,
+        height: 1056,
+        pos: '50% 48%',
+        tag: 'Chasis Tan · Dial táctil y escudo Lexan',
+        alt: 'Foto real en detalle tres cuartos del prototipo AirsoftHQ TARS HUD Tan mostrando el dial rotatorio, visera solar, antena SMA y pantalla circular con mapa satélite'
+      },
+      switch: {
+        src: './assets/tars_hud_switch_real.jpg',
+        width: 1600,
+        height: 1056,
+        pos: '50% 50%',
+        tag: 'Interruptor físico KCD11 · 2 HUDs activos',
+        alt: 'Foto real de los dos prototipos AirsoftHQ TARS HUD activos mostrando el interruptor físico de batería KCD11 en la base y el posicionamiento mutuo'
+      }
+    };
+    if (hudPhotoImg && hudPhotoBtns.length) {
+      hudPhotoBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = HUD_REAL_PHOTOS[btn.dataset.hudPhoto];
+          if (!item) return;
+          hudPhotoImg.src = item.src;
+          hudPhotoImg.width = item.width;
+          hudPhotoImg.height = item.height;
+          hudPhotoImg.style.objectPosition = item.pos;
+          hudPhotoImg.alt = item.alt;
+          if (hudPhotoTag) hudPhotoTag.textContent = item.tag;
+          hudPhotoBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        });
+      });
     }
 
     // Preselect waitlist model from TARS HUD / TARS PIP cards

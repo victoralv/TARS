@@ -379,7 +379,7 @@
       metaPill.textContent = `${doc.meta.title} · ${doc.squads.length} escuadras · ${doc.players.length} jugadores`;
     }
     if (sourceBadge) {
-      sourceBadge.textContent = `${doc.schema_version} · ${Math.round(state.duration / 60)} min`;
+      sourceBadge.textContent = `Demo simulada · ${Math.round(state.duration / 60)} min · En desarrollo`;
     }
 
     populateDashboard(doc);

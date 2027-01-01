@@ -64,6 +64,7 @@
           <div class="hero__actions">
             <a class="btn btn--primary" href="#waitlist">Acceso anticipado</a>
             <button class="btn btn--ghost" type="button" id="focus-radar-btn">Probar el radar</button>
+            <a class="btn btn--ghost" href="#especificaciones">Ficha técnica</a>
           </div>
         </div>
 
@@ -86,9 +87,9 @@
             <div class="pip-bezel" id="hero-pip-wrap" hidden>
               <canvas class="pip-canvas" id="tars-pip-screen" width="480" height="320" aria-label="Pantalla panorámica interactiva 3,5 pulgadas de AirsoftHQ TARS PIP con radar, panel lateral de escuadra y control de 3 botones"></canvas>
               <div class="pip-keys" role="group" aria-label="Botones físicos de TARS PIP">
-                <button class="pip-key" type="button" id="pip-key-up" aria-label="Botón físico ARRIBA / Zoom acercar">▲ ARRIBA</button>
-                <button class="pip-key pip-key--ok" type="button" id="pip-key-ok" aria-label="Botón físico OK / Menú (mantener para médico)">— OK —</button>
-                <button class="pip-key" type="button" id="pip-key-down" aria-label="Botón físico ABAJO / Zoom alejar">▼ ABAJO</button>
+                <button class="pip-key" type="button" id="pip-key-up" aria-label="Botón físico izquierdo: ciclar Zoom en mapa o Subir en menús">▲ ZOOM 100m</button>
+                <button class="pip-key pip-key--ok" type="button" id="pip-key-ok" aria-label="Botón físico central OK / Menú (mantener para médico)">— OK —</button>
+                <button class="pip-key" type="button" id="pip-key-down" aria-label="Botón físico derecho: colapsar o expandir panel lateral en mapa o Bajar en menús">MAPA &gt;&gt;</button>
               </div>
             </div>
             <div class="radar-readout" aria-live="polite">
@@ -123,9 +124,9 @@
               </button>
 
               <div class="pip-dpad" id="pip-dpad" hidden>
-                <button class="chip-btn pip-dpad__btn" type="button" id="pip-btn-up">▲ Arriba / Zoom-</button>
+                <button class="chip-btn pip-dpad__btn" type="button" id="pip-btn-up">▲ Zoom / Subir</button>
                 <button class="chip-btn pip-dpad__btn pip-dpad__btn--ok" type="button" id="pip-btn-ok">OK / Menú</button>
-                <button class="chip-btn pip-dpad__btn" type="button" id="pip-btn-down">▼ Abajo / Zoom+</button>
+                <button class="chip-btn pip-dpad__btn" type="button" id="pip-btn-down">▼ Panel / Bajar</button>
               </div>
 
               <div class="encoder-buttons" id="hud-enc-buttons" role="group" aria-label="Simular giro y pulsación del encoder">
@@ -158,14 +159,27 @@
       </div>
     </section>
 
-    <!-- 2. STATEMENT (Kiln pure typographic moment) -->
-    <section class="statement-section" data-reveal>
+    <!-- 2. COMPACT PROOF STRIP (4 key facts, zero vertical bloat) -->
+    <section class="proof-strip" aria-label="Resumen técnico y estado del proyecto">
       <div class="container">
-        <h2 class="statement__head">Señal de radio en monte cerrado. Sin cobertura, sin datos, sin móvil.</h2>
-        <div class="statement__foot">
-          <p class="statement__note">Desarrollado y probado en campo real. Primera edición limitada en preparación.</p>
-          <a class="btn btn--ghost statement__cta" href="#especificaciones">Ver ficha técnica</a>
-        </div>
+        <ul class="proof-strip__list">
+          <li class="proof-strip__item">
+            <strong class="proof-strip__k">LoRa 868&nbsp;MHz</strong>
+            <span class="proof-strip__v">Señal en monte cerrado · Sin móvil ni datos</span>
+          </li>
+          <li class="proof-strip__item">
+            <strong class="proof-strip__k proof-strip__k--live">TARS HUD · Prototipo real</strong>
+            <span class="proof-strip__v">Unidades físicas en pruebas de campo</span>
+          </li>
+          <li class="proof-strip__item">
+            <strong class="proof-strip__k">GNSS + Brújula 360°</strong>
+            <span class="proof-strip__v">Mapas satélite y planos CQB offline</span>
+          </li>
+          <li class="proof-strip__item">
+            <strong class="proof-strip__k proof-strip__k--dev">PIP · CASE · KIPP</strong>
+            <span class="proof-strip__v">Ecosistema completo en desarrollo activo</span>
+          </li>
+        </ul>
       </div>
     </section>
 
@@ -182,16 +196,27 @@
 
         <div class="duo-grid">
           <article class="product-card" id="campo">
-            <figure class="product-card__media" data-slot="field-photo" data-kind="product" data-alt="Visor AirsoftHQ TARS HUD montado a 45 grados en el raíl Picatinny de una réplica">
+            <figure class="product-card__media product-card__media--has-gallery" data-slot="field-photo" data-kind="product" data-alt="Foto real de dos prototipos AirsoftHQ TARS HUD (Tan y Negro) enlazados por LoRa mostrando sus posiciones mutuas">
               <img
-                src="./assets/tars_mounted_pov.jpg"
-                width="1344"
-                height="756"
-                loading="lazy"
-                style="object-position: 42% 50%"
-                alt="Vista en primera persona de AirsoftHQ TARS HUD montado a 45 grados junto a una óptica principal">
-              <span class="product-card__tag">En tu réplica · Picatinny 45°</span>
+                id="hud-card-photo"
+                src="./assets/tars_hud_duo_real.jpg"
+                width="1600"
+                height="1056"
+                style="object-position: 50% 22%"
+                alt="Foto real de dos prototipos AirsoftHQ TARS HUD (Tan y Negro) encendidos en directo con mapa satélite y posicionamiento mutuo por LoRa">
+              <span class="product-card__tag product-card__tag--top" id="hud-card-tag" data-keep>2 unidades en red LoRa · Verde &amp; Ámbar</span>
+              <span class="media-render-badge media-render-badge--real" data-keep>Foto real · Prototipo</span>
             </figure>
+
+            <div class="media-gallery-bar" role="group" aria-label="Cambiar foto real de TARS HUD">
+              <span class="media-gallery-bar__label">Galería real</span>
+              <div class="media-gallery-switch">
+                <button class="media-gallery-btn" type="button" data-hud-photo="duo" aria-pressed="true">2 HUDs</button>
+                <button class="media-gallery-btn" type="button" data-hud-photo="rail" aria-pressed="false">En réplica</button>
+                <button class="media-gallery-btn" type="button" data-hud-photo="detail" aria-pressed="false">Detalle</button>
+                <button class="media-gallery-btn" type="button" data-hud-photo="switch" aria-pressed="false">Interruptor</button>
+              </div>
+            </div>
 
             <div class="product-card__body">
               <div class="product-card__head">
@@ -199,7 +224,10 @@
                   <span class="product-card__eyebrow">Head-Up Display</span>
                   <h3>TARS HUD</h3>
                 </div>
-                <span class="product-card__spec-pill">1,28&quot; · 240×240</span>
+                <div class="product-card__pills">
+                  <span class="status-pill status-pill--live">Prototipo funcional</span>
+                  <span class="product-card__spec-pill">1,28&quot; · 240×240</span>
+                </div>
               </div>
               <p class="product-card__lead">Un vistazo rápido junto a tu óptica sin desencarar. Compacto, ligero y listo para impactos de BB.</p>
 
@@ -234,7 +262,8 @@
                 loading="lazy"
                 style="object-position: 54% 68%"
                 alt="Jugador de airsoft llevando el terminal panorámico AirsoftHQ TARS PIP bicolor con 3 botones táctiles en el antebrazo izquierdo">
-              <span class="product-card__tag">En tu antebrazo · Todo en uno</span>
+              <span class="product-card__tag" data-keep>En tu antebrazo · Todo en uno</span>
+              <span class="media-render-badge" data-keep>Render conceptual</span>
             </figure>
 
             <div class="product-card__body">
@@ -243,7 +272,10 @@
                   <span class="product-card__eyebrow">Personal Intel Pad</span>
                   <h3>TARS PIP</h3>
                 </div>
-                <span class="product-card__spec-pill">3,5&quot; · 480×320</span>
+                <div class="product-card__pills">
+                  <span class="status-pill status-pill--dev">En desarrollo</span>
+                  <span class="product-card__spec-pill">3,5&quot; · 480×320</span>
+                </div>
               </div>
               <p class="product-card__lead">Pantalla panorámica de antebrazo sin cables al chaleco: radar a la izquierda y panel de escuadra y misiones a la derecha.</p>
 
@@ -285,28 +317,40 @@
 
           <div class="ecosystem-grid" role="tablist" aria-label="Pilares del ecosistema AirsoftHQ">
             <button class="eco-node" type="button" role="tab" data-eco-node="kipp" aria-selected="true">
-              <span class="eco-node__step">01 · Mando</span>
+              <span class="eco-node__top">
+                <span class="eco-node__step">01 · Mando</span>
+                <span class="status-pill status-pill--dev">En desarrollo</span>
+              </span>
               <strong class="eco-node__code">KIPP</strong>
               <span class="eco-node__role">Game Master y Comandantes</span>
               <span class="eco-node__desc">Lanza cuentas atrás, pausas, misiones dirigidas a los TL y supervisa el mapa en vivo.</span>
             </button>
 
             <button class="eco-node" type="button" role="tab" data-eco-node="tars" aria-selected="false">
-              <span class="eco-node__step">02 · Operadores</span>
+              <span class="eco-node__top">
+                <span class="eco-node__step">02 · Operadores</span>
+                <span class="status-pill status-pill--live">HUD en pruebas</span>
+              </span>
               <strong class="eco-node__code">TARS HUD + PIP</strong>
-              <span class="eco-node__role">Réplica y antebrazo en red</span>
+              <span class="eco-node__role">Réplica (real) y muñeca (en desarrollo)</span>
               <span class="eco-node__desc">Aliados por rol, reagrupación, contactos, llamadas a médico/ingeniero y acción <em>Manipular</em>.</span>
             </button>
 
             <button class="eco-node" type="button" role="tab" data-eco-node="case" aria-selected="false">
-              <span class="eco-node__step">03 · Terreno</span>
+              <span class="eco-node__top">
+                <span class="eco-node__step">03 · Terreno</span>
+                <span class="status-pill status-pill--dev">En desarrollo</span>
+              </span>
               <strong class="eco-node__code">CASE</strong>
               <span class="eco-node__role">Balizas autónomas físicas</span>
               <span class="eco-node__desc">Banderas, bombas, puertas destructibles, VIP móvil y zonas de auto-respawn GPS.</span>
             </button>
 
             <button class="eco-node" type="button" role="tab" data-eco-node="cloud" aria-selected="false">
-              <span class="eco-node__step">04 · Nube</span>
+              <span class="eco-node__top">
+                <span class="eco-node__step">04 · Nube</span>
+                <span class="status-pill status-pill--dev">En desarrollo</span>
+              </span>
               <strong class="eco-node__code">AirsoftHQ.net</strong>
               <span class="eco-node__role">Briefing USB-C + Replay</span>
               <span class="eco-node__desc">Aprovisiona mapas y reglas antes de jugar y genera estadísticas y replay táctico al acabar.</span>
@@ -376,7 +420,7 @@
           </div>
         </div>
 
-        <p class="visor3d-hint">Arrastra para rotar 360° · Rueda o pellizco para acercar · Pantalla sincronizada en vivo con el simulador superior.</p>
+        <p class="visor3d-hint">Render 3D interactivo generado a partir de los modelos CAD reales · Arrastra para rotar 360° · TARS HUD en pruebas físicas · TARS PIP en desarrollo.</p>
       </div>
     </section>
 
@@ -395,8 +439,8 @@
           <!-- Left: AirsoftHQ.net Web Configurator -->
           <div class="prov-console">
             <div class="prov-console__head">
-              <span class="prov-url">airsofthq.net / provision</span>
-              <span class="prov-badge" id="prov-conn-badge">USB-C · Listo</span>
+              <span class="prov-url">airsofthq.net / provision · Demo en desarrollo</span>
+              <span class="prov-badge" id="prov-conn-badge">USB-C · Simulado</span>
             </div>
 
             <div class="prov-presets" role="group" aria-label="Configuraciones de partida">
@@ -511,7 +555,7 @@
               <span class="replay-meta-pill" id="replay-meta-pill">Operación Cota 420 · 2v2 Escuadras · 16 jugadores</span>
             </div>
             <div class="replay-topbar__right">
-              <span class="prov-badge" id="replay-source-badge">tars-replay-v1 · 30 min</span>
+              <span class="prov-badge" id="replay-source-badge">Demo simulada · En desarrollo</span>
               <label class="chip-btn chip-btn--compact replay-upload-btn" title="Cargar otro fichero JSON tars-replay-v1">
                 Cargar JSON
                 <input type="file" id="replay-file-input" accept="application/json,.json" hidden>
@@ -827,7 +871,12 @@
               </tr>
               <tr>
                 <td>Ecosistema y nube</td>
-                <td colspan="2" class="spec-shared"><strong>AirsoftHQ.net</strong> · Aprovisionamiento y mapas satélite · Compatible con balizas <strong>CASE</strong> y consola <strong>KIPP</strong> (GM / CMD / Replay)</td>
+                <td colspan="2" class="spec-shared"><strong>AirsoftHQ.net</strong> · Aprovisionamiento y mapas satélite · Compatible con balizas <strong>CASE</strong> y consola <strong>KIPP</strong> (en desarrollo)</td>
+              </tr>
+              <tr>
+                <td>Estado actual</td>
+                <td><strong class="spec-status--live">Prototipo físico funcional</strong> en pruebas de campo reales</td>
+                <td><strong class="spec-status--dev">En desarrollo</strong> (diseño CAD y firmware listos; hardware en montaje)</td>
               </tr>
             </tbody>
           </table>
@@ -854,6 +903,7 @@
             height="948"
             loading="lazy"
             alt="Protector trasero en relieve 3D con logotipo AirsoftHQ y nombre TARS, listo para imprimir y personalizar">
+          <span class="media-render-badge" data-keep>Render 3D CAD · Archivo .scad real</span>
         </figure>
       </div>
     </section>
@@ -865,7 +915,7 @@
       <div class="waitlist-grid">
         <div class="waitlist-intro">
           <h2>Acceso anticipado.</h2>
-          <p class="lead">Prioridad para reservas de la primera edición y campos colaboradores.</p>
+          <p class="lead">Prioridad para la primera edición de <strong>TARS HUD</strong> y aviso de avance de <strong>TARS PIP</strong>, <strong>CASE</strong> y <strong>KIPP</strong> (en desarrollo).</p>
           <img class="waitlist-emblem" src="./assets/tars_logo_primary.svg" width="148" height="148" alt="Logotipo oficial de AirsoftHQ TARS">
         </div>
 
@@ -969,7 +1019,7 @@
       <button class="waitlist-drawer__close" id="waitlist-drawer-close" type="button" aria-label="Cerrar panel de reserva">&times;</button>
     </div>
 
-    <p class="waitlist-drawer__lead">Prioridad para reservas de <strong>TARS HUD</strong>, <strong>TARS PIP</strong> y pruebas en campos colaboradores.</p>
+    <p class="waitlist-drawer__lead">Prioridad para la primera edición de <strong>TARS HUD</strong> (en pruebas de campo) y aviso de avance de <strong>TARS PIP</strong>, <strong>CASE</strong> y <strong>KIPP</strong> (en desarrollo).</p>
 
     <form class="waitlist-drawer__form" id="tars-drawer-form" novalidate>
       <div class="field field--full">

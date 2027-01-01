@@ -802,13 +802,21 @@
     ctx.fillStyle = p.bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Left radar from fallbackScreenCtx canvas (already rendered in 512x512)
+    // Left full-rectangle radar pane from fallbackScreenCtx (cropped square filling 292x268)
     if (fallbackScreenCtx) {
       ctx.save();
       ctx.beginPath();
-      ctx.arc(146, 162, 118, 0, Math.PI * 2);
+      ctx.rect(0, topH, splitX, H - topH - botH);
       ctx.clip();
-      ctx.drawImage(fallbackScreenCtx.canvas, 146 - 118, 162 - 118, 236, 236);
+      const midH = H - topH - botH;
+      const drawSize = Math.max(splitX, midH) + 32;
+      ctx.drawImage(
+        fallbackScreenCtx.canvas,
+        splitX / 2 - drawSize / 2,
+        topH + midH / 2 - drawSize / 2,
+        drawSize,
+        drawSize
+      );
       ctx.restore();
     }
 
